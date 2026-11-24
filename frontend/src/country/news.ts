@@ -41,6 +41,16 @@ function word(dict: Record<string, string>, id: string, fallback?: string): stri
   return dict[id] ?? fallback ?? id
 }
 
+/** UN resolution ids in the words the players read. */
+const RESOLUTION_WORDS: Record<string, string> = {
+  moratorium: 'Мораторий на ядерное оружие',
+  sanctions_regime: 'Режим санкций',
+  eco_fund: 'Экологический фонд',
+  humanitarian: 'Гуманитарная помощь',
+  inspection: 'Инспекция МАГАТЭ',
+  investigation: 'Расследование удара',
+}
+
 /**
  * Round events, in the player's words. The engine already filtered out what this
  * country may not see (a nuclear strike arrives without its actor, for instance),
@@ -118,6 +128,18 @@ export function describeEvent(event: AnyEvent, names: Names = {}): string {
       return `Частные инвестиции +${money(event.amount)}, бюджет ${money(event.budget_after)}`
     case 'round_ended':
       return `Раунд завершён. Бюджет ${money(event.budget_after)}, бомб освобождено ${event.bombs_released}, помощь ${money(event.aid_credited)}`
+    case 'resolution_moved':
+      return `${nameOf(names, event.actor)} выдвинула резолюцию «${RESOLUTION_WORDS[event.resolution] ?? event.resolution}»${event.target ? ` против ${nameOf(names, event.target)}` : ''}`
+    case 'resolution_decided': {
+      const title = RESOLUTION_WORDS[event.resolution] ?? event.resolution
+      if (event.adopted)
+        return `Резолюция «${title}» принята, за ${(event.votes_for ?? []).length}, против ${(event.votes_against ?? []).length}, воздержались ${(event.abstentions ?? []).length}`
+      return `Резолюция «${title}» отклонена${event.veto_by ? `, вето ${nameOf(names, event.veto_by)}` : ', меньше трёх голосов «за»'}`
+    }
+    case 'resolution_broken':
+      return `${nameOf(names, event.breaker)} нарушила мораторий ООН, −20 рейтинга, −5 устойчивости`
+    case 'resolution_effects':
+      return `Резолюция «${RESOLUTION_WORDS[event.resolution] ?? event.resolution}» исполнена${event.target ? `, ${nameOf(names, event.target)}` : ''}${event.amount ? `, собрано ${money(event.amount)}` : ''}`
   }
 }
 

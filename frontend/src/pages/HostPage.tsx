@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 import { api, errorMessage, type GameInfo, type RoundStatus } from '../api/client'
 import { useAutoRefresh } from '../useAutoRefresh'
 import HostPanel from '../host/HostPanel'
 import Dashboard from '../watch/Dashboard'
-import type { GameLog } from '../watch/core'
+import { averageLife, type GameLog } from '../watch/core'
 import Header from './Header'
+import RoundSummary from '../world/RoundSummary'
 
 /** Host home: codes, submissions and round resolution (#60). */
 export default function HostPage() {
@@ -16,25 +17,52 @@ export default function HostPage() {
   const [watching, setWatching] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // The staged round summary (#5): the host sees the same standings theatre
+  // the players do, fired by the same trigger — the round number moving.
+  // `events` come from the resolved round's record in the log.
+  const [summary, setSummary] = useState<{
+    round: number
+    events: NonNullable<GameLog['rounds']>[number]['events']
+  } | null>(null)
+  const seenRound = useRef<number | null>(null)
 
-  const load = useCallback(async () => {
-    if (!gameId) return
-    setBusy(true)
-    const path = { game_id: gameId }
-    const [info, round, journal] = await Promise.all([
-      api.GET('/api/games/{game_id}', { params: { path } }),
-      api.GET('/api/games/{game_id}/round', { params: { path } }),
-      api.GET('/api/games/{game_id}/log', { params: { path } }),
-    ])
-    setBusy(false)
-    if (!info.data) return setError(errorMessage(info.error))
-    setError(null)
-    setGame(info.data)
-    // The status is missing before the first round exists; the codes stay readable.
-    setStatus(round.data ?? null)
-    // The log carries every round: one request feeds all the charts.
-    setLog(journal.data ?? null)
-  }, [gameId])
+  /**
+   * `manual` distinguishes the host's own «Обновить» click from the quiet
+   * background poll (#3 of the feedback): only the manual click shows
+   * «Обновляем…» on the button — «при автообновлении всё равно скачет иконка
+   * "обновить"». The background poll repaints the codes, the projector and
+   * the charts silently.
+   */
+  const load = useCallback(
+    async (manual = false) => {
+      if (!gameId) return
+      if (manual) setBusy(true)
+      const path = { game_id: gameId }
+      const [info, round, journal] = await Promise.all([
+        api.GET('/api/games/{game_id}', { params: { path } }),
+        api.GET('/api/games/{game_id}/round', { params: { path } }),
+        api.GET('/api/games/{game_id}/log', { params: { path } }),
+      ])
+      if (manual) setBusy(false)
+      if (!info.data) return setError(errorMessage(info.error))
+      setError(null)
+      setGame(info.data)
+      // The status is missing before the first round exists; the codes stay readable.
+      setStatus(round.data ?? null)
+      // The log carries every round: one request feeds all the charts.
+      setLog(journal.data ?? null)
+      // The round moved on the host's own machine: stage the summary theatre
+      // with the round that just resolved — its events are in the log's tail.
+      const next = round.data?.round
+      const prevRound = seenRound.current
+      if (next != null && prevRound != null && next !== prevRound) {
+        const done = journal.data?.rounds?.find((r) => r.round === prevRound)
+        if (done) setSummary({ round: next, events: done.events })
+      }
+      if (next != null) seenRound.current = next
+    },
+    [gameId],
+  )
 
   useEffect(() => {
     void load()
@@ -44,6 +72,13 @@ export default function HostPage() {
   // resolving a round repaints the projector with no button press.
   useAutoRefresh(load)
 
+  // The theatre unmounts itself once the show is over.
+  useEffect(() => {
+    if (summary == null) return
+    const t = window.setTimeout(() => setSummary(null), 6200)
+    return () => window.clearTimeout(t)
+  }, [summary])
+
   return (
     <main className="app">
       <Header
@@ -51,6 +86,12 @@ export default function HostPage() {
         subtitle="Ведущий"
         rulesVersion={game?.rules_version}
       />
+
+      {/* The staged round summary (#5): the same standings theatre the
+          players see — from the resolved round's record in the log. */}
+      {summary != null && log && (
+        <HostRoundSummary round={summary.round} events={summary.events} log={log} />
+      )}
 
       {error && (
         <p className="bad" role="alert">
@@ -71,7 +112,7 @@ export default function HostPage() {
               >
                 {watching ? 'Скрыть экран' : 'Экран для зала'}
               </button>
-              <button className="ghost" onClick={() => void load()} disabled={busy}>
+              <button className="ghost" onClick={() => void load(true)} disabled={busy}>
                 {busy ? 'Обновляем…' : 'Обновить'}
               </button>
             </span>
@@ -85,4 +126,34 @@ export default function HostPage() {
       )}
     </main>
   )
+}
+
+/**
+ * The host's copy of the standings theatre: RoundSummary wants the room's
+ * public view (countries and their life levels), which for the host comes
+ * from the log's resolved-round state — the same numbers the projector
+ * shows, not the host's private state. `averageLife` is the shared helper
+ * the projector charts use, so the host's theatre and the room's screen can
+ * never disagree on the standings.
+ */
+function HostRoundSummary({
+  round,
+  events,
+  log,
+}: {
+  round: number
+  events: NonNullable<GameLog['rounds']>[number]['events']
+  log: GameLog
+}) {
+  const resolved = log.rounds?.find((r) => r.round === round - 1)
+  const state = resolved?.state_after
+  if (!state) return null
+  const rows = state.countries.map((c) => ({
+    name: c.name,
+    // life_level sits on the CITIES; the country's own average is derived.
+    average_life_level: averageLife(c),
+  }))
+  // RoundSummary sorts internally; `me` just gets one row to own. The host
+  // has no country, the first row carries the theatre fine.
+  return <RoundSummary round={round} events={events} others={rows.slice(1)} me={rows[0]} />
 }

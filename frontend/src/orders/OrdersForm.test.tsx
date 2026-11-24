@@ -112,6 +112,9 @@ describe('OrdersForm', () => {
         sanctions: [],
         aid: {},
         social_program: false,
+        resolution: null,
+        resolution_target: null,
+        resolution_vote: null,
       },
     })
   })

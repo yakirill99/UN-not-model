@@ -222,14 +222,21 @@ describe('WorldTab: strike arcs (#17)', () => {
     ],
   })
 
-  it('flies an arc into the target country and marks the flash', async () => {
+  it('marks the blast zone on the map, the ruin named (#7)', async () => {
     render(<WorldTab obs={withStrikes} gameId="g9" />)
     await screen.findByRole('button', { name: 'Россия на карте (это мы)' })
     const arc = document.querySelector('.world-map .arc.destroyed') as SVGPathElement | null
     expect(arc).toBeTruthy()
     // A trajectory: a quad bezier from our borders (I fired it) to the target.
     expect(arc?.getAttribute('d')).toMatch(/^M [\d.-]+ [\d.-]+ Q [\d.-]+ [\d.-]+ [\d.-]+ [\d.-]+$/)
-    expect(document.querySelector('.world-map .boom.destroyed')).toBeTruthy()
+    // The blast zone STAYS for the round — the damaged territory reads at a glance.
+    const blast = document.querySelector('.world-map .blast.destroyed') as SVGCircleElement | null
+    expect(blast).toBeTruthy()
+    expect(blast?.getAttribute('r')).toBe('26')
+    // The X mark on the hit.
+    expect(document.querySelector('.world-map .mark.destroyed')).toBeTruthy()
+    // The struck city's name by the ruin.
+    expect(document.querySelector('.world-map .strike-label')?.textContent).toBe('Нью-Йорк')
   })
 
   it('keeps the map calm on a peaceful round', async () => {

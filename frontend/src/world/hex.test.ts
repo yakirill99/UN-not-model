@@ -3,59 +3,52 @@ import { hexClusters, hexPoints, type Hex } from './hex'
 
 const BOX = { w: 640, h: 400 }
 
-/** Two pointy-top hexagons never overlap once their centres sit this far apart. */
+/** Two pointy-top cells never overlap once their centres sit this far apart. */
 const CLEAR = (a: Hex, b: Hex) => Math.hypot(a.cx - b.cx, a.cy - b.cy)
 const MIN_CLEAR = (a: Hex, b: Hex) => (a.r + b.r) * Math.cos(Math.PI / 6)
 
-describe('hexClusters', () => {
-  it('returns one hexagon per city, empty in — empty out', () => {
+describe('hexClusters · the honeycomb of small cells', () => {
+  it('returns one blob per city, empty in — empty out', () => {
     expect(hexClusters([], BOX)).toEqual([])
-    const [city] = hexClusters([100], BOX)
-    expect(city.cells).toHaveLength(1)
-    const four = hexClusters([100, 50, 25, 0], BOX)
-    expect(four).toHaveLength(4)
-    expect(four.filter((c) => c.cells.length === 1)).toHaveLength(4)
+    const clusters = hexClusters([100, 50, 25, 0], BOX)
+    expect(clusters).toHaveLength(4)
+    expect(clusters.every((c) => c.cells.length >= 1)).toBe(true)
   })
 
-  it('centres the cluster in the box, big hexagons for few cities', () => {
-    const [city] = hexClusters([100], BOX)
-    expect(Math.abs(city.cx - BOX.w / 2)).toBeLessThan(2)
-    expect(Math.abs(city.cy - BOX.h / 2)).toBeLessThan(2)
-    expect(city.cells[0].r).toBeGreaterThan(80) // a lone country fills the card
+  it('a rich city owns MANY cells — «мелкие и в большом количестве»', () => {
+    const [rich, poor] = hexClusters([100, 5], BOX)
+    expect(rich.cells.length).toBeGreaterThan(poor.cells.length)
+    // The rich city's territory is a real patch, not a single diamond.
+    expect(rich.cells.length).toBeGreaterThanOrEqual(9)
   })
 
-  it('carries the size by BOTH life and development (the caller folds them into the weight)', () => {
-    const weight = (life: number, dev: number) => (life / 100) * dev
-    const [strong, weak] = hexClusters([weight(7590, 195), weight(3465, 70)], BOX)
-    expect(strong.cells[0].r).toBeGreaterThan(weak.cells[0].r)
+  it('every cell is small: a full four-city map counts tens of cells', () => {
+    const clusters = hexClusters([100, 60, 30, 10], BOX)
+    const total = clusters.reduce((s, c) => s + c.cells.length, 0)
+    expect(total).toBeGreaterThanOrEqual(16)
+    // And the cells are all the SAME small size — a grid, not balloons.
+    const r = clusters[0].cells[0].r.toFixed(4)
+    expect(clusters.every((c) => c.cells.every((x) => x.r.toFixed(4) === r))).toBe(true)
+    expect(clusters[0].cells[0].r).toBeLessThanOrEqual(BOX.h / 8)
   })
 
-  it('the strongest city is the biggest, the weakest never smaller than half of it', () => {
-    const clusters = hexClusters([500, 300, 200, 100], BOX)
-    const radii = clusters.map((c) => c.cells[0].r)
-    expect(radii[0]).toBe(Math.max(...radii))
-    expect(Math.min(...radii)).toBeGreaterThanOrEqual(Math.max(...radii) / 2 - 0.01)
-  })
-
-  it('packs hexagons flush side by side: touching, never overlapping', () => {
-    const clusters = hexClusters([500, 300, 200, 100, 60], BOX)
-    const all = clusters.map((c) => c.cells[0])
+  it('cells touch edge to edge: neighbours exist, nothing overlaps', () => {
+    const clusters = hexClusters([100, 60, 30, 10], BOX)
+    const all = clusters.flatMap((c) => c.cells)
     for (let i = 0; i < all.length; i++) {
       for (let j = i + 1; j < all.length; j++) {
-        // No overlap: centres stay one flat-pair apart (small tolerance for
-        // the flush contact itself).
-        expect(CLEAR(all[i], all[j])).toBeGreaterThanOrEqual(MIN_CLEAR(all[i], all[j]) - 0.5)
+        expect(CLEAR(all[i], all[j])).toBeGreaterThanOrEqual(MIN_CLEAR(all[i], all[j]) - 0.01)
       }
     }
-    // And every city has a neighbour it touches (the rug is one piece).
+    // The whole rug is one connected piece: every cell can walk to the next.
     const touching = all.filter((a) =>
-      all.some((b) => b !== a && CLEAR(a, b) <= (a.r + b.r) * 1.001),
+      all.some((b) => b !== a && CLEAR(a, b) <= (a.r + b.r) * 1.05),
     )
-    expect(touching.length).toBe(all.length)
+    expect(touching).toHaveLength(all.length)
   })
 
-  it('keeps every hexagon inside the box', () => {
-    const clusters = hexClusters([500, 300, 200, 100, 60], BOX)
+  it('keeps every cell inside the box', () => {
+    const clusters = hexClusters([100, 60, 30, 10], BOX)
     for (const cluster of clusters) {
       for (const c of cluster.cells) {
         expect(c.cx - c.r).toBeGreaterThanOrEqual(BOX.w * 0.01)
@@ -66,26 +59,20 @@ describe('hexClusters', () => {
     }
   })
 
-  it('gives a destroyed city one small hexagon next to the living ones', () => {
+  it('a destroyed city keeps exactly one cell, next to the living ones', () => {
     const [alive, dead] = hexClusters([100, 0], BOX)
-    expect(dead.cells[0].r).toBeLessThan(alive.cells[0].r)
-    // And it touches the living territory, not floating somewhere far.
-    expect(CLEAR(alive.cells[0], dead.cells[0])).toBeLessThan(
-      (alive.cells[0].r + dead.cells[0].r) * 1.01,
+    expect(dead.cells).toHaveLength(1)
+    expect(alive.cells.length).toBeGreaterThan(1)
+    // The ruin touches the living territory — a rug, not confetti.
+    expect(dead.cells.some((d) => alive.cells.some((a) => CLEAR(a, d) <= (a.r + d.r) * 1.05))).toBe(
+      true,
     )
   })
 
-  it('the equal field packs as equal hexagons in a rug', () => {
-    // Round one: every life is 0.00 % — the cities must still read as equal
-    // neighbours, not confetti.
+  it('round one (all zero) shows equal starter blobs', () => {
     const clusters = hexClusters([0, 0, 0, 0], BOX)
-    const radii = clusters.map((c) => c.cells[0].r.toFixed(6))
-    expect(new Set(radii).size).toBe(1)
-    const all = clusters.map((c) => c.cells[0])
-    const touching = all.filter((a) =>
-      all.some((b) => b !== a && CLEAR(a, b) <= (a.r + b.r) * 1.001),
-    )
-    expect(touching.length).toBe(all.length)
+    const sizes = clusters.map((c) => c.cells.length)
+    expect(new Set(sizes).size).toBe(1)
   })
 
   it('is deterministic: the same weights give the same picture', () => {
@@ -98,11 +85,19 @@ describe('hexClusters', () => {
     const narrow = { w: 320, h: 220 }
     const clusters = hexClusters([100, 60, 30, 10], narrow)
     for (const cluster of clusters) {
-      const c = cluster.cells[0]
-      expect(c.cx - c.r).toBeGreaterThanOrEqual(-0.01)
-      expect(c.cx + c.r).toBeLessThanOrEqual(narrow.w + 0.01)
-      expect(c.cy - c.r).toBeGreaterThanOrEqual(-0.01)
-      expect(c.cy + c.r).toBeLessThanOrEqual(narrow.h + 0.01)
+      for (const c of cluster.cells) {
+        expect(c.cx + c.r).toBeLessThanOrEqual(narrow.w + 0.01)
+        expect(c.cy + c.r).toBeLessThanOrEqual(narrow.h + 0.01)
+      }
+    }
+  })
+
+  it('the blob centroid sits inside its own cells (the label anchor)', () => {
+    for (const cluster of hexClusters([100, 60, 30], BOX)) {
+      const near = cluster.cells.find(
+        (c) => Math.hypot(c.cx - cluster.cx, c.cy - cluster.cy) <= c.r * 1.9,
+      )
+      expect(near).toBeTruthy()
     }
   })
 })

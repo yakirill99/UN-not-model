@@ -65,6 +65,10 @@ const ICONS: Record<AnyEvent['type'], string> = {
   // Bookkeeping: SKIP filters it out, the icon exists only for exhaustiveness.
   life_level_computed: 'flag',
   round_ended: 'flag',
+  resolution_moved: 'deal',
+  resolution_decided: 'deal',
+  resolution_broken: 'sanction',
+  resolution_effects: 'deal',
 }
 
 const BAD = new Set<AnyEvent['type']>([

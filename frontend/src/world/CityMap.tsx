@@ -77,46 +77,50 @@ export default function CityMap({
         >
           {clusters.map((cluster, i) => {
             const city = cities[i]
-            const hex = cluster.cells[0]
             const ratio = city.destroyed ? 0 : city.life_level / maxLife
             const fill = city.destroyed
               ? 'var(--bad)'
               : `color-mix(in srgb, var(--ok) ${Math.round(Math.min(Math.max(ratio * 78 + 8, 8), 88))}%, var(--card))`
             const selected = selectedId === city.id
             const dimmed = selectedId != null && !selected
-            return (
+            // A city is a BLOB of cells now: one interactive button reads the
+            // whole territory once; the other cells stay clickable for the
+            // mouse but silent for a screen reader.
+            return cluster.cells.map((hex, j) => (
               <polygon
-                key={city.id}
+                key={`${city.id}-${j}`}
                 className={`cell${selected ? ' sel' : dimmed ? ' dim' : ''}`}
                 points={hexPoints(hex)}
                 style={{ fill }}
                 fillOpacity={city.destroyed ? 0.35 : undefined}
-                role="button"
+                role={j === 0 ? 'button' : 'presentation'}
                 aria-label={
                   city.destroyed
                     ? `${city.name}, разрушен`
                     : `${city.name}, жизнь ${lifeLevel(city.life_level)}`
                 }
-                aria-pressed={selected}
+                aria-pressed={j === 0 ? selected : undefined}
                 onClick={() => onSelect(selected ? null : city.id)}
               />
-            )
+            ))
           })}
         </svg>
 
-        {/* HTML labels: fixed-size type, always crisp. One label per city, dead
-            centre of its hexagon — the packing guarantees the room to fit. */}
+        {/* HTML labels: fixed-size type, always crisp. One label per city, at
+            the CENTROID of its cell blob — a big territory has room for name
+            and stats, a starter blob for the name alone, a ruin gets none. */}
         {clusters.map((cluster, i) => {
           const city = cities[i]
-          const hex = cluster.cells[0]
-          const fitsName = hex.r >= 26
-          const fitsStat = hex.r >= 34
+          const cells = cluster.cells.length
+          const r = cluster.cells[0].r
+          const fitsName = cells >= 4 || r >= 26
+          const fitsStat = cells >= 9 || r >= 34
           if (!fitsName) return null
           return (
             <div
               key={city.id}
               className="citymap-label"
-              style={{ left: `${(hex.cx / W) * 100}%`, top: `${(hex.cy / H) * 100}%` }}
+              style={{ left: `${(cluster.cx / W) * 100}%`, top: `${(cluster.cy / H) * 100}%` }}
             >
               {city.destroyed ? (
                 <span className="stat bad">разрушен</span>

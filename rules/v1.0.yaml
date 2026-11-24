@@ -84,6 +84,6 @@ actions:
     ui: {title: "Наложить экономические санкции", emoji: "❌"}
 
   aid:
-    min_amount: 1
+    min_amount: 50
     available: next_round
     ui: {title: "Материальная помощь", emoji: "💸"}

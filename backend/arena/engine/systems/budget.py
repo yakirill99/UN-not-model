@@ -175,12 +175,19 @@ class BudgetSystem(BaseSystem):
                 reject("nuclear_tech", None, "already_owned")
             elif state.round < rules.params.tech_from_round:
                 reject("nuclear_tech", None, "tech_not_yet")
+            elif country.moratorium_until >= state.round:
+                # v2 (GAME_RULES_2.md 6): an adopted UN moratorium forbids
+                # the technology; the engine records the violation publicly.
+                reject("nuclear_tech", None, "un_moratorium")
             else:
                 units.append(Unit("nuclear_tech", None, rules.cost("nuclear_tech")))
 
         if o.bombs:
             if not country.nuclear_tech:  # decision 15: technology works from the next round
                 reject("bomb", None, "requires_nuclear_tech")
+            elif country.moratorium_until >= state.round:
+                # v2: an adopted UN moratorium forbids bomb production too.
+                reject("bomb", None, "un_moratorium")
             else:
                 limit = rules.action("bomb").max_per_round
                 allowed = o.bombs if limit is None else min(o.bombs, limit)

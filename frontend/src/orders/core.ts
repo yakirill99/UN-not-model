@@ -18,6 +18,10 @@ export type Draft = {
   sanctions: string[]
   aid: Record<string, number>
   social_program: boolean
+  // v2 (GAME_RULES_2.md 6): the UN vote rides with the orders.
+  resolution: string | null
+  resolution_target: string | null
+  resolution_vote: 'for' | 'against' | 'abstain' | null
 }
 
 export function emptyDraft(): Draft {
@@ -31,6 +35,9 @@ export function emptyDraft(): Draft {
     sanctions: [],
     aid: {},
     social_program: false,
+    resolution: null,
+    resolution_target: null,
+    resolution_vote: null,
   }
 }
 
@@ -44,7 +51,9 @@ export function isEmpty(draft: Draft): boolean {
     draft.shields.length === 0 &&
     draft.sanctions.length === 0 &&
     Object.keys(draft.aid).length === 0 &&
-    !draft.social_program
+    !draft.social_program &&
+    draft.resolution == null &&
+    draft.resolution_vote == null
   )
 }
 
@@ -91,6 +100,9 @@ export function pruneDraft(draft: Draft, space: ActionSpace): Draft {
     invest: legal('invest', draft.invest),
     eco_programs: capped(draft.eco_programs, 'eco_program'),
     nuclear_tech: live('nuclear_tech') && draft.nuclear_tech,
+    resolution: draft.resolution,
+    resolution_target: draft.resolution_target,
+    resolution_vote: draft.resolution_vote,
     bombs: capped(draft.bombs, 'bomb'),
     strikes: legal('strike', draft.strikes),
     shields: legal('shield', draft.shields),

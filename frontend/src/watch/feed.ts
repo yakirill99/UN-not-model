@@ -64,6 +64,25 @@ export function feed(events: AnyEvent[], names: Record<string, string>): Entry[]
 }
 
 /**
+ * The round filter must cut BEFORE the stories merge, not after: with the whole
+ * game's events in one mergeNews pass, a round-2 chip still showed round-1
+ * lines («за раунд 2 выводятся все уведомления»). The kind filter stays on the
+ * merged entries — a story is always one kind, so cutting before or after is
+ * the same set, and the merged lines read better.
+ */
+export function feedOfRound(
+  events: AnyEvent[],
+  names: Record<string, string>,
+  round: number | null,
+): Entry[] {
+  if (round == null) return feed(events, names)
+  return feed(
+    events.filter((e) => e.round === round),
+    names,
+  )
+}
+
+/**
  * The kind filter is a switch, not a stack: one selected kind is shown, «Все»
  * shows everything — «чтобы это был режим переключения между фильтрами, а не
  * наложение». `null` means all.

@@ -131,7 +131,7 @@
       "emoji": "💸",
       "cost": 0,
       "effect": {},
-      "min_amount": 1,
+      "min_amount": 50,
       "once_per_game": false,
       "available": "next_round"
     },

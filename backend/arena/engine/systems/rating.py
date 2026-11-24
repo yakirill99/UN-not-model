@@ -36,6 +36,10 @@ class RatingSystem(BaseSystem):
                 + approved.bombs * p.bomb
                 + (p.eco_program if approved.eco_programs else 0)
             )
+            # v2 (GAME_RULES_2.md 6): UN resolution effects and violations
+            # land here, so the recompute carries them instead of erasing.
+            score += country.rating_penalty * 100
+            country.rating_penalty = 0
 
             level, weight = bands[-1].level, bands[-1].weight
             for band in bands:

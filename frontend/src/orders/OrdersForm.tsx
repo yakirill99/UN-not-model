@@ -14,6 +14,7 @@ import {
 } from './core'
 import { nameOf, type Names } from './names'
 import { ActionHeader, AidFields, NumberStepper, TargetCounters, TargetToggles } from './Picker'
+import UNPanel from './UNPanel'
 
 /**
  * The order form for one round.
@@ -241,6 +242,18 @@ export default function OrdersForm({
           )}
         </div>
       </div>
+
+      {/* v2 (GAME_RULES_2.md 6): the UN vote rides WITH the orders — one
+          panel after the two groups, before the submit. */}
+      {space.un && (
+        <UNPanel
+          draft={draft}
+          others={observation.others.map((o) => ({ id: o.id, name: o.name }))}
+          budget={left}
+          disabled={busy}
+          onChange={(un) => patch(un)}
+        />
+      )}
 
       {message && (
         <p className="bad" role="alert">

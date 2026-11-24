@@ -122,6 +122,11 @@
           "round": {
             "title": "Round",
             "type": "integer"
+          },
+          "un": {
+            "default": false,
+            "title": "Un",
+            "type": "boolean"
           }
         },
         "required": [
@@ -915,11 +920,25 @@
             "title": "In Transition",
             "type": "boolean"
           },
+          "inspected_until": {
+            "default": 0,
+            "description": "Round the IAEA inspection lasts until (0 = none)",
+            "minimum": 0.0,
+            "title": "Inspected Until",
+            "type": "integer"
+          },
           "laugh": {
             "default": 0,
             "description": "Laugh coefficient, percentage points",
             "minimum": 0.0,
             "title": "Laugh",
+            "type": "integer"
+          },
+          "moratorium_until": {
+            "default": 0,
+            "description": "Round the nuclear moratorium lasts until (0 = none)",
+            "minimum": 0.0,
+            "title": "Moratorium Until",
             "type": "integer"
           },
           "name": {
@@ -943,6 +962,12 @@
             "description": "Investment rating level, A-E",
             "title": "Rating",
             "type": "string"
+          },
+          "rating_penalty": {
+            "default": 0,
+            "description": "v2: rating points carried into the recompute (UN resolutions)",
+            "title": "Rating Penalty",
+            "type": "integer"
           },
           "rating_score": {
             "default": 0,
@@ -1025,6 +1050,47 @@
             "default": false,
             "title": "Nuclear Tech",
             "type": "boolean"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "v2: the UN resolution this country moves (id from the menu)",
+            "title": "Resolution"
+          },
+          "resolution_target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "v2: the country X the resolution targets",
+            "title": "Resolution Target"
+          },
+          "resolution_vote": {
+            "anyOf": [
+              {
+                "enum": [
+                  "for",
+                  "against",
+                  "abstain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "v2: this country's vote on the resolutions on the table",
+            "title": "Resolution Vote"
           },
           "sanctions": {
             "description": "Country ids",
@@ -1914,6 +1980,10 @@
                   "power_changed": "#/components/schemas/PowerChanged",
                   "private_investments_credited": "#/components/schemas/PrivateInvestmentsCredited",
                   "rating_updated": "#/components/schemas/RatingUpdated",
+                  "resolution_broken": "#/components/schemas/ResolutionBroken",
+                  "resolution_decided": "#/components/schemas/ResolutionDecided",
+                  "resolution_effects": "#/components/schemas/ResolutionEffects",
+                  "resolution_moved": "#/components/schemas/ResolutionMoved",
                   "round_ended": "#/components/schemas/RoundEnded",
                   "sanction_applied": "#/components/schemas/SanctionApplied",
                   "shield_built": "#/components/schemas/ShieldBuilt",
@@ -1982,6 +2052,18 @@
                 },
                 {
                   "$ref": "#/components/schemas/PrivateInvestmentsCredited"
+                },
+                {
+                  "$ref": "#/components/schemas/ResolutionMoved"
+                },
+                {
+                  "$ref": "#/components/schemas/ResolutionDecided"
+                },
+                {
+                  "$ref": "#/components/schemas/ResolutionBroken"
+                },
+                {
+                  "$ref": "#/components/schemas/ResolutionEffects"
                 },
                 {
                   "$ref": "#/components/schemas/RoundEnded"
@@ -2697,6 +2779,289 @@
         "title": "RatingUpdated",
         "type": "object"
       },
+      "ResolutionBroken": {
+        "additionalProperties": false,
+        "description": "v2: a country broke an adopted resolution — the engine publishes the\nviolation and the price (GAME_RULES_2.md 6, «Нарушение резолюций»).",
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Country id that caused the event",
+            "title": "Actor"
+          },
+          "breaker": {
+            "title": "Breaker",
+            "type": "string"
+          },
+          "resolution": {
+            "title": "Resolution",
+            "type": "string"
+          },
+          "round": {
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          },
+          "schema_version": {
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Country or city id affected",
+            "title": "Target"
+          },
+          "type": {
+            "const": "resolution_broken",
+            "default": "resolution_broken",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "round",
+          "breaker",
+          "resolution"
+        ],
+        "title": "ResolutionBroken",
+        "type": "object"
+      },
+      "ResolutionDecided": {
+        "additionalProperties": false,
+        "description": "v2: the vote's result — adopted or rejected, with the full tally.\n\nVotes are public (GAME_RULES_2.md 6, «голоса публичные и объявляются в\nновостях\"): the room sees who voted what, and a permanent member's «against»\nis the veto that killed it.",
+        "properties": {
+          "abstentions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Abstentions",
+            "type": "array"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Country id that caused the event",
+            "title": "Actor"
+          },
+          "adopted": {
+            "title": "Adopted",
+            "type": "boolean"
+          },
+          "resolution": {
+            "title": "Resolution",
+            "type": "string"
+          },
+          "round": {
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          },
+          "schema_version": {
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "type": {
+            "const": "resolution_decided",
+            "default": "resolution_decided",
+            "title": "Type",
+            "type": "string"
+          },
+          "veto_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Veto By"
+          },
+          "votes_against": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Votes Against",
+            "type": "array"
+          },
+          "votes_for": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Votes For",
+            "type": "array"
+          }
+        },
+        "required": [
+          "round",
+          "resolution",
+          "adopted"
+        ],
+        "title": "ResolutionDecided",
+        "type": "object"
+      },
+      "ResolutionEffects": {
+        "additionalProperties": false,
+        "description": "v2: what an adopted resolution did to the world this round (the target\nsees itself named; the numbers are public).",
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Country id that caused the event",
+            "title": "Actor"
+          },
+          "amount": {
+            "default": 0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "rating_delta": {
+            "default": 0,
+            "title": "Rating Delta",
+            "type": "integer"
+          },
+          "resolution": {
+            "title": "Resolution",
+            "type": "string"
+          },
+          "round": {
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          },
+          "schema_version": {
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "stability_delta": {
+            "default": 0,
+            "title": "Stability Delta",
+            "type": "integer"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "type": {
+            "const": "resolution_effects",
+            "default": "resolution_effects",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "round",
+          "resolution"
+        ],
+        "title": "ResolutionEffects",
+        "type": "object"
+      },
+      "ResolutionMoved": {
+        "additionalProperties": false,
+        "description": "v2: a UN Security Council resolution was moved to the vote (GAME_RULES_2.md 6).\n\nPublic from the moment it is on the table — the debate happens in the room,\nthe engine only records what was moved.",
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Country id that caused the event",
+            "title": "Actor"
+          },
+          "proposed_by": {
+            "title": "Proposed By",
+            "type": "string"
+          },
+          "resolution": {
+            "title": "Resolution",
+            "type": "string"
+          },
+          "round": {
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          },
+          "schema_version": {
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "type": {
+            "const": "resolution_moved",
+            "default": "resolution_moved",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "round",
+          "resolution",
+          "proposed_by"
+        ],
+        "title": "ResolutionMoved",
+        "type": "object"
+      },
       "RoundEnded": {
         "additionalProperties": false,
         "description": "Per-country wrap-up: pending bombs and aid released, sanctions reset.",
@@ -2791,6 +3156,10 @@
                   "power_changed": "#/components/schemas/PowerChanged",
                   "private_investments_credited": "#/components/schemas/PrivateInvestmentsCredited",
                   "rating_updated": "#/components/schemas/RatingUpdated",
+                  "resolution_broken": "#/components/schemas/ResolutionBroken",
+                  "resolution_decided": "#/components/schemas/ResolutionDecided",
+                  "resolution_effects": "#/components/schemas/ResolutionEffects",
+                  "resolution_moved": "#/components/schemas/ResolutionMoved",
                   "round_ended": "#/components/schemas/RoundEnded",
                   "sanction_applied": "#/components/schemas/SanctionApplied",
                   "shield_built": "#/components/schemas/ShieldBuilt",
@@ -2859,6 +3228,18 @@
                 },
                 {
                   "$ref": "#/components/schemas/PrivateInvestmentsCredited"
+                },
+                {
+                  "$ref": "#/components/schemas/ResolutionMoved"
+                },
+                {
+                  "$ref": "#/components/schemas/ResolutionDecided"
+                },
+                {
+                  "$ref": "#/components/schemas/ResolutionBroken"
+                },
+                {
+                  "$ref": "#/components/schemas/ResolutionEffects"
                 },
                 {
                   "$ref": "#/components/schemas/RoundEnded"
@@ -3746,6 +4127,10 @@
                         "power_changed": "#/components/schemas/PowerChanged",
                         "private_investments_credited": "#/components/schemas/PrivateInvestmentsCredited",
                         "rating_updated": "#/components/schemas/RatingUpdated",
+                        "resolution_broken": "#/components/schemas/ResolutionBroken",
+                        "resolution_decided": "#/components/schemas/ResolutionDecided",
+                        "resolution_effects": "#/components/schemas/ResolutionEffects",
+                        "resolution_moved": "#/components/schemas/ResolutionMoved",
                         "round_ended": "#/components/schemas/RoundEnded",
                         "sanction_applied": "#/components/schemas/SanctionApplied",
                         "shield_built": "#/components/schemas/ShieldBuilt",
@@ -3814,6 +4199,18 @@
                       },
                       {
                         "$ref": "#/components/schemas/PrivateInvestmentsCredited"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ResolutionMoved"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ResolutionDecided"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ResolutionBroken"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ResolutionEffects"
                       },
                       {
                         "$ref": "#/components/schemas/RoundEnded"

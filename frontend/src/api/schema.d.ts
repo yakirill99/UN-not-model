@@ -397,6 +397,11 @@ export interface components {
       country_id: string
       /** Round */
       round: number
+      /**
+       * Un
+       * @default false
+       */
+      un: boolean
     }
     /**
      * ActionSpec
@@ -798,11 +803,23 @@ export interface components {
        */
       in_transition: boolean
       /**
+       * Inspected Until
+       * @description Round the IAEA inspection lasts until (0 = none)
+       * @default 0
+       */
+      inspected_until: number
+      /**
        * Laugh
        * @description Laugh coefficient, percentage points
        * @default 0
        */
       laugh: number
+      /**
+       * Moratorium Until
+       * @description Round the nuclear moratorium lasts until (0 = none)
+       * @default 0
+       */
+      moratorium_until: number
       /** Name */
       name: string
       /**
@@ -822,6 +839,12 @@ export interface components {
        * @default C
        */
       rating: string
+      /**
+       * Rating Penalty
+       * @description v2: rating points carried into the recompute (UN resolutions)
+       * @default 0
+       */
+      rating_penalty: number
       /**
        * Rating Score
        * @description Investment rating score (points)
@@ -877,6 +900,21 @@ export interface components {
        * @default false
        */
       nuclear_tech: boolean
+      /**
+       * Resolution
+       * @description v2: the UN resolution this country moves (id from the menu)
+       */
+      resolution?: string | null
+      /**
+       * Resolution Target
+       * @description v2: the country X the resolution targets
+       */
+      resolution_target?: string | null
+      /**
+       * Resolution Vote
+       * @description v2: this country's vote on the resolutions on the table
+       */
+      resolution_vote?: ('for' | 'against' | 'abstain') | null
       /**
        * Sanctions
        * @description Country ids
@@ -1336,6 +1374,10 @@ export interface components {
         | components['schemas']['RatingUpdated']
         | components['schemas']['ClimateThreshold']
         | components['schemas']['PrivateInvestmentsCredited']
+        | components['schemas']['ResolutionMoved']
+        | components['schemas']['ResolutionDecided']
+        | components['schemas']['ResolutionBroken']
+        | components['schemas']['ResolutionEffects']
         | components['schemas']['RoundEnded']
       )[]
       /** Others */
@@ -1675,6 +1717,155 @@ export interface components {
       weight: number
     }
     /**
+     * ResolutionBroken
+     * @description v2: a country broke an adopted resolution — the engine publishes the
+     *     violation and the price (GAME_RULES_2.md 6, «Нарушение резолюций»).
+     */
+    ResolutionBroken: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Breaker */
+      breaker: string
+      /** Resolution */
+      resolution: string
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'resolution_broken'
+    }
+    /**
+     * ResolutionDecided
+     * @description v2: the vote's result — adopted or rejected, with the full tally.
+     *
+     *     Votes are public (GAME_RULES_2.md 6, «голоса публичные и объявляются в
+     *     новостях"): the room sees who voted what, and a permanent member's «against»
+     *     is the veto that killed it.
+     */
+    ResolutionDecided: {
+      /** Abstentions */
+      abstentions?: string[]
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Adopted */
+      adopted: boolean
+      /** Resolution */
+      resolution: string
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /** Target */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'resolution_decided'
+      /** Veto By */
+      veto_by?: string | null
+      /** Votes Against */
+      votes_against?: string[]
+      /** Votes For */
+      votes_for?: string[]
+    }
+    /**
+     * ResolutionEffects
+     * @description v2: what an adopted resolution did to the world this round (the target
+     *     sees itself named; the numbers are public).
+     */
+    ResolutionEffects: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /**
+       * Amount
+       * @default 0
+       */
+      amount: number
+      /**
+       * Rating Delta
+       * @default 0
+       */
+      rating_delta: number
+      /** Resolution */
+      resolution: string
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Stability Delta
+       * @default 0
+       */
+      stability_delta: number
+      /** Target */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'resolution_effects'
+    }
+    /**
+     * ResolutionMoved
+     * @description v2: a UN Security Council resolution was moved to the vote (GAME_RULES_2.md 6).
+     *
+     *     Public from the moment it is on the table — the debate happens in the room,
+     *     the engine only records what was moved.
+     */
+    ResolutionMoved: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Proposed By */
+      proposed_by: string
+      /** Resolution */
+      resolution: string
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /** Target */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'resolution_moved'
+    }
+    /**
      * RoundEnded
      * @description Per-country wrap-up: pending bombs and aid released, sanctions reset.
      */
@@ -1734,6 +1925,10 @@ export interface components {
         | components['schemas']['RatingUpdated']
         | components['schemas']['ClimateThreshold']
         | components['schemas']['PrivateInvestmentsCredited']
+        | components['schemas']['ResolutionMoved']
+        | components['schemas']['ResolutionDecided']
+        | components['schemas']['ResolutionBroken']
+        | components['schemas']['ResolutionEffects']
         | components['schemas']['RoundEnded']
       )[]
       orders: components['schemas']['OrderBook']
@@ -2288,6 +2483,10 @@ export interface operations {
             | components['schemas']['RatingUpdated']
             | components['schemas']['ClimateThreshold']
             | components['schemas']['PrivateInvestmentsCredited']
+            | components['schemas']['ResolutionMoved']
+            | components['schemas']['ResolutionDecided']
+            | components['schemas']['ResolutionBroken']
+            | components['schemas']['ResolutionEffects']
             | components['schemas']['RoundEnded']
           )[]
         }

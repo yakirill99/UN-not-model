@@ -30,6 +30,9 @@ export function country(over: Partial<Country> & { id: string }): Country {
     // v2 fields: the log's Country declares them, so the builder carries the defaults.
     stability: 60,
     average_life_prev: null,
+    moratorium_until: 0,
+    inspected_until: 0,
+    rating_penalty: 0,
     rating_score: 0,
     rating: 'C',
     rating_weight: 3,

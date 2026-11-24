@@ -36,6 +36,8 @@ export type StrikeMark = {
   /** True when we fired it: the arc starts from our borders, otherwise
       it falls from the top edge — the engine hides the author (section 11). */
   fromMe: boolean
+  /** The struck city's name — the mark labels the ruin (#7). */
+  cityName: string
 }
 
 /** A quad bezier that bows above the straight line: a trajectory, not a wire. */
@@ -184,13 +186,35 @@ export default function WorldMap({
         <g className="strikes" aria-label={`Ядерные удары за раунд: ${strikes.length}`}>
           {strikes.map((s) => {
             const target = players.find((p) => p.id === s.toId)
-            if (!target?.at) return null // a country without borders cannot host an arc
+            if (!target?.at) return null // a country without borders cannot host a mark
             const fromMe = s.fromMe ? players.find((p) => p.own)?.at : undefined
             const from = fromMe ?? { x: target.at.x, y: -8 }
+            const hit = target.at
+            // The X of the hit: two strokes of one length, rotated 45°.
+            const x = (dx: number, dy: number) => `M ${hit.x + dx} ${hit.y + dy}`
             return (
-              <g key={s.id}>
-                <path className={`arc ${s.outcome}`} d={arcPath(from, target.at)} />
-                <circle className={`boom ${s.outcome}`} cx={target.at.x} cy={target.at.y} r={9} />
+              <g key={s.id} className="strike-group">
+                {/* The arrival arc (one pass) — where it came from. */}
+                <path className={`arc ${s.outcome}`} d={arcPath(from, hit)} />
+                {/* THE BLAST ZONE (#7): a stain that STAYS for the round —
+                    «отмечай на карте повреждённый город или область
+                    поражения». A darkened disk over the victim's territory,
+                    its radius scaled by the outcome. */}
+                <circle
+                  className={`blast ${s.outcome}`}
+                  cx={hit.x}
+                  cy={hit.y}
+                  r={s.outcome === 'destroyed' ? 26 : 18}
+                />
+                {/* The X mark on the hit itself. */}
+                <path
+                  className={`mark ${s.outcome}`}
+                  d={`${x(-5, -5)} L ${hit.x + 5} ${hit.y + 5} ${x(5, -5)} L ${hit.x - 5} ${hit.y + 5}`}
+                />
+                {/* The city's name by the ruin — what the room actually asks. */}
+                <text className="strike-label" x={hit.x} y={hit.y - 32}>
+                  {s.cityName}
+                </text>
               </g>
             )
           })}

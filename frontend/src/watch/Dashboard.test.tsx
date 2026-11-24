@@ -37,7 +37,7 @@ describe('Dashboard', () => {
 
   it('shows the whole game by default', () => {
     show()
-    expect(screen.getByText(/вся игра · 5/)).toBeTruthy()
+    expect(screen.getByText(/вся игра · событие 5/)).toBeTruthy()
     expect(feedItems()).toHaveLength(5)
   })
 
@@ -54,7 +54,7 @@ describe('Dashboard · filtering', () => {
   it('narrows the feed to one round', async () => {
     show()
     await userEvent.click(chip('Раунд 2'))
-    expect(screen.getByText(/раунд 2 · 3/)).toBeTruthy()
+    expect(screen.getByText(/раунд 2 · событие 3/)).toBeTruthy()
     expect(feedItems().every((t) => t.includes('2'))).toBe(true)
   })
 
@@ -62,7 +62,7 @@ describe('Dashboard · filtering', () => {
     show()
     await userEvent.click(chip('Раунд 1'))
     await userEvent.click(chip('Вся игра'))
-    expect(screen.getByText(/вся игра · 5/)).toBeTruthy()
+    expect(screen.getByText(/вся игра · событие 5/)).toBeTruthy()
   })
 
   it('offers a chip per played round and no more', () => {
@@ -117,6 +117,61 @@ describe('Dashboard · filtering', () => {
     )
     await userEvent.click(chip('Дипломатия'))
     expect(screen.getByText('Под этот фильтр ничего не попало.')).toBeTruthy()
+  })
+
+  it('round + kind together show only that round and that kind (#4)', async () => {
+    // The complaint: «за раунд 2 и дипломатию выводятся все уведомления» — the
+    // whole-game merge leaked other rounds into a round-filtered feed. A game
+    // log with a deal in round 1 and war in round 2 proves the cut: choosing
+    // round 2 + Дипломатия must leave nothing on screen, choosing round 2 +
+    // Оружие must leave only round-2 war lines.
+    const log = gameLog({
+      rounds: [
+        record({
+          round: 1,
+          events: [
+            event({
+              type: 'sanction_applied',
+              actor: 'russia',
+              target: 'usa',
+              round: 1,
+              delta: 5,
+            }),
+          ],
+        }),
+        record({
+          round: 2,
+          events: [
+            event({
+              type: 'nuclear_strike',
+              actor: 'russia',
+              target: 'usa-1',
+              round: 2,
+              outcome: 'destroyed',
+            }),
+            event({
+              type: 'city_destroyed',
+              actor: 'russia',
+              target: 'usa-1',
+              round: 2,
+              cause: 'nuclear_strike',
+            }),
+          ],
+        }),
+      ],
+    })
+    render(<Dashboard log={log} />)
+
+    await userEvent.click(chip('Раунд 2'))
+    await userEvent.click(chip('Дипломатия'))
+    // Round 2 has no diplomacy: the round-1 sanction must NOT leak in.
+    expect(screen.getByText('Под этот фильтр ничего не попало.')).toBeTruthy()
+    expect(screen.queryByText(/санкции/)).toBeNull()
+
+    await userEvent.click(chip('Оружие'))
+    const badges = [...document.querySelectorAll('.feed-round')].map((b) => b.textContent)
+    expect(badges.length).toBeGreaterThan(0)
+    expect(badges.every((b) => b === '2')).toBe(true)
   })
 
   it('keeps the round and the kind filters independent', async () => {

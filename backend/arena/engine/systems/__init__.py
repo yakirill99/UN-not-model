@@ -17,6 +17,7 @@ from arena.engine.systems import (  # noqa: F401  (registration)
     laugh,
     life_level,
     rating,
+    resolutions,
     sanctions,
     stability,
     strikes,

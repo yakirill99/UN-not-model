@@ -32,10 +32,16 @@ export default function WorldTab({ obs, gameId }: { obs: Observation; gameId?: s
 
   // City id → country id: the strike event names a city, the arc needs a country.
   const ownerOf = new Map<string, string>()
-  for (const c of [obs.me, ...obs.others]) for (const city of c.cities) ownerOf.set(city.id, c.id)
+  const cityNames = new Map<string, string>()
+  for (const c of [obs.me, ...obs.others])
+    for (const city of c.cities) {
+      ownerOf.set(city.id, c.id)
+      cityNames.set(city.id, city.name)
+    }
   const strikes: StrikeMark[] = (obs.news ?? []).flatMap((e) => {
     if (e.type !== 'nuclear_strike' || e.target == null) return []
     const toId = ownerOf.get(e.target)
+    const cityName = cityNames.get(e.target) ?? e.target
     return toId
       ? [
           {
@@ -43,6 +49,7 @@ export default function WorldTab({ obs, gameId }: { obs: Observation; gameId?: s
             toId,
             outcome: e.outcome,
             fromMe: e.actor === obs.me.id,
+            cityName,
           },
         ]
       : []

@@ -309,16 +309,21 @@ describe('PlayPage when the round turns', () => {
     expect(screen.getByText(/Потрачено 0 \$ из/)).toBeTruthy()
   })
 
-  it('greets the new round with the transition banner, but stays quiet on first load', async () => {
+  it('greets the new round with the staged summary, quiet on first load', async () => {
     answerRounds(1, 2)
     renderPage()
     await screen.findByRole('button', { name: 'Отправить приказы' })
     // The very first load announces nothing: no round has "turned" yet.
-    expect(document.querySelector('.round-banner')).toBeNull()
+    expect(document.querySelector('.round-summary')).toBeNull()
 
     await userEvent.click(screen.getByRole('button', { name: 'Обновить' }))
+    // The theatre: the standings animate in with the round's character (#5, #6).
     await waitFor(() =>
-      expect(document.querySelector('.round-banner')?.textContent).toContain('Раунд 2'),
+      expect(document.querySelector('.round-summary')?.textContent).toContain('Итоги раунда 1'),
     )
+    // The character of the resolved round reads its line.
+    expect(document.querySelector('.rs-character')?.textContent).toBeTruthy()
+    // The standings list is on stage.
+    expect(document.querySelectorAll('.rs-standings li').length).toBeGreaterThanOrEqual(2)
   })
 })

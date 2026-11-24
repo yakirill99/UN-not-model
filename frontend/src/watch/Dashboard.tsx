@@ -18,7 +18,7 @@ import {
   standings,
   type GameLog,
 } from './core'
-import { feed, filterKinds, KINDS, type Kind } from './feed'
+import { feedOfRound, filterKinds, KINDS, type Kind } from './feed'
 
 export default function Dashboard({ log }: { log: GameLog }) {
   const [round, setRound] = useState<number | null>(null)
@@ -28,8 +28,13 @@ export default function Dashboard({ log }: { log: GameLog }) {
 
   const played = rounds(log)
   const label = names(log)
+  // The events feed of the SELECTED round only: filtering the merged entries
+  // after a whole-game merge would leak other rounds' lines (#4).
   const events = useMemo(() => eventsOfRound(log, round), [log, round])
-  const entries = useMemo(() => filterKinds(feed(events, label), kind), [events, label, kind])
+  const entries = useMemo(
+    () => filterKinds(feedOfRound(events, label, round), kind),
+    [events, label, round, kind],
+  )
   const slices = useMemo(() => deeds(events), [events])
 
   if (played.length === 0) {
@@ -61,8 +66,13 @@ export default function Dashboard({ log }: { log: GameLog }) {
       <section className="card stack">
         <div className="row">
           <h3>События</h3>
+          {/* The count says what is on screen right now: which round (or the
+              whole game), how many lines, and which kind filter is on. The old
+              «раунд 2 · 1» read as a mystery pair — now every number has its
+              word before it. */}
           <span className="muted">
-            {round == null ? 'вся игра' : `раунд ${round}`} · {entries.length}
+            {round == null ? 'вся игра' : `раунд ${round}`} · событие {entries.length} ·
+            {kind == null ? ' все типы' : ` ${KINDS.find((k) => k.id === kind)?.label}`}
           </span>
         </div>
 

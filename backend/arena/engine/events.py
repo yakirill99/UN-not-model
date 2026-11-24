@@ -184,6 +184,58 @@ class PrivateInvestmentsCredited(Event):
     budget_after: int
 
 
+class ResolutionMoved(Event):
+    """v2: a UN Security Council resolution was moved to the vote (GAME_RULES_2.md 6).
+
+    Public from the moment it is on the table — the debate happens in the room,
+    the engine only records what was moved.
+    """
+
+    type: Literal["resolution_moved"] = "resolution_moved"
+    resolution: str
+    target: str | None = None
+    proposed_by: str
+
+
+class ResolutionDecided(Event):
+    """v2: the vote's result — adopted or rejected, with the full tally.
+
+    Votes are public (GAME_RULES_2.md 6, «голоса публичные и объявляются в
+    новостях"): the room sees who voted what, and a permanent member's «against»
+    is the veto that killed it.
+    """
+
+    type: Literal["resolution_decided"] = "resolution_decided"
+    resolution: str
+    target: str | None = None
+    adopted: bool
+    votes_for: list[str] = Field(default_factory=list)
+    votes_against: list[str] = Field(default_factory=list)
+    abstentions: list[str] = Field(default_factory=list)
+    veto_by: str | None = None
+
+
+class ResolutionBroken(Event):
+    """v2: a country broke an adopted resolution — the engine publishes the
+    violation and the price (GAME_RULES_2.md 6, «Нарушение резолюций»)."""
+
+    type: Literal["resolution_broken"] = "resolution_broken"
+    breaker: str
+    resolution: str
+
+
+class ResolutionEffects(Event):
+    """v2: what an adopted resolution did to the world this round (the target
+    sees itself named; the numbers are public)."""
+
+    type: Literal["resolution_effects"] = "resolution_effects"
+    resolution: str
+    target: str | None = None
+    stability_delta: int = 0
+    rating_delta: int = 0
+    amount: int = 0
+
+
 class RoundEnded(Event):
     """Per-country wrap-up: pending bombs and aid released, sanctions reset."""
 
@@ -215,6 +267,10 @@ AnyEvent = Annotated[
     | RatingUpdated
     | ClimateThreshold
     | PrivateInvestmentsCredited
+    | ResolutionMoved
+    | ResolutionDecided
+    | ResolutionBroken
+    | ResolutionEffects
     | RoundEnded,
     Field(discriminator="type"),
 ]

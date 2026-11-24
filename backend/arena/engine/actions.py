@@ -35,6 +35,9 @@ class ActionSpace(ArenaModel):
     country_id: str
     budget: int
     actions: dict[str, ActionOption]
+    # v2 (GAME_RULES_2.md 6): the UN vote panel rides WITH the orders in
+    # second-edition games; v1 games have no panel and no field meaning.
+    un: bool = False
 
     def option(self, action_id: str) -> ActionOption:
         return self.actions[action_id]
@@ -48,6 +51,13 @@ class OrderError(ArenaModel):
 
 def legal_actions(state: GameState, country_id: str, rules: RuleSet) -> ActionSpace:
     me = state.country(country_id)
+    space = ActionSpace(
+        round=state.round,
+        country_id=country_id,
+        budget=me.budget,
+        actions={},
+        un=rules.is_v2(),
+    )
     own_alive = [c.id for c in me.alive_cities]
     foreign_alive = [
         c.id
@@ -75,6 +85,10 @@ def legal_actions(state: GameState, country_id: str, rules: RuleSet) -> ActionSp
                     # Host's call at game start («галка при старте»): the tech
                     # opens with round 1, 2 or 3 — early nuclear racing is off.
                     o.available, o.reason = False, "tech_not_yet"
+                elif me.moratorium_until >= state.round:
+                    # v2 (GAME_RULES_2.md 6): an adopted UN moratorium forbids
+                    # the technology; the engine records the violation publicly.
+                    o.available, o.reason = False, "un_moratorium"
             case "bomb":
                 o.max_count = spec.max_per_round
                 # Feedback #10: the host may lift the cap in the final round —
@@ -85,6 +99,9 @@ def legal_actions(state: GameState, country_id: str, rules: RuleSet) -> ActionSp
                 o.cost = rules.cost("bomb", me)
                 if not me.nuclear_tech:
                     o.available, o.reason = False, "requires_nuclear_tech"
+                elif me.moratorium_until >= state.round:
+                    # v2: an adopted UN moratorium forbids bomb production too.
+                    o.available, o.reason = False, "un_moratorium"
             case "strike":
                 o.targets = foreign_alive
                 o.max_per_target = spec.max_per_target_city_per_round
@@ -114,7 +131,8 @@ def legal_actions(state: GameState, country_id: str, rules: RuleSet) -> ActionSp
             o.available, o.reason = False, "no_targets"
         opts[action_id] = o
 
-    return ActionSpace(round=state.round, country_id=country_id, budget=me.budget, actions=opts)
+    space.actions = opts
+    return space
 
 
 def validate(orders: CountryOrders, space: ActionSpace) -> list[OrderError]:

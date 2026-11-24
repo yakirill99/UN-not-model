@@ -19,6 +19,7 @@ import OrdersForm from '../orders/OrdersForm'
 import WorldTab from '../world/WorldTab'
 import { flagUrl } from '../world/flags'
 import Header from './Header'
+import RoundSummary from '../world/RoundSummary'
 
 /** The screens of one player page; «Страна» is where the round is played.
     «Мир» is experimental: a schematic map with manual diplomacy (#world). */
@@ -43,6 +44,9 @@ export default function PlayPage() {
   const [rulesVersion, setRulesVersion] = useState<string | undefined>(undefined)
 
   const [banner, setBanner] = useState<number | null>(null)
+  // The staged round summary (#5): stands while the banner would have been a
+  // one-line flash. `summaryEvents` are the PREVIOUS round's events.
+  const [summaryEvents, setSummaryEvents] = useState<Observation['news'] | null>(null)
   const seenRound = useRef<number | null>(null)
   // The previous round's city life levels: the «Участники» tab colours each
   // city chip by its change (grew green, fell red). Empty until the round moves.
@@ -80,13 +84,16 @@ export default function PlayPage() {
       if (seenRound.current != null && next !== seenRound.current) setBanner(next)
       seenRound.current = next
       // The round moved: the observation we held until now IS the previous
-      // round's world — snapshot its city life levels for the change colours.
+      // round's world — snapshot its city life levels for the change colours,
+      // and its news for the round summary's «характер раунда».
       const prev = lastObs.current
       if (prev && prev.round !== next) {
         const map = new Map<string, number>()
         for (const c of prev.me.cities) map.set(c.id, c.life_level)
         for (const o of prev.others) for (const c of o.cities) map.set(c.id, c.life_level)
         setPrevLife(map)
+        // The previous round's events (its news) feed the standings theatre.
+        if (prev.news) setSummaryEvents(prev.news)
       }
       lastObs.current = observation.data
       if (info.data?.rules_version) setRulesVersion(info.data.rules_version)
@@ -107,7 +114,10 @@ export default function PlayPage() {
 
   useEffect(() => {
     if (banner == null) return
-    const t = window.setTimeout(() => setBanner(null), 3600)
+    const t = window.setTimeout(() => {
+      setBanner(null)
+      setSummaryEvents(null)
+    }, 6200)
     return () => window.clearTimeout(t)
   }, [banner])
 
@@ -132,12 +142,11 @@ export default function PlayPage() {
         />
       )}
 
-      {/* The round transition (#hall): a beat of theatre while the numbers move. */}
-      {banner != null && (
-        <div className="round-banner" role="status" key={banner}>
-          <strong>Раунд {banner}</strong>
-          <span>Итоги подведены — данные обновились сами</span>
-        </div>
+      {/* The round transition (#hall, #5, #6): the staged summary — the
+          standings animate in, the previous round's character reads its line.
+          The old one-line banner is the small head of the show. */}
+      {banner != null && obs != null && summaryEvents != null && (
+        <RoundSummary round={banner} events={summaryEvents} others={obs.others} me={obs.me} />
       )}
 
       <main className="app">

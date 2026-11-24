@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import ClassVar, Protocol
+from typing import Any, ClassVar, Protocol
 
 from numpy.random import Generator
 
@@ -31,6 +31,11 @@ class RoundContext:
     ``resolve_round`` fills it with the raw orders of every country; the ``budget``
     system replaces each entry with what the country can actually afford. Systems
     that execute orders read ``ctx.approved``, never ``orders`` directly.
+    """
+    prev_events: list[dict[str, Any]] = field(default_factory=list)
+    """v2 (GAME_RULES_2.md 6): the PREVIOUS round's raw events, for the
+    «Расследование удара» resolution. Empty in round one and in pure engine
+    tests; the service layer owns the game's history and passes it here.
     """
 
 

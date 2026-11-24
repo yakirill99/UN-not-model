@@ -67,6 +67,18 @@ class Country(ArenaModel):
     )
     rating_score: int = Field(default=0, description="Investment rating score (points)")
     rating: str = Field(default="C", description="Investment rating level, A-E")
+    # v2 (GAME_RULES_2.md 6): UN resolution state. A moratorium binds until
+    # its round; an inspection opens the arsenal to everyone for a round.
+    moratorium_until: int = Field(
+        default=0, ge=0, description="Round the nuclear moratorium lasts until (0 = none)"
+    )
+    inspected_until: int = Field(
+        default=0, ge=0, description="Round the IAEA inspection lasts until (0 = none)"
+    )
+    rating_penalty: int = Field(
+        default=0,
+        description="v2: rating points carried into the recompute (UN resolutions)",
+    )
     rating_weight: int = Field(default=3, ge=1, description="Share weight in the private pool")
     cities_lost: int = Field(default=0, ge=0, description="Cities lost in the whole game")
     cities_lost_this_round: int = Field(

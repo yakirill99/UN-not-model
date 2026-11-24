@@ -216,7 +216,11 @@ async def resolve_round(
     rnd.status = "resolving"
     await session.flush()
 
-    new_state, events = engine_resolve(state, orders, rules, game.seed)
+    # v2 (GAME_RULES_2.md 6): the «Расследование удара» resolution answers
+    # from the previous round's own record — the service owns the history.
+    prev_events = await load_round_events(session, game_id, game.current_round - 1)
+    ctx_prev = [e.model_dump(mode="json") for e in prev_events]
+    new_state, events = engine_resolve(state, orders, rules, game.seed, ctx_prev)
 
     session.add_all(
         EventRow(

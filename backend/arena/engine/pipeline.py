@@ -6,6 +6,8 @@ state is never modified, the same inputs always give the same output.
 
 from __future__ import annotations
 
+from typing import Any
+
 from arena.engine.events import Event
 from arena.engine.orders import OrderBook
 from arena.engine.rng import RngFactory
@@ -29,9 +31,18 @@ def build_pipeline(rules: RuleSet) -> list[System]:
 
 
 def resolve_round(
-    state: GameState, orders: OrderBook, rules: RuleSet, seed: int
+    state: GameState,
+    orders: OrderBook,
+    rules: RuleSet,
+    seed: int,
+    prev_events: list[dict[str, Any]] | None = None,
 ) -> tuple[GameState, list[Event]]:
-    """Apply every system of ``rules.pipeline`` in order to a copy of ``state``."""
+    """Apply every system of ``rules.pipeline`` in order to a copy of ``state``.
+
+    ``prev_events`` (v2, GAME_RULES_2.md 6): the PREVIOUS round's raw events,
+    for the «Расследование удара» UN resolution. Optional and empty in engine
+    tests; the service layer owns the game's history and passes it here.
+    """
     pipeline = build_pipeline(rules)  # fail before touching anything
     work = state.model_copy(deep=True)
     ctx = RoundContext(
@@ -39,6 +50,7 @@ def resolve_round(
         rng=RngFactory(seed, state.round),
         round=state.round,
         approved={c.id: orders.for_country(c.id) for c in state.countries},
+        prev_events=prev_events or [],
     )
     events: list[Event] = []
     for system in pipeline:

@@ -1,12 +1,12 @@
 /**
- * The territory of our state on the map: ONE hexagon per city, packed side by
- * side — «сделай их рядом друг с другом». The hexagon's radius follows the
- * city's weight (life level × development), so the map reads at a glance who
- * is strong; a destroyed city keeps one small red hexagon instead of
- * vanishing. The packing places every hexagon flush against the ones already
- * laid (contact along the six flat-side directions, no overlaps), then the
- * whole cluster is scaled to fit the box — so the cities NEVER drift apart
- * and the label always sits in the middle of its own hexagon.
+ * The territory of our state as a true honeycomb (#world, take four): a dense
+ * grid of SMALL identical cells packed edge to edge, and a city claims a
+ * contiguous blob of them — «сделай их более мелкими и в большем количестве…
+ * чтобы они отражали объём процветания, ценность города». The blob's CELL
+ * COUNT follows the city's weight (life level × development): a strong city
+ * owns a fat patch of the honeycomb, a weak one a few cells, a destroyed city
+ * one red cell. Cells never overlap — they ARE a grid — and neighbours touch
+ * along full edges, so the territory reads as one rug with city borders.
  *
  * Pure geometry — no dependencies, deterministic output: same weights, same
  * picture, on every machine and every reload.
@@ -14,13 +14,13 @@
 
 export type Hex = { cx: number; cy: number; r: number }
 
-/** One city's territory: a single hexagon; `edges` is kept for API compat. */
+/** One city's territory: a contiguous blob of honeycomb cells. */
 export type Cluster = { cells: Hex[]; cx: number; cy: number }
 
 /**
  * Corner points of a POINTY-TOP hexagon (vertex up), ready for <polygon points>.
- * Pointy-top hexagons touch side by side along vertical flats, which is the
- * packing this map uses.
+ * Pointy-top hexagons tile the plane with columns offset half a step — the
+ * classic honeycomb.
  */
 export function hexPoints(hex: Hex): string {
   const pts: string[] = []
@@ -34,113 +34,173 @@ export function hexPoints(hex: Hex): string {
 }
 
 /**
- * Support of a pointy-top hexagon of radius r along direction θ: how far the
- * shape reaches from its centre. Vertices sit at 30° + 60°k, so the reach
- * swings between r (towards a vertex) and r·cos(30°) ≈ 0.866r (towards a
- * flat's middle). Two hexagons placed in direction θ touch flush when their
- * centre distance equals reachA(θ) + reachB(θ + 180°).
+ * Offset coordinates on a POINTY-TOP honeycomb («odd-r»): odd rows shift
+ * right by half a cell. One unit is the cell RADIUS (r = 1), so a cell's
+ * width is 2 and its height √3 — neighbours in these units sit exactly one
+ * edge away, which the whole module relies on.
  */
-function reach(r: number, theta: number): number {
-  const delta = Math.abs((((theta - Math.PI / 6) % (Math.PI / 3)) + Math.PI / 3) % (Math.PI / 3))
-  const toVertex = Math.min(delta, Math.PI / 3 - delta)
-  return r * Math.cos(toVertex)
-}
-
-/** The smallest reach — a safe no-overlap lower bound for any direction. */
-const FLAT = Math.cos(Math.PI / 6) // ≈ 0.866
+type Cell = { col: number; row: number }
 
 /**
- * Lay the weights out as touching hexagons inside the box.
- * Returns one cluster per value, in the same order.
+ * The six neighbours of a cell in odd-r offset coordinates. Odd and even
+ * rows shift differently, so each parity gets its own pair of diagonal
+ * steps; the two straight steps (left/right, up/down... plus the row
+ * diagonals) are shared.
+ */
+function neighbours(c: Cell): Cell[] {
+  const odd = Math.abs(c.row % 2) === 1
+  const diag = odd
+    ? [
+        [-1, -1],
+        [0, -1],
+        [-1, 1],
+        [0, 1],
+      ]
+    : [
+        [0, -1],
+        [1, -1],
+        [0, 1],
+        [1, 1],
+      ]
+  return [
+    { col: c.col + 1, row: c.row },
+    { col: c.col - 1, row: c.row },
+    ...diag.map(([dc, dr]) => ({ col: c.col + dc, row: c.row + dr })),
+  ]
+}
+
+const key = (c: Cell) => `${c.col}|${c.row}`
+
+/**
+ * Cell centre in grid units for a pointy-top cell of radius 1: horizontal
+ * step between edge-sharing neighbours is √3 (the cell width), vertical row
+ * step is 1.5, odd rows shift right by √3/2. Verified: every neighbour the
+ * `neighbours()` list returns sits exactly one shared edge away.
+ */
+const SQRT3 = Math.sqrt(3)
+function centre(c: Cell): { x: number; y: number } {
+  return {
+    x: c.col * SQRT3 + (Math.abs(c.row % 2) === 1 ? SQRT3 / 2 : 0),
+    y: c.row * 1.5,
+  }
+}
+
+/**
+ * Lay the weights out as blobs of small cells on the honeycomb.
+ * Returns one cluster per weight, in the same order.
  *
- * Radii: the strongest city gets `maxR`, the weakest at least `maxR / 2`
- * (a destroyed, zero-weight city keeps one small hexagon). Every next
- * hexagon tries the six contact spots of every placed hexagon and takes the
- * one closest to the centre that does not overlap anything — the cluster
- * grows as a tight rug of flush neighbours, never a scattered field.
+ * The strongest city takes the centre and the most cells; every next city
+ * grows its blob from the cell closest to the middle of the free ring —
+ * territories stay one connected rug, cities sit next to each other, nobody
+ * overlaps. The cell radius comes out of the box: more cells (a richer
+ * country) means smaller cells — the honeycomb always fills the card.
  */
 export function hexClusters(
   weights: number[],
   box: { w: number; h: number },
-  opts: { maxR?: number } = {},
+  _opts: { maxR?: number } = {},
 ): Cluster[] {
   if (weights.length === 0) return []
 
-  const maxR = opts.maxR ?? 60
+  // How many cells each city gets. Round one (all zero) still shows every
+  // city as a starter blob, so the map is readable from the start; a
+  // destroyed city keeps exactly one cell — «рушен, но на карте».
   const wMax = Math.max(...weights, 0)
-  // √ of the weight: area, not radius, should follow the stats («размер
-  // складывался из объёма уровня жизни и развития»).
-  const radiusOf = (w: number) => {
-    if (wMax <= 0) return maxR / 2 // round one: everything at 0.00 % — equal hexagons
-    const t = Math.sqrt(Math.max(w, 0) / wMax)
-    return Math.max(maxR / 2, maxR * t)
+  const share = (w: number) => {
+    if (w <= 0) return 1 // destroyed: one red cell
+    if (wMax <= 0) return 3 // round one: equal starter blobs
+    return Math.max(2, Math.round(3 + 8 * (w / wMax) ** 0.7))
   }
 
   const order = weights.map((w, i) => ({ w, i })).sort((a, b) => b.w - a.w || a.i - b.i)
-  const placed: { cx: number; cy: number; r: number; i: number }[] = []
+  const taken = new Set<string>()
+  const blobs: { cells: Cell[]; i: number }[] = []
 
   for (const { w, i } of order) {
-    const r = radiusOf(w)
-    let best: { cx: number; cy: number; d: number } | null = null
-    // First hexagon sits in the centre; the rest test every contact spot.
-    if (placed.length === 0) {
-      best = { cx: 0, cy: 0, d: 0 }
+    const want = share(w)
+    let seed: Cell | null = null
+    if (blobs.length === 0) {
+      seed = { col: 0, row: 0 }
     } else {
-      for (const p of placed) {
-        for (let k = 0; k < 6; k++) {
-          const theta = (Math.PI / 3) * k
-          const d = reach(p.r, theta) + reach(r, theta + Math.PI)
-          const cx = p.cx + d * Math.cos(theta)
-          const cy = p.cy + d * Math.sin(theta)
-          // No overlap with anything: the centre must stay one full flat-pair
-          // away from every other hexagon (a small tolerance keeps flush
-          // neighbours from rounding against each other).
-          // Exact no-overlap test along the actual direction φ: two hexagons
-          // overlap only if the centres sit closer than their reaches sum.
-          // (A constant bound would wrongly reject flush vertical stacks.)
-          const clear = placed.every((q) => {
-            if (q === p) return true
-            const dist = Math.hypot(cx - q.cx, cy - q.cy)
-            if (dist === 0) return false
-            const phi = Math.atan2(cy - q.cy, cx - q.cx)
-            return dist >= reach(q.r, phi) + reach(r, phi + Math.PI) - 0.01
-          })
-          if (!clear) continue
-          const dist = Math.hypot(cx, cy)
-          if (!best || dist < best.d - 1e-9) best = { cx, cy, d: dist }
+      // Grow from the free cell closest to the centre of the laid-out mass:
+      // the strongest cities claim the middle, the weak ones settle around.
+      let bestD = Number.POSITIVE_INFINITY
+      for (const blob of blobs) {
+        for (const c of blob.cells) {
+          for (const cand of neighbours(c)) {
+            if (taken.has(key(cand))) continue
+            const d = Math.hypot(centre(cand).x, centre(cand).y)
+            if (d < bestD - 1e-9) {
+              bestD = d
+              seed = cand
+            }
+          }
         }
       }
     }
-    const spot = best ?? { cx: 0, cy: 0, d: 0 }
-    placed.push({ cx: spot.cx, cy: spot.cy, r, i })
+    if (seed == null) seed = { col: 0, row: 0 }
+
+    // Flood the blob out of the seed: the nearest free cells first, so the
+    // territory stays round and connected.
+    const cells: Cell[] = [seed]
+    taken.add(key(seed))
+    const frontier = neighbours(seed)
+    while (cells.length < want && frontier.length > 0) {
+      // Closest frontier cell to the seed's own centre keeps blobs compact.
+      frontier.sort(
+        (a, b) =>
+          Math.hypot(centre(a).x - centre(seed).x, centre(a).y - centre(seed).y) -
+          Math.hypot(centre(b).x - centre(seed).x, centre(b).y - centre(seed).y),
+      )
+      const next = frontier.shift()!
+      if (taken.has(key(next))) continue
+      taken.add(key(next))
+      cells.push(next)
+      for (const cand of neighbours(next)) {
+        if (!taken.has(key(cand))) frontier.push(cand)
+      }
+    }
+    blobs.push({ cells, i })
   }
 
-  // Fit the cluster into the box: one uniform scale, then centre it. The
-  // bounding box uses the real reach of each hexagon, corners included.
+  // One cell radius for the whole map: the honeycomb must fill the card
+  // whatever the country looks like — scale by the total extent, not count.
   let minX = Number.POSITIVE_INFINITY
   let maxX = Number.NEGATIVE_INFINITY
   let minY = Number.POSITIVE_INFINITY
   let maxY = Number.NEGATIVE_INFINITY
-  for (const h of placed) {
-    // Pointy-top: corners reach r vertically (vertex up/down) and r·cos(30°)
-    // horizontally (the flats face left and right).
-    minX = Math.min(minX, h.cx - h.r * FLAT)
-    maxX = Math.max(maxX, h.cx + h.r * FLAT)
-    minY = Math.min(minY, h.cy - h.r)
-    maxY = Math.max(maxY, h.cy + h.r)
+  for (const blob of blobs) {
+    for (const c of blob.cells) {
+      const p = centre(c)
+      // A radius-1 pointy-top cell spans √3 in x (flats left and right) and
+      // 2 in y (vertices up and down) — the extent a cell reaches from its
+      // centre along each axis.
+      minX = Math.min(minX, p.x - SQRT3 / 2)
+      maxX = Math.max(maxX, p.x + SQRT3 / 2)
+      minY = Math.min(minY, p.y - 1)
+      maxY = Math.max(maxY, p.y + 1)
+    }
   }
   const pad = 6
-  const scale = Math.min((box.w - pad * 2) / (maxX - minX), (box.h - pad * 2) / (maxY - minY))
+  // The pitch (cell radius in px) that fits the whole honeycomb into the
+  // box; one factor for both axes keeps the cells regular hexagons, and the
+  // map is centred in the card afterwards.
+  const pitch = Math.min((box.w - pad * 2) / (maxX - minX), (box.h - pad * 2) / (maxY - minY))
   const midX = (minX + maxX) / 2
   const midY = (minY + maxY) / 2
 
   return weights.map((_, i) => {
-    const h = placed.find((p) => p.i === i)!
-    const hex: Hex = {
-      cx: (h.cx - midX) * scale + box.w / 2,
-      cy: (h.cy - midY) * scale + box.h / 2,
-      r: h.r * scale,
-    }
-    return { cells: [hex], cx: hex.cx, cy: hex.cy }
+    const blob = blobs.find((b) => b.i === i)!
+    const cells: Hex[] = blob.cells.map((c) => {
+      const p = centre(c)
+      return {
+        cx: (p.x - midX) * pitch + box.w / 2,
+        cy: (p.y - midY) * pitch + box.h / 2,
+        r: pitch,
+      }
+    })
+    const cx = cells.reduce((s, c) => s + c.cx, 0) / cells.length
+    const cy = cells.reduce((s, c) => s + c.cy, 0) / cells.length
+    return { cells, cx, cy }
   })
 }

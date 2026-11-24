@@ -7,6 +7,8 @@ is decided by the engine (budget system, actions.legal_actions), which emits
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import Field, model_validator
 
 from arena.engine.state import ArenaModel
@@ -25,6 +27,17 @@ class CountryOrders(ArenaModel):
     aid: dict[str, int] = Field(default_factory=dict, description="Country id -> amount")
     social_program: bool = Field(
         default=False, description="v2: support the people, once per round (GAME_RULES_2.md 4)"
+    )
+    # v2 (GAME_RULES_2.md 6): the UN Security Council vote rides WITH the
+    # orders — one proposal and one ballot per country per round.
+    resolution: str | None = Field(
+        default=None, description="v2: the UN resolution this country moves (id from the menu)"
+    )
+    resolution_target: str | None = Field(
+        default=None, description="v2: the country X the resolution targets"
+    )
+    resolution_vote: Literal["for", "against", "abstain"] | None = Field(
+        default=None, description="v2: this country's vote on the resolutions on the table"
     )
 
     @model_validator(mode="after")

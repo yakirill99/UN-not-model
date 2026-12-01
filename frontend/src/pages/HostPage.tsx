@@ -4,7 +4,7 @@ import { api, errorMessage, type GameInfo, type RoundStatus } from '../api/clien
 import { useAutoRefresh } from '../useAutoRefresh'
 import HostPanel from '../host/HostPanel'
 import Dashboard from '../watch/Dashboard'
-import { averageLife, type GameLog } from '../watch/core'
+import { averageLifeHundredths, type GameLog } from '../watch/core'
 import Header from './Header'
 import RoundSummary from '../world/RoundSummary'
 
@@ -132,8 +132,8 @@ export default function HostPage() {
  * The host's copy of the standings theatre: RoundSummary wants the room's
  * public view (countries and their life levels), which for the host comes
  * from the log's resolved-round state — the same numbers the projector
- * shows, not the host's private state. `averageLife` is the shared helper
- * the projector charts use, so the host's theatre and the room's screen can
+ * shows, not the host's private state. The numbers come straight from the
+ * engine's state_after, so the host's theatre and the room's screen can
  * never disagree on the standings.
  */
 function HostRoundSummary({
@@ -150,8 +150,11 @@ function HostRoundSummary({
   if (!state) return null
   const rows = state.countries.map((c) => ({
     name: c.name,
-    // life_level sits on the CITIES; the country's own average is derived.
-    average_life_level: averageLife(c),
+    // Hundredths of a percent — the units RoundSummary's lifeLevel() formats.
+    // averageLife() here was the playtest bug: it returns whole percent,
+    // lifeLevel() divided the number by 100 a second time and the room
+    // read «0.55 %» for 55 %.
+    average_life_level: averageLifeHundredths(c),
   }))
   // RoundSummary sorts internally; `me` just gets one row to own. The host
   // has no country, the first row carries the theatre fine.

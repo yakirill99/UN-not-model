@@ -37,6 +37,9 @@ function answer(responses: {
     if (path.endsWith('/action-space')) {
       return Promise.resolve({ data: responses.space ?? actionSpace() }) as never
     }
+    if (path.endsWith('/events')) {
+      return Promise.resolve({ data: responses.events ?? [] }) as never
+    }
     return Promise.resolve({ data: responses.round ?? roundStatus() }) as never
   })
 }
@@ -275,6 +278,12 @@ describe('PlayPage', () => {
 describe('PlayPage when the round turns', () => {
   beforeEach(() => vi.resetAllMocks())
 
+  /** The resolved round's public news: two eco programmes — a green round. */
+  const RESOLVED_EVENTS = [
+    { schema_version: 1, round: 1, type: 'ecology_changed', actor: null, target: null },
+    { schema_version: 1, round: 1, type: 'ecology_changed', actor: null, target: null },
+  ] as never
+
   /** Serve round `first`, then round `second` from the next reload onwards. */
   function answerRounds(first: number, second: number) {
     let round = first
@@ -284,6 +293,9 @@ describe('PlayPage when the round turns', () => {
       }
       if (path.endsWith('/action-space')) {
         return Promise.resolve({ data: actionSpace({ round }) }) as never
+      }
+      if (path.endsWith('/events')) {
+        return Promise.resolve({ data: RESOLVED_EVENTS }) as never
       }
       // The status is fetched last in each batch: flip the round after it.
       const status = { data: roundStatus({ round }) }
@@ -321,8 +333,10 @@ describe('PlayPage when the round turns', () => {
     await waitFor(() =>
       expect(document.querySelector('.round-summary')?.textContent).toContain('Итоги раунда 1'),
     )
-    // The character of the resolved round reads its line.
-    expect(document.querySelector('.rs-character')?.textContent).toBeTruthy()
+    // The character of the resolved round reads its line — and it is the word
+    // for the events fetched for THAT round (the playtest caught a theatre one
+    // round behind its own standings).
+    expect(document.querySelector('.rs-character')?.textContent).toContain('Экологический')
     // The standings list is on stage.
     expect(document.querySelectorAll('.rs-standings li').length).toBeGreaterThanOrEqual(2)
   })

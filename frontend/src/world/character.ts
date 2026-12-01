@@ -4,11 +4,19 @@ type AnyEvent = NonNullable<Schemas['Observation']['news']>[number]
 
 /**
  * The CHARACTER of a round (#6 of the feedback): one word that tells the room
- * what the round FELT like — «Воинственный», «Экономический», «Дипломатический»
- * and friends. Computed from the round's public events: strikes, sanctions and
- * shields make a warlike round; investments and eco programmes a builder's one;
- * aid and sanctions-free deals a diplomatic one. The same analyzer runs for
- * every participant and the host, so everyone sees the same word.
+ * what the round FELT like — «Воинственный», «Экологический», «Тихий».
+ *
+ * The word is a PUBLIC broadcast: the playtest caught two machines showing two
+ * different characters for one round. The cause: the analyzer counted PRIVATE
+ * event types (bomb production, investments, aid, sanctions a third country
+ * never hears about) — every viewer's filtered feed then added up to its own
+ * word. The fix is in the input, not the arithmetic: only event types that
+ * `visible_events` delivers to EVERYONE identically (observe.py) are counted.
+ * Private types are deliberately absent — a shared word cannot be built from
+ * data only one country may see.
+ *
+ * v2 rounds gained two public dramas of their own: a climate threshold and a
+ * power change — both belong in the round's character.
  */
 
 export type RoundCharacter = {
@@ -22,14 +30,9 @@ export type RoundCharacter = {
 export function roundCharacter(events: AnyEvent[]): RoundCharacter {
   const count = (type: string) => events.filter((e) => e.type === type).length
   const strikes = count('nuclear_strike') + count('city_destroyed')
-  const bombs = count('bombs_produced')
-  const tech = count('tech_developed')
-  const sanctions = count('sanction_applied')
-  const shields = count('shield_built')
-  const invests = count('city_invested')
   const eco = count('ecology_changed')
-  const aid = count('aid_transferred')
-  const social = count('social_program')
+  const thresholds = count('climate_threshold')
+  const powers = count('power_changed')
 
   // War outranks everything else: one strike colours the whole round.
   if (strikes > 0)
@@ -37,28 +40,23 @@ export function roundCharacter(events: AnyEvent[]): RoundCharacter {
       id: 'war',
       title: 'Воинственный раунд',
       emoji: '💥',
-      reason: `ядерных ударов ${strikes}${shields ? `, щитов поднято ${shields}` : ''}`,
+      reason: `ядерных ударов ${strikes}`,
     }
-  if (bombs >= 2 || (bombs > 0 && sanctions > 0))
+  // A government fell: the room must hear it in the round's headline.
+  if (powers > 0)
     return {
-      id: 'arms',
-      title: 'Гонка вооружений',
-      emoji: '☢️',
-      reason: `бомб в производстве ${bombs}${tech ? ', технология освоена' : ''}`,
+      id: 'turnover',
+      title: 'Смена власти',
+      emoji: '⚫',
+      reason: `правительств сменилось ${powers}`,
     }
-  if (sanctions >= 2)
+  // The planet crossed a climate line — that is the round's story.
+  if (thresholds > 0)
     return {
-      id: 'coldwar',
-      title: 'Холодная война',
-      emoji: '🥶',
-      reason: `санкций наложено ${sanctions}`,
-    }
-  if (aid > 0 && sanctions === 0 && strikes === 0)
-    return {
-      id: 'diplomat',
-      title: 'Дипломатический раунд',
-      emoji: '🤝',
-      reason: `помощи передано ${aid}${invests ? `, инвестиций ${invests}` : ''}`,
+      id: 'climate',
+      title: 'Климатический раунд',
+      emoji: '🌪️',
+      reason: 'климатический порог пройден',
     }
   if (eco >= 2)
     return {
@@ -66,13 +64,6 @@ export function roundCharacter(events: AnyEvent[]): RoundCharacter {
       title: 'Экологический раунд',
       emoji: '🌱',
       reason: `экопрограмм запущено ${eco}`,
-    }
-  if (invests >= 2 || social > 0)
-    return {
-      id: 'econ',
-      title: 'Экономический раунд',
-      emoji: '📈',
-      reason: `инвестиций ${invests}${social ? `, социальная программа запущена` : ''}`,
     }
   return {
     id: 'quiet',

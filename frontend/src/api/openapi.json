@@ -1078,6 +1078,30 @@
             "description": "v2: the UN resolution this country moves (id from the menu)",
             "title": "Resolution"
           },
+          "resolution2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "v2.1: the second resolution of the round - legal only for a country with the diplomatic_tradition trait (GAME_RULES_2.md 9); a filled field on a country without the trait is rejected",
+            "title": "Resolution2"
+          },
+          "resolution2_target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "v2.1: the target of the second resolution",
+            "title": "Resolution2 Target"
+          },
           "resolution_target": {
             "anyOf": [
               {
@@ -1731,6 +1755,13 @@
               }
             ],
             "title": "Stability"
+          },
+          "traits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Traits",
+            "type": "array"
           }
         },
         "required": [
@@ -2686,6 +2717,13 @@
               }
             ],
             "title": "Stability"
+          },
+          "traits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Traits",
+            "type": "array"
           }
         },
         "required": [
@@ -4171,6 +4209,13 @@
         "additionalProperties": false,
         "description": "The numbers of the country traits (GAME_RULES_2.md 9). The trait IDS live\nin state.py (TRAIT_IDS) and ride on the scenario's countries; a trait only\nhas an effect in games whose rules carry the ``v2_core`` module.",
         "properties": {
+          "agri_rating_bonus": {
+            "default": 2,
+            "description": "agri_export: rating points per 100$ of aid sent (round half up)",
+            "minimum": 0.0,
+            "title": "Agri Rating Bonus",
+            "type": "integer"
+          },
           "capital_cap": {
             "default": "B",
             "description": "capital_limits: the best rating available",
@@ -4181,6 +4226,14 @@
             "default": -5,
             "description": "eco_agenda: stability lost per round in the unstable band",
             "title": "Eco Agenda Penalty",
+            "type": "integer"
+          },
+          "eco_discount_percent": {
+            "default": 25,
+            "description": "eco_tradition: percent off the eco program price",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Eco Discount Percent",
             "type": "integer"
           },
           "electoral_dynamics_percent": {
@@ -4201,6 +4254,12 @@
             "title": "Mobilization Bomb Cost",
             "type": "integer"
           },
+          "price_dependence_weight": {
+            "default": -2,
+            "description": "price_dependence: share weight delta in the private pool",
+            "title": "Price Dependence Weight",
+            "type": "integer"
+          },
           "raw_dependency_multiplier": {
             "default": 2,
             "description": "raw_dependency: multiplier of the crisis/oil-shock deltas (GAME_RULES_2.md 9)",
@@ -4218,6 +4277,19 @@
             "default": 50,
             "description": "sanctions_experience: percent of the sanction effect left",
             "title": "Sanction Resist Percent",
+            "type": "integer"
+          },
+          "small_market_weight": {
+            "default": -1,
+            "description": "small_market: share weight delta in the private pool",
+            "title": "Small Market Weight",
+            "type": "integer"
+          },
+          "young_economy_bonus": {
+            "default": 18,
+            "description": "young_economy: extra investment gain below the 100 % tier",
+            "minimum": 0.0,
+            "title": "Young Economy Bonus",
             "type": "integer"
           }
         },

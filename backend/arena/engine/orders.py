@@ -36,6 +36,15 @@ class CountryOrders(ArenaModel):
     resolution_target: str | None = Field(
         default=None, description="v2: the country X the resolution targets"
     )
+    resolution2: str | None = Field(
+        default=None,
+        description="v2.1: the second resolution of the round - legal only for a country "
+        "with the diplomatic_tradition trait (GAME_RULES_2.md 9); a filled "
+        "field on a country without the trait is rejected",
+    )
+    resolution2_target: str | None = Field(
+        default=None, description="v2.1: the target of the second resolution"
+    )
     resolution_vote: Literal["for", "against", "abstain"] | None = Field(
         default=None, description="v2: this country's vote on the resolutions on the table"
     )

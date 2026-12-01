@@ -3,6 +3,7 @@ import { lifeLevel } from './format'
 import { Icon } from '../ui/Icon'
 import { Medal } from './Medal'
 import { allEqual } from './rank'
+import { traitsOf } from './traits'
 
 type Foreign = Schemas['ForeignCountryView']
 type Me = Schemas['OwnCountryView']
@@ -95,6 +96,8 @@ export default function Others({
 
       {sorted.map((country) => {
         const alive = country.cities.filter((c) => !c.destroyed).length
+        // v2.1: the foreign block profile, spelled out like ours on the own card.
+        const profile = traitsOf(country.traits)
         return (
           <div key={country.id} className="other">
             <div className="row">
@@ -105,6 +108,15 @@ export default function Others({
                 {country.rating != null && `, рейтинг ${country.rating}`}
               </span>
             </div>
+            {profile.length > 0 && (
+              <ul className="chips trait-chips">
+                {profile.map((line) => (
+                  <li key={line} className="chip muted">
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            )}
             {/* Cities of foreign countries (#7): life level per city, ruins marked.
                 The chip is green when life grew since the last round, red when it fell. */}
             <ul className="chips city-chips">

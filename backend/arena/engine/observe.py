@@ -68,6 +68,9 @@ class OwnCountryView(ArenaModel):
     stability: int | None = None
     rating: str | None = None
     rating_score: int | None = None
+    # v2.1 (PLAN_v2.1.md sprint 2): the block profile - the pair of traits is
+    # public knowledge, spelled out in the country card BEFORE the choice.
+    traits: list[str] = Field(default_factory=list)
 
 
 class ForeignCountryView(ArenaModel):
@@ -79,6 +82,8 @@ class ForeignCountryView(ArenaModel):
     stability: int | None = None
     rating: str | None = None
     rating_score: int | None = None
+    # v2.1: the block profile, public like the country's name and cities.
+    traits: list[str] = Field(default_factory=list)
 
 
 class EventCardView(ArenaModel):
@@ -204,6 +209,7 @@ def _own(c: Country, v2: bool) -> OwnCountryView:
         stability=c.stability if v2 else None,
         rating=c.rating if v2 else None,
         rating_score=c.rating_score if v2 else None,
+        traits=list(c.traits) if v2 else [],
     )
 
 
@@ -233,4 +239,5 @@ def _foreign(c: Country, v2: bool) -> ForeignCountryView:
         stability=c.stability if v2 else None,
         rating=c.rating if v2 else None,
         rating_score=c.rating_score if v2 else None,
+        traits=list(c.traits) if v2 else [],
     )

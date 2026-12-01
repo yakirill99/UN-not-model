@@ -928,6 +928,16 @@ export interface components {
        */
       resolution?: string | null
       /**
+       * Resolution2
+       * @description v2.1: the second resolution of the round - legal only for a country with the diplomatic_tradition trait (GAME_RULES_2.md 9); a filled field on a country without the trait is rejected
+       */
+      resolution2?: string | null
+      /**
+       * Resolution2 Target
+       * @description v2.1: the target of the second resolution
+       */
+      resolution2_target?: string | null
+      /**
        * Resolution Target
        * @description v2: the country X the resolution targets
        */
@@ -1340,6 +1350,8 @@ export interface components {
       rating_score?: number | null
       /** Stability */
       stability?: number | null
+      /** Traits */
+      traits?: string[]
     }
     /** GameInfo */
     GameInfo: {
@@ -1759,6 +1771,8 @@ export interface components {
       sanctioned_by: string[]
       /** Stability */
       stability?: number | null
+      /** Traits */
+      traits?: string[]
     }
     /** Params */
     Params: {
@@ -2488,6 +2502,12 @@ export interface components {
      */
     TraitsParams: {
       /**
+       * Agri Rating Bonus
+       * @description agri_export: rating points per 100$ of aid sent (round half up)
+       * @default 2
+       */
+      agri_rating_bonus: number
+      /**
        * Capital Cap
        * @description capital_limits: the best rating available
        * @default B
@@ -2499,6 +2519,12 @@ export interface components {
        * @default -5
        */
       eco_agenda_penalty: number
+      /**
+       * Eco Discount Percent
+       * @description eco_tradition: percent off the eco program price
+       * @default 25
+       */
+      eco_discount_percent: number
       /**
        * Electoral Dynamics Percent
        * @description electoral_cycle: dynamics factor, percent of the life change
@@ -2518,6 +2544,12 @@ export interface components {
        */
       mobilization_bomb_cost: number
       /**
+       * Price Dependence Weight
+       * @description price_dependence: share weight delta in the private pool
+       * @default -2
+       */
+      price_dependence_weight: number
+      /**
        * Raw Dependency Multiplier
        * @description raw_dependency: multiplier of the crisis/oil-shock deltas (GAME_RULES_2.md 9)
        * @default 2
@@ -2535,6 +2567,18 @@ export interface components {
        * @default 50
        */
       sanction_resist_percent: number
+      /**
+       * Small Market Weight
+       * @description small_market: share weight delta in the private pool
+       * @default -1
+       */
+      small_market_weight: number
+      /**
+       * Young Economy Bonus
+       * @description young_economy: extra investment gain below the 100 % tier
+       * @default 18
+       */
+      young_economy_bonus: number
     }
     /** UiSpec */
     UiSpec: {

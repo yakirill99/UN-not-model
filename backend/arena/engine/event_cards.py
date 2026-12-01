@@ -16,8 +16,16 @@ or calls ``pick_event_card`` — never draws its own.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from arena.engine.rng import RngFactory
-from arena.engine.rules import EventCard, RuleSet
+from arena.engine.rules import RuleSet
+
+if TYPE_CHECKING:  # country and card types live in modules that import this one
+    from arena.engine.rules import EventCard
+    from arena.engine.state import Country
+
+from arena.engine.math import round_half_away
 
 #: Stream of the round's base card draw.
 EVENT_STREAM = "events"
@@ -50,20 +58,36 @@ def pick_event_card(
     raise AssertionError("unreachable: weighted roll past the deck")
 
 
-def adjusted_cost(rules: RuleSet, action_id: str, cost: int, card_id: str | None) -> int:
-    """The action's price this round: some cards move it (GAME_RULES_2.md 8).
+def adjusted_cost(
+    rules: RuleSet,
+    action_id: str,
+    cost: int,
+    card_id: str | None,
+    country: Country | None = None,
+) -> int:
+    """The action's price this round: cards and traits move it.
 
     The pandemic makes the social program cheaper (100$), the science conference
-    discounts nuclear research. Budget and ``legal_actions`` both go through here,
-    so the form's price and the money actually spent always agree.
+    discounts nuclear research (GAME_RULES_2.md 8). v2.1 (PLAN_v2.1.md спринт 2):
+    «Экологическая традиция» takes a percent off the eco program's price. Budget
+    and ``legal_actions`` both go through here, so the form's price and the money
+    actually spent always agree.
     """
+    out = cost
+    if (
+        country is not None
+        and rules.is_v2()
+        and country.has("eco_tradition")
+        and action_id == "eco_program"
+    ):
+        out -= round_half_away(out * rules.params.traits.eco_discount_percent, 100)
     if card_id is None:
-        return cost
+        return out
     p = rules.params.events
     if p is None:
-        return cost
+        return out
     if action_id == "social_program" and card_id == "pandemic":
         return p.pandemic_social_cost
     if action_id == "nuclear_tech" and card_id == "science_conference":
-        return max(0, cost - p.research_discount)
-    return cost
+        return max(0, out - p.research_discount)
+    return out

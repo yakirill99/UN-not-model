@@ -89,7 +89,7 @@ def legal_actions(
         o = ActionOption(
             id=action_id,
             ui=spec.ui,
-            cost=adjusted_cost(rules, action_id, spec.cost, card_id),
+            cost=adjusted_cost(rules, action_id, spec.cost, card_id, me),
             requires=spec.requires,
         )
         match action_id:

@@ -13,23 +13,40 @@ from __future__ import annotations
 from arena.engine.events import CityInvested, EcologyChanged, Event
 from arena.engine.orders import OrderBook
 from arena.engine.rules import InvestReturn
-from arena.engine.state import GameState
+from arena.engine.state import Country, GameState
 from arena.engine.systems.base import BaseSystem, RoundContext, register
 
 
 @register("develop")
 class DevelopSystem(BaseSystem):
-    def _gain(self, development: int) -> int:
-        """The investment gain for a city at ``development`` percent."""
+    def _gain(self, development: int, country: Country | None = None) -> int:
+        """The investment gain for a city at ``development`` percent.
+
+        v2.1 (PLAN_v2.1.md спринт 2): «Молодая экономика» — the country's
+        investments earn extra while the city is below the 100 % tier: a young
+        market grows faster from the same money. The bonus rides on the FIRST
+        tier only (the plan's «инвестиция в город +18 до 100 %»): at 100 % the
+        market is mature, the regular tiers apply.
+        """
         tiers = self.rules.params.invest_returns
-        if tiers is None:
-            return self.rules.effect("invest", "development")
+        base = self.rules.effect("invest", "development") if tiers is None else 0
         tier: InvestReturn | None = None
-        for t in tiers:
+        for t in tiers or []:
             tier = t
             if t.up_to is None or development < t.up_to:
                 break
-        return tier.gain if tier is not None else 0
+        gain = tier.gain if tier is not None else base
+        first_tier = tiers[0] if tiers else None
+        if (
+            country is not None
+            and self.rules.is_v2()
+            and country.has("young_economy")
+            and first_tier is not None
+            and first_tier.up_to is not None
+            and development < first_tier.up_to
+        ):
+            gain += self.rules.params.traits.young_economy_bonus
+        return gain
 
     def apply(self, state: GameState, orders: OrderBook, ctx: RoundContext) -> list[Event]:
         events: list[Event] = []
@@ -46,7 +63,7 @@ class DevelopSystem(BaseSystem):
             for city_id in approved.invest:
                 city = country.city(city_id)
                 before = city.development
-                city.development += self._gain(before)
+                city.development += self._gain(before, country)
                 events.append(
                     CityInvested(
                         round=ctx.round,

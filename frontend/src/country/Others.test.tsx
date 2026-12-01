@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { foreign, me } from '../test/observation'
 import Others from './Others'
+import { traitText } from './traits'
 
 describe('Others', () => {
   it('renders nothing when the player is alone', () => {
@@ -117,5 +118,18 @@ describe('Others', () => {
     // The list below stays foreign-only.
     const list = container.querySelectorAll('.other strong')
     expect([...list].map((el) => el.textContent)).toEqual(['США', 'Иран'])
+  })
+})
+
+describe('Others · the foreign block profile (v2.1)', () => {
+  it('spells the foreign profile out under the country row', () => {
+    render(<Others others={[foreign({ traits: ['agri_export', 'price_dependence'] })]} />)
+    const chips = [...document.querySelectorAll('.trait-chips .chip')].map((el) => el.textContent)
+    expect(chips).toEqual([traitText('agri_export'), traitText('price_dependence')])
+  })
+
+  it('no traits, no chips - v1 and v2.0 stay as before', () => {
+    render(<Others others={[foreign()]} />)
+    expect(document.querySelector('.trait-chips')).toBeNull()
   })
 })

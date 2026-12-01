@@ -43,11 +43,20 @@ class CapitalSystem(BaseSystem):
         rng = self.rng(ctx)
         # Sorted by id: the same seed always draws the same jitter for the same country.
         for country in sorted(state.countries, key=lambda c: c.id):
-            # v2 trait (GAME_RULES_2.md 9): «Финансовый центр» — the financial
-            # market earns the USA one extra weight unit in the pool.
+            # v2 traits (GAME_RULES_2.md 9): «Финансовый центр» — the financial
+            # market earns one extra weight unit in the pool. v2.1 block
+            # profiles: «Малый рынок» and «Зависимость от цен» pull the weight
+            # down (1 unit stays the floor — the pool never skips a country).
             weight = country.rating_weight
-            if self.rules.is_v2() and country.has("financial_center"):
-                weight += 1
+            if self.rules.is_v2():
+                t = self.rules.params.traits
+                if country.has("financial_center"):
+                    weight += 1
+                if country.has("small_market"):
+                    weight += t.small_market_weight
+                if country.has("price_dependence"):
+                    weight += t.price_dependence_weight
+                weight = max(1, weight)
             share = pool * weight / total_weight
             jitter = 1.0 + float(rng.uniform(-p.jitter_percent, p.jitter_percent)) / 100
             amount = round(share * jitter)

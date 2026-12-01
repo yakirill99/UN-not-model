@@ -158,6 +158,31 @@ class TraitsParams(ArenaModel):
         ge=1,
         description="raw_dependency: multiplier of the crisis/oil-shock deltas (GAME_RULES_2.md 9)",
     )
+    # --- v2.1 block profiles (PLAN_v2.1.md спринт 2) ---
+    eco_discount_percent: int = Field(
+        default=25,
+        ge=0,
+        le=100,
+        description="eco_tradition: percent off the eco program price",
+    )
+    small_market_weight: int = Field(
+        default=-1,
+        description="small_market: share weight delta in the private pool",
+    )
+    price_dependence_weight: int = Field(
+        default=-2,
+        description="price_dependence: share weight delta in the private pool",
+    )
+    agri_rating_bonus: int = Field(
+        default=2,
+        ge=0,
+        description="agri_export: rating points per 100$ of aid sent (round half up)",
+    )
+    young_economy_bonus: int = Field(
+        default=18,
+        ge=0,
+        description="young_economy: extra investment gain below the 100 % tier",
+    )
 
 
 # The event cards the engine implements (GAME_RULES_2.md 8). The deck in the yaml
@@ -392,8 +417,18 @@ class RuleSet(ArenaModel):
             raise RulesError(f"rules {self.version} have no action {action_id!r}") from None
 
     def cost(self, action_id: str, payer: Country | None = None) -> int:
-        """The price one unit costs; traits may discount it (GAME_RULES_2.md 9)."""
-        if payer is not None and self.is_v2() and payer.has("mobilization_economy"):
+        """The price one unit costs; traits may discount it (GAME_RULES_2.md 9).
+
+        «Мобилизационная экономика» discounts BOMBS only — a long-lived bug had
+        it cut every price to the bomb's 100$; the v2.1 golden caught it (dprk
+        bought investments at 100$ instead of 150$ for five rounds).
+        """
+        if (
+            action_id == "bomb"
+            and payer is not None
+            and self.is_v2()
+            and payer.has("mobilization_economy")
+        ):
             return self.params.traits.mobilization_bomb_cost
         return self.action(action_id).cost
 

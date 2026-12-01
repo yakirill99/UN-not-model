@@ -1301,3 +1301,29 @@ label.row.inline input[type='checkbox'] {
   gap: 0.35rem 0.6rem;
   margin: 0;
 }
+
+/* v2.1 (PLAN_v2.1.md, sprint 2): the block profile — the pair of traits sits
+   at the top of the own card and as chips under a foreign country. */
+.trait-block {
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+.trait-block li {
+  font-size: 0.92rem;
+}
+.trait-chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.trait-chips .chip {
+  font-size: 0.82rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}

@@ -121,6 +121,7 @@ class BudgetSystem(BaseSystem):
             action_id,
             self.rules.cost(action_id, country),
             ctx.event_card.id if ctx.event_card else None,
+            country,
         )
 
     def _validate(
@@ -165,7 +166,7 @@ class BudgetSystem(BaseSystem):
                 if country.city(city_id).shield or city_id in [u.target for u in units]:
                     reject("shield", city_id, "already_shielded")
                 else:
-                    units.append(Unit("shield", city_id, self._cost("shield", ctx)))
+                    units.append(Unit("shield", city_id, self._cost("shield", ctx, country)))
 
         invest_limit = rules.action("invest").max_per_city_per_round
         per_city: dict[str, int] = {}
@@ -176,9 +177,10 @@ class BudgetSystem(BaseSystem):
             if invest_limit is not None and per_city[city_id] > invest_limit:
                 reject("invest", city_id, "limit_exceeded", limit=invest_limit)
                 continue
-            units.append(Unit("invest", city_id, self._cost("invest", ctx)))
+            units.append(Unit("invest", city_id, self._cost("invest", ctx, country)))
 
-        units += [Unit("eco_program", None, self._cost("eco_program", ctx))] * o.eco_programs
+        eco_cost = self._cost("eco_program", ctx, country)
+        units += [Unit("eco_program", None, eco_cost)] * o.eco_programs
 
         if o.social_program:
             # v2 only: a v1 rules file has no such action, and a crafted order
@@ -186,7 +188,9 @@ class BudgetSystem(BaseSystem):
             if "social_program" not in rules.actions:
                 reject("social_program", None, "unsupported_by_engine")
             else:
-                units.append(Unit("social_program", None, self._cost("social_program", ctx)))
+                units.append(
+                    Unit("social_program", None, self._cost("social_program", ctx, country))
+                )
 
         if o.nuclear_tech:
             if country.nuclear_tech:
@@ -198,7 +202,7 @@ class BudgetSystem(BaseSystem):
                 # the technology; the engine records the violation publicly.
                 reject("nuclear_tech", None, "un_moratorium")
             else:
-                units.append(Unit("nuclear_tech", None, self._cost("nuclear_tech", ctx)))
+                units.append(Unit("nuclear_tech", None, self._cost("nuclear_tech", ctx, country)))
 
         if o.bombs:
             if not country.nuclear_tech:  # decision 15: technology works from the next round

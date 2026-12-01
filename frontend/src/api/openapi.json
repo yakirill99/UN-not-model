@@ -1299,6 +1299,351 @@
         "title": "EcologyChanged",
         "type": "object"
       },
+      "EventCard": {
+        "additionalProperties": false,
+        "description": "One card of the world events deck (GAME_RULES_2.md 8).",
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "emoji": {
+            "default": "",
+            "title": "Emoji",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "weight": {
+            "default": 1,
+            "description": "Draw probability weight",
+            "minimum": 1.0,
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "EventCard",
+        "type": "object"
+      },
+      "EventCardEffect": {
+        "additionalProperties": false,
+        "description": "v2.1: what the round's event card did to one country or city (GAME_RULES_2.md 8).\n\nThe card's numbers are public knowledge (every table read the same card), so\nthe effect carries no secrets: ``effect`` names the kind, ``delta`` is the\nmove (stability points, dollars, development, rating points), ``amount`` is\nthe aid that reached the disaster's victim.",
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Country id that caused the event",
+            "title": "Actor"
+          },
+          "amount": {
+            "default": 0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "card_id": {
+            "title": "Card Id",
+            "type": "string"
+          },
+          "delta": {
+            "default": 0,
+            "title": "Delta",
+            "type": "integer"
+          },
+          "effect": {
+            "enum": [
+              "stability",
+              "budget",
+              "development",
+              "rating",
+              "arsenal",
+              "aid_stability"
+            ],
+            "title": "Effect",
+            "type": "string"
+          },
+          "round": {
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          },
+          "schema_version": {
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Country or city id affected",
+            "title": "Target"
+          },
+          "type": {
+            "const": "event_card_effect",
+            "default": "event_card_effect",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "round",
+          "card_id",
+          "effect"
+        ],
+        "title": "EventCardEffect",
+        "type": "object"
+      },
+      "EventCardRevealed": {
+        "additionalProperties": false,
+        "description": "v2.1: the round's world event card is on the table (GAME_RULES_2.md 8).\n\nPublic by design: the whole room plans under the same card. The card's id,\nemoji and title ride along so every feed renders the same headline; the\nengine's pick is deterministic (event_cards.pick_event_card), so the journal\nentry always matches what the room saw while the orders were open.",
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Country id that caused the event",
+            "title": "Actor"
+          },
+          "card_id": {
+            "title": "Card Id",
+            "type": "string"
+          },
+          "emoji": {
+            "default": "",
+            "title": "Emoji",
+            "type": "string"
+          },
+          "replaced": {
+            "default": false,
+            "title": "Replaced",
+            "type": "boolean"
+          },
+          "round": {
+            "minimum": 1.0,
+            "title": "Round",
+            "type": "integer"
+          },
+          "schema_version": {
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Country or city id affected",
+            "title": "Target"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "const": "event_card_revealed",
+            "default": "event_card_revealed",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "round",
+          "card_id",
+          "title"
+        ],
+        "title": "EventCardRevealed",
+        "type": "object"
+      },
+      "EventCardView": {
+        "additionalProperties": false,
+        "description": "v2.1: the round's world event card as the room sees it (GAME_RULES_2.md 8).\n\nPublic by design: every delegation plans under the same card, so the view\ncarries no secrecy rules — emoji, title, the effect text and whether the\nhost re-drew it.",
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "emoji": {
+            "default": "",
+            "title": "Emoji",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "replaced": {
+            "default": false,
+            "title": "Replaced",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "EventCardView",
+        "type": "object"
+      },
+      "EventsParams": {
+        "additionalProperties": false,
+        "description": "The world events deck (GAME_RULES_2.md 8, v2.1 sprint 1). ``None`` in the\nrules: no deck, no card is picked, the systems keep the plain behaviour.",
+        "properties": {
+          "crisis_stability": {
+            "default": -5,
+            "description": "financial_crisis: stability for everyone",
+            "title": "Crisis Stability",
+            "type": "integer"
+          },
+          "deck": {
+            "description": "The cards and their weights",
+            "items": {
+              "$ref": "#/components/schemas/EventCard"
+            },
+            "minItems": 1,
+            "title": "Deck",
+            "type": "array"
+          },
+          "disaster_aid_stability": {
+            "default": 2,
+            "description": "natural_disaster: stability per step of aid to the victim",
+            "minimum": 0.0,
+            "title": "Disaster Aid Stability",
+            "type": "integer"
+          },
+          "disaster_aid_step": {
+            "default": 100,
+            "description": "natural_disaster: dollars of aid per one stability point",
+            "minimum": 1.0,
+            "title": "Disaster Aid Step",
+            "type": "integer"
+          },
+          "disaster_development_loss": {
+            "default": 20,
+            "description": "natural_disaster: development lost by the hit city",
+            "minimum": 0.0,
+            "title": "Disaster Development Loss",
+            "type": "integer"
+          },
+          "eco_summit_stability": {
+            "default": 10,
+            "description": "climate_summit: stability per eco program",
+            "minimum": 0.0,
+            "title": "Eco Summit Stability",
+            "type": "integer"
+          },
+          "energy_eco_bonus": {
+            "default": 45,
+            "description": "energy_breakthrough: eco program gain this round",
+            "minimum": 0.0,
+            "title": "Energy Eco Bonus",
+            "type": "integer"
+          },
+          "oil_beneficiaries": {
+            "description": "oil_shock: country ids that gain instead of losing",
+            "items": {
+              "type": "string"
+            },
+            "title": "Oil Beneficiaries",
+            "type": "array"
+          },
+          "oil_beneficiary_bonus": {
+            "default": 150,
+            "description": "oil_shock: gain per beneficiary",
+            "minimum": 0.0,
+            "title": "Oil Beneficiary Bonus",
+            "type": "integer"
+          },
+          "oil_others_penalty": {
+            "default": -100,
+            "description": "oil_shock: everyone else",
+            "title": "Oil Others Penalty",
+            "type": "integer"
+          },
+          "olympic_rating_bonus": {
+            "default": 10,
+            "description": "olympic_games: rating points of the most stable country",
+            "minimum": 0.0,
+            "title": "Olympic Rating Bonus",
+            "type": "integer"
+          },
+          "pandemic_social_cost": {
+            "default": 100,
+            "description": "pandemic: social program price this round",
+            "minimum": 0.0,
+            "title": "Pandemic Social Cost",
+            "type": "integer"
+          },
+          "pandemic_stability": {
+            "default": -5,
+            "description": "pandemic: stability for everyone",
+            "title": "Pandemic Stability",
+            "type": "integer"
+          },
+          "protest_stability": {
+            "default": -10,
+            "description": "protest_wave: the least stable country",
+            "title": "Protest Stability",
+            "type": "integer"
+          },
+          "research_discount": {
+            "default": 100,
+            "description": "science_conference: nuclear tech discount this round",
+            "minimum": 0.0,
+            "title": "Research Discount",
+            "type": "integer"
+          },
+          "summit_docket": {
+            "default": 3,
+            "description": "summit_un: resolutions on the docket this round",
+            "minimum": 1.0,
+            "title": "Summit Docket",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deck"
+        ],
+        "title": "EventsParams",
+        "type": "object"
+      },
       "ForeignCityView": {
         "additionalProperties": false,
         "properties": {
@@ -1581,6 +1926,12 @@
       "HostInput": {
         "additionalProperties": false,
         "properties": {
+          "event_replaced": {
+            "default": false,
+            "description": "v2.1: the host pressed «Другое событие» — the round's card re-draws from its own RNG stream (GAME_RULES_2.md 8)",
+            "title": "Event Replaced",
+            "type": "boolean"
+          },
           "laugh_winner": {
             "anyOf": [
               {
@@ -1965,6 +2316,17 @@
             "title": "Ecology",
             "type": "integer"
           },
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventCardView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "v2.1: the round's event card, visible to everyone BEFORE the orders; None when the rules have no deck"
+          },
           "income_forecast": {
             "default": 0,
             "description": "Income the current indicators will earn at the end of this round, before anyone acts; foreign strikes and sanctions will move it",
@@ -1987,6 +2349,8 @@
                   "city_invested": "#/components/schemas/CityInvested",
                   "climate_threshold": "#/components/schemas/ClimateThreshold",
                   "ecology_changed": "#/components/schemas/EcologyChanged",
+                  "event_card_effect": "#/components/schemas/EventCardEffect",
+                  "event_card_revealed": "#/components/schemas/EventCardRevealed",
                   "income_credited": "#/components/schemas/IncomeCredited",
                   "laugh_awarded": "#/components/schemas/LaughAwarded",
                   "life_level_computed": "#/components/schemas/LifeLevelComputed",
@@ -2079,6 +2443,12 @@
                 },
                 {
                   "$ref": "#/components/schemas/ResolutionEffects"
+                },
+                {
+                  "$ref": "#/components/schemas/EventCardRevealed"
+                },
+                {
+                  "$ref": "#/components/schemas/EventCardEffect"
                 },
                 {
                   "$ref": "#/components/schemas/RoundEnded"
@@ -2358,6 +2728,17 @@
           },
           "ecology": {
             "$ref": "#/components/schemas/Range"
+          },
+          "events": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventsParams"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "World events deck (GAME_RULES_2.md 8); None = the mechanic is off"
           },
           "income": {
             "$ref": "#/components/schemas/IncomeCoefficients"
@@ -3163,6 +3544,8 @@
                   "city_invested": "#/components/schemas/CityInvested",
                   "climate_threshold": "#/components/schemas/ClimateThreshold",
                   "ecology_changed": "#/components/schemas/EcologyChanged",
+                  "event_card_effect": "#/components/schemas/EventCardEffect",
+                  "event_card_revealed": "#/components/schemas/EventCardRevealed",
                   "income_credited": "#/components/schemas/IncomeCredited",
                   "laugh_awarded": "#/components/schemas/LaughAwarded",
                   "life_level_computed": "#/components/schemas/LifeLevelComputed",
@@ -3257,6 +3640,12 @@
                   "$ref": "#/components/schemas/ResolutionEffects"
                 },
                 {
+                  "$ref": "#/components/schemas/EventCardRevealed"
+                },
+                {
+                  "$ref": "#/components/schemas/EventCardEffect"
+                },
+                {
                   "$ref": "#/components/schemas/RoundEnded"
                 }
               ]
@@ -3339,6 +3728,16 @@
       },
       "RoundStatus": {
         "properties": {
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventCardView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "laugh_winner": {
             "anyOf": [
               {
@@ -3802,6 +4201,13 @@
             "title": "Mobilization Bomb Cost",
             "type": "integer"
           },
+          "raw_dependency_multiplier": {
+            "default": 2,
+            "description": "raw_dependency: multiplier of the crisis/oil-shock deltas (GAME_RULES_2.md 9)",
+            "minimum": 1.0,
+            "title": "Raw Dependency Multiplier",
+            "type": "integer"
+          },
           "resource_income": {
             "default": 100,
             "description": "resource_power: flat income bonus",
@@ -4093,6 +4499,42 @@
         ]
       }
     },
+    "/api/games/{game_id}/event/replace": {
+      "post": {
+        "operationId": "replace_event_api_games__game_id__event_replace_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "game_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Game Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Re-draw the round's event card «Другое событие» (host, v2.1)",
+        "tags": [
+          "games"
+        ]
+      }
+    },
     "/api/games/{game_id}/events": {
       "get": {
         "operationId": "events_api_games__game_id__events_get",
@@ -4134,6 +4576,8 @@
                         "city_invested": "#/components/schemas/CityInvested",
                         "climate_threshold": "#/components/schemas/ClimateThreshold",
                         "ecology_changed": "#/components/schemas/EcologyChanged",
+                        "event_card_effect": "#/components/schemas/EventCardEffect",
+                        "event_card_revealed": "#/components/schemas/EventCardRevealed",
                         "income_credited": "#/components/schemas/IncomeCredited",
                         "laugh_awarded": "#/components/schemas/LaughAwarded",
                         "life_level_computed": "#/components/schemas/LifeLevelComputed",
@@ -4226,6 +4670,12 @@
                       },
                       {
                         "$ref": "#/components/schemas/ResolutionEffects"
+                      },
+                      {
+                        "$ref": "#/components/schemas/EventCardRevealed"
+                      },
+                      {
+                        "$ref": "#/components/schemas/EventCardEffect"
                       },
                       {
                         "$ref": "#/components/schemas/RoundEnded"

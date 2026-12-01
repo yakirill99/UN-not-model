@@ -14,6 +14,7 @@ from typing import Any
 from sqlalchemy import (
     JSON,
     BigInteger,
+    Boolean,
     DateTime,
     ForeignKey,
     Index,
@@ -84,6 +85,10 @@ class Round(Base):
     number: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(16), default="open")  # open|resolving|resolved
     laugh_winner: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # v2.1 (GAME_RULES_2.md 8): the host pressed «Другое событие» — the round's
+    # card re-draws from its own RNG stream; the flag rides into the engine with
+    # the host input, and the journal's reveal records the replacement.
+    event_replaced: Mapped[bool] = mapped_column(Boolean, default=False)
     opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

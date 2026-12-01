@@ -9,6 +9,7 @@ import {
   type RoundStatus,
 } from '../api/client'
 import Changes from '../country/Changes'
+import EventBanner from '../country/EventBanner'
 import MyCountry from '../country/MyCountry'
 import News from '../country/News'
 import Others from '../country/Others'
@@ -183,6 +184,10 @@ export default function PlayPage() {
                   </button>
                 }
               />
+
+              {/* v2.1: the round's event card — the headline the room plans
+                  under, visible to everyone BEFORE the orders (GAME_RULES_2.md 8). */}
+              <EventBanner event={obs.event ?? null} />
 
               {/* The crawling one-liner of the round (#5): news without scrolling. */}
               <Ticker news={obs.news ?? []} names={names} />

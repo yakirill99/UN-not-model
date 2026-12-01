@@ -16,7 +16,7 @@ from numpy.random import Generator
 from arena.engine.events import Event
 from arena.engine.orders import CountryOrders, OrderBook
 from arena.engine.rng import RngFactory
-from arena.engine.rules import RuleSet
+from arena.engine.rules import EventCard, RuleSet
 from arena.engine.state import GameState
 
 
@@ -35,8 +35,15 @@ class RoundContext:
     prev_events: list[dict[str, Any]] = field(default_factory=list)
     """v2 (GAME_RULES_2.md 6): the PREVIOUS round's raw events, for the
     «Расследование удара» resolution. Empty in round one and in pure engine
-    tests; the service layer owns the game's history and passes it here.
+    tests; the service layer owns the history and passes it here.
     """
+    event_card: EventCard | None = field(default=None)
+    """v2.1 (GAME_RULES_2.md 8): the round's world event card, picked once by
+    ``resolve_round`` (deterministic in seed+round, host replacement included).
+    ``None`` when the rules have no deck: v1 and v2.0 games, and every card
+    check in the shared systems reads nothing."""
+    event_replaced: bool = field(default=False)
+    """v2.1: the host re-drew the card; the journal's reveal records it."""
 
 
 class System(Protocol):

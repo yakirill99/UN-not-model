@@ -25,6 +25,15 @@ class CapitalSystem(BaseSystem):
     def apply(self, state: GameState, orders: OrderBook, ctx: RoundContext) -> list[Event]:
         p = self.rules.params.private_pool
         pool = p.base * state.ecology // 100 if state.ecology > 0 else 0
+        # v2.1 (GAME_RULES_2.md 8): the round's card moves the pool — the crisis
+        # dries it up («Пул частного капитала в этом раунде равен 0»), the boom
+        # doubles it. No private capital, no news lines, as in a collapse.
+        if ctx.event_card is not None:
+            card = ctx.event_card.id
+            if card == "financial_crisis":
+                return []
+            if card == "investment_boom":
+                pool *= 2
         if pool <= 0:
             return []  # collapse: no private capital, no news line
         total_weight = sum(c.rating_weight for c in state.countries)

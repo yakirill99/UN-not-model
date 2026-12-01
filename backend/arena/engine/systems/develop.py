@@ -34,6 +34,13 @@ class DevelopSystem(BaseSystem):
     def apply(self, state: GameState, orders: OrderBook, ctx: RoundContext) -> list[Event]:
         events: list[Event] = []
         eco_gain = self.rules.effect("eco_program", "ecology")
+        # v2.1 (GAME_RULES_2.md 8): «Прорыв в энергетике» — eco programs gain
+        # more this round. The card rides in ``ctx``: develop runs before the
+        # events system, and the pick happened once at ``resolve_round``.
+        if ctx.event_card is not None and ctx.event_card.id == "energy_breakthrough":
+            p = self.rules.params.events
+            assert p is not None  # a card implies the deck: the loader keeps them together
+            eco_gain = p.energy_eco_bonus
         for country in state.countries:
             approved = ctx.approved[country.id]
             for city_id in approved.invest:

@@ -1265,3 +1265,39 @@ label.row.inline input[type='checkbox'] {
   cursor: pointer;
   align-items: baseline;
 }
+
+/* v2.1 (GAME_RULES_2.md 8): the round's event card — the headline the room
+   plans under, one line under the sticky strip. Wraps on a phone, stays one
+   line on the projector. */
+.event-banner {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  background: var(--card);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  font-size: 0.92rem;
+}
+.event-banner-emoji {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.event-banner-title {
+  font-weight: 650;
+}
+.event-banner-replaced {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.event-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  margin: 0;
+}

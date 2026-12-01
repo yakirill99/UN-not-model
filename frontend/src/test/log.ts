@@ -76,7 +76,7 @@ export function event(over: Partial<AnyEvent> & { type: string }): AnyEvent {
 
 export function record(over: Partial<RoundRecord> & { round: number }): RoundRecord {
   return {
-    orders: { orders: {}, host: { laugh_winner: null } },
+    orders: { orders: {}, host: { laugh_winner: null, event_replaced: false } },
     events: [],
     state_after: state({ round: over.round }),
     ...over,

@@ -16,8 +16,8 @@ from arena.engine.actions import legal_actions, validate
 from arena.engine.events import Event, NuclearStrike, SanctionApplied
 from arena.engine.observe import observe
 from arena.engine.orders import CountryOrders
-from arena.engine.runner import Agent, run_game
 from arena.engine.rules import load_rules
+from arena.engine.runner import Agent, run_game
 from arena.engine.scenario import load_scenario
 from arena.engine.state import GameState
 from tests.conftest import REPO_ROOT

@@ -107,8 +107,14 @@ class ResolutionsSystem(System):
                     )
 
         moved = _docket(ctx.approved)
-        # The host table caps the docket at two resolutions a round (6.3.1).
-        for resolution_id, target in moved[:2]:
+        # The host table caps the docket at two resolutions a round (6.3.1);
+        # v2.1: the summit_un card raises the cap for the round (GAME_RULES_2.md 8).
+        docket = 2
+        if ctx.event_card is not None and ctx.event_card.id == "summit_un":
+            p = ctx.rules.params.events
+            assert p is not None  # a card implies the deck: the loader keeps them together
+            docket = p.summit_docket
+        for resolution_id, target in moved[:docket]:
             events.extend(_decide_and_execute(state, ctx, resolution_id, target))
         return events
 

@@ -4,2799 +4,3196 @@
  */
 
 export interface paths {
-    "/api/auth/join": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Exchange an access code for a session */
-        post: operations["join_api_auth_join_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Logout */
-        post: operations["logout_api_auth_logout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Who am I */
-        get: operations["me_api_auth_me_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create a game (returns host and team codes) */
-        post: operations["create_api_games_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{game_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Game overview; codes only for the host */
-        get: operations["info_api_games__game_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{game_id}/action-space": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** What my country may do this round */
-        get: operations["action_space_api_games__game_id__action_space_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{game_id}/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Events of a round, filtered by what I may see */
-        get: operations["events_api_games__game_id__events_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{game_id}/log": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Full GameLog for replay and analytics (host) */
-        get: operations["game_log_api_games__game_id__log_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{game_id}/observation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** What my country sees */
-        get: operations["observation_api_games__game_id__observation_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{game_id}/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Submit (or replace) my orders */
-        put: operations["submit_api_games__game_id__orders_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{game_id}/replay": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Replay the log with the engine; [] = no divergence */
-        get: operations["game_replay_api_games__game_id__replay_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{game_id}/round": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Round status */
-        get: operations["round_status_api_games__game_id__round_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{game_id}/rounds/{number}/laugh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Pick the funniest team (host) */
-        post: operations["laugh_api_games__game_id__rounds__number__laugh_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{game_id}/rounds/{number}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Resolve round `number` (host) */
-        post: operations["resolve_api_games__game_id__rounds__number__resolve_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{game_id}/state": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Full game state (host) */
-        get: operations["state_api_games__game_id__state_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/rules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Available rules versions */
-        get: operations["list_rules_api_rules_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/rules/schema": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** JSON Schema of a rules file */
-        get: operations["schema_api_rules_schema_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/rules/{version}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Rules after extends, as the engine sees them */
-        get: operations["get_rules_api_rules__version__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/healthz": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Process is alive */
-        get: operations["healthz_healthz_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/readyz": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Database reachable */
-        get: operations["readyz_readyz_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
+  '/api/auth/join': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Exchange an access code for a session */
+    post: operations['join_api_auth_join_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/logout': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Logout */
+    post: operations['logout_api_auth_logout_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/auth/me': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Who am I */
+    get: operations['me_api_auth_me_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Create a game (returns host and team codes) */
+    post: operations['create_api_games_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Game overview; codes only for the host */
+    get: operations['info_api_games__game_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/action-space': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** What my country may do this round */
+    get: operations['action_space_api_games__game_id__action_space_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/event/replace': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Re-draw the round's event card «Другое событие» (host, v2.1) */
+    post: operations['replace_event_api_games__game_id__event_replace_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/events': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Events of a round, filtered by what I may see */
+    get: operations['events_api_games__game_id__events_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/log': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Full GameLog for replay and analytics (host) */
+    get: operations['game_log_api_games__game_id__log_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/observation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** What my country sees */
+    get: operations['observation_api_games__game_id__observation_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/orders': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Submit (or replace) my orders */
+    put: operations['submit_api_games__game_id__orders_put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/replay': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Replay the log with the engine; [] = no divergence */
+    get: operations['game_replay_api_games__game_id__replay_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/round': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Round status */
+    get: operations['round_status_api_games__game_id__round_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/rounds/{number}/laugh': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Pick the funniest team (host) */
+    post: operations['laugh_api_games__game_id__rounds__number__laugh_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/rounds/{number}/resolve': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Resolve round `number` (host) */
+    post: operations['resolve_api_games__game_id__rounds__number__resolve_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/state': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Full game state (host) */
+    get: operations['state_api_games__game_id__state_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/rules': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Available rules versions */
+    get: operations['list_rules_api_rules_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/rules/schema': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** JSON Schema of a rules file */
+    get: operations['schema_api_rules_schema_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/rules/{version}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Rules after extends, as the engine sees them */
+    get: operations['get_rules_api_rules__version__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/healthz': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Process is alive */
+    get: operations['healthz_healthz_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/readyz': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Database reachable */
+    get: operations['readyz_readyz_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
-export type webhooks = Record<string, never>;
+export type webhooks = Record<string, never>
 export interface components {
-    schemas: {
-        /** ActionOption */
-        ActionOption: {
-            /**
-             * Available
-             * @default true
-             */
-            available: boolean;
-            /**
-             * Cost
-             * @default 0
-             */
-            cost: number;
-            /**
-             * Gain Tiers
-             * @description Investment gain tiers by the city's development
-             */
-            gain_tiers?: components["schemas"]["InvestReturn"][] | null;
-            /** Id */
-            id: string;
-            /**
-             * Max Count
-             * @description Max units this round, if limited
-             */
-            max_count?: number | null;
-            /** Max Per Target */
-            max_per_target?: number | null;
-            /** Min Amount */
-            min_amount?: number | null;
-            /**
-             * Reason
-             * @description Why unavailable, if not available
-             */
-            reason?: string | null;
-            /** Requires */
-            requires?: string | null;
-            /**
-             * Targets
-             * @description Allowed target ids, if targeted
-             */
-            targets?: string[] | null;
-            ui: components["schemas"]["UiSpec"];
-        };
-        /** ActionSpace */
-        ActionSpace: {
-            /** Actions */
-            actions: {
-                [key: string]: components["schemas"]["ActionOption"];
-            };
-            /** Budget */
-            budget: number;
-            /** Country Id */
-            country_id: string;
-            /** Round */
-            round: number;
-            /**
-             * Un
-             * @default false
-             */
-            un: boolean;
-        };
-        /**
-         * ActionSpec
-         * @description One player action. Fields that do not apply to an action stay at their default.
-         */
-        ActionSpec: {
-            /** Active */
-            active?: ("same_round" | "next_round") | null;
-            /**
-             * Anonymous
-             * @default false
-             */
-            anonymous: boolean;
-            /** Available */
-            available?: ("same_round" | "next_round") | null;
-            /**
-             * Cost
-             * @default 0
-             */
-            cost: number;
-            /** Duration Rounds */
-            duration_rounds?: number | null;
-            /** Effect */
-            effect?: {
-                [key: string]: number;
-            };
-            /** Max Per City Per Round */
-            max_per_city_per_round?: number | null;
-            /** Max Per Round */
-            max_per_round?: number | null;
-            /** Max Per Target City Per Round */
-            max_per_target_city_per_round?: number | null;
-            /** Min Amount */
-            min_amount?: number | null;
-            /**
-             * Once Per Game
-             * @default false
-             */
-            once_per_game: boolean;
-            /**
-             * Requires
-             * @description Prerequisite: action id or resource
-             */
-            requires?: string | null;
-            /** Target */
-            target?: ("own_city" | "foreign_city" | "own_country" | "foreign_country") | null;
-            ui: components["schemas"]["UiSpec"];
-            /** Usable */
-            usable?: ("same_round" | "next_round") | null;
-            /**
-             * Visible To Target
-             * @default false
-             */
-            visible_to_target: boolean;
-        };
-        /**
-         * AidTransferred
-         * @description ``actor`` sent ``amount`` to ``target``; it lands in the recipient's aid_pending.
-         */
-        AidTransferred: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Amount */
-            amount: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "aid_transferred";
-        };
-        /** BombsProduced */
-        BombsProduced: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Bombs Pending After */
-            bombs_pending_after: number;
-            /** Count */
-            count: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "bombs_produced";
-        };
-        /** BotSlot */
-        BotSlot: {
-            /** Bot */
-            bot: string;
-            /** Country Id */
-            country_id: string;
-        };
-        /** BudgetSpent */
-        BudgetSpent: {
-            /** Action */
-            action: string;
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Amount */
-            amount: number;
-            /** Budget After */
-            budget_after: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "budget_spent";
-        };
-        /**
-         * CharismaAwarded
-         * @description v2: the host named ``target`` the most vivid team; it gains stability (GAME_RULES_2.md 4).
-         */
-        CharismaAwarded: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Bonus */
-            bonus: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /** Stability After */
-            stability_after: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "charisma_awarded";
-        };
-        /** City */
-        City: {
-            /**
-             * Destroyed
-             * @default false
-             */
-            destroyed: boolean;
-            /**
-             * Development
-             * @description Development in percent
-             */
-            development: number;
-            /** Id */
-            id: string;
-            /**
-             * Life Level
-             * @description Life level in 1/100 of a percent
-             * @default 0
-             */
-            life_level: number;
-            /** Name */
-            name: string;
-            /**
-             * Shield
-             * @default false
-             */
-            shield: boolean;
-        };
-        /** CityDestroyed */
-        CityDestroyed: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Cause */
-            cause: string;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "city_destroyed";
-        };
-        /** CityInvested */
-        CityInvested: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Development After */
-            development_after: number;
-            /** Development Before */
-            development_before: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "city_invested";
-        };
-        /**
-         * ClimateParams
-         * @description Climate thresholds (GAME_RULES_2.md 7): ecology 60-100 fine, below — trouble.
-         */
-        ClimateParams: {
-            /**
-             * Catastrophe Below
-             * @description Ecology below this is a catastrophe
-             * @default 30
-             */
-            catastrophe_below: number;
-            /**
-             * Catastrophe Income
-             * @description Income penalty in percent
-             * @default -20
-             */
-            catastrophe_income: number;
-            /**
-             * Catastrophe Stability
-             * @description Stability delta for everyone
-             * @default -10
-             */
-            catastrophe_stability: number;
-            /**
-             * Unstable Below
-             * @description Ecology below this is unstable
-             * @default 60
-             */
-            unstable_below: number;
-            /**
-             * Unstable City Loss
-             * @description Development lost by one random city
-             * @default 5
-             */
-            unstable_city_loss: number;
-        };
-        /**
-         * ClimateThreshold
-         * @description v2: a climate threshold crossed (GAME_RULES_2.md 7).
-         *
-         *     ``level``: unstable (30-59 %), catastrophe (1-29 %) or collapse (0 %). In the
-         *     unstable band ``target`` is the city that lost development; in a catastrophe
-         *     it is the country that lost stability.
-         */
-        ClimateThreshold: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /**
-             * Development Delta
-             * @default 0
-             */
-            development_delta: number;
-            /**
-             * Level
-             * @enum {string}
-             */
-            level: "unstable" | "catastrophe" | "collapse";
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Stability Delta
-             * @default 0
-             */
-            stability_delta: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "climate_threshold";
-        };
-        /** Country */
-        Country: {
-            /**
-             * Aid Pending
-             * @description Aid received, credited next round
-             * @default 0
-             */
-            aid_pending: number;
-            /**
-             * Average Life Prev
-             * @description Average life of the previous round, for the dynamics term
-             */
-            average_life_prev?: number | null;
-            /**
-             * Bombs
-             * @description Bombs ready to use this round
-             * @default 0
-             */
-            bombs: number;
-            /**
-             * Bombs Pending
-             * @description Produced this round, usable next
-             * @default 0
-             */
-            bombs_pending: number;
-            /** Budget */
-            budget: number;
-            /** Cities */
-            cities: components["schemas"]["City"][];
-            /**
-             * Cities Lost
-             * @description Cities lost in the whole game
-             * @default 0
-             */
-            cities_lost: number;
-            /**
-             * Cities Lost This Round
-             * @description Cities lost this round, consumed by the stability system
-             * @default 0
-             */
-            cities_lost_this_round: number;
-            /** Id */
-            id: string;
-            /**
-             * In Transition
-             * @description New government: strikes (and votes) are refused this round
-             * @default false
-             */
-            in_transition: boolean;
-            /**
-             * Inspected Until
-             * @description Round the IAEA inspection lasts until (0 = none)
-             * @default 0
-             */
-            inspected_until: number;
-            /**
-             * Laugh
-             * @description Laugh coefficient, percentage points
-             * @default 0
-             */
-            laugh: number;
-            /**
-             * Moratorium Until
-             * @description Round the nuclear moratorium lasts until (0 = none)
-             * @default 0
-             */
-            moratorium_until: number;
-            /** Name */
-            name: string;
-            /**
-             * Nuclear Tech
-             * @default false
-             */
-            nuclear_tech: boolean;
-            /**
-             * Powers Lost
-             * @description Power changes over the game
-             * @default 0
-             */
-            powers_lost: number;
-            /**
-             * Rating
-             * @description Investment rating level, A-E
-             * @default C
-             */
-            rating: string;
-            /**
-             * Rating Penalty
-             * @description v2: rating points carried into the recompute (UN resolutions)
-             * @default 0
-             */
-            rating_penalty: number;
-            /**
-             * Rating Score
-             * @description Investment rating score (points)
-             * @default 0
-             */
-            rating_score: number;
-            /**
-             * Rating Weight
-             * @description Share weight in the private pool
-             * @default 3
-             */
-            rating_weight: number;
-            /** Sanctioned By */
-            sanctioned_by?: string[];
-            /**
-             * Stability
-             * @description Political stability, 0-100
-             * @default 60
-             */
-            stability: number;
-            /**
-             * Traits
-             * @description v2 trait ids (GAME_RULES_2.md 9); see TRAIT_IDS
-             */
-            traits?: string[];
-        };
-        /** CountryOrders */
-        CountryOrders: {
-            /**
-             * Aid
-             * @description Country id -> amount
-             */
-            aid?: {
-                [key: string]: number;
-            };
-            /**
-             * Bombs
-             * @default 0
-             */
-            bombs: number;
-            /**
-             * Eco Programs
-             * @default 0
-             */
-            eco_programs: number;
-            /**
-             * Invest
-             * @description Own city ids; repeat an id to invest several times
-             */
-            invest?: string[];
-            /**
-             * Nuclear Tech
-             * @default false
-             */
-            nuclear_tech: boolean;
-            /**
-             * Resolution
-             * @description v2: the UN resolution this country moves (id from the menu)
-             */
-            resolution?: string | null;
-            /**
-             * Resolution Target
-             * @description v2: the country X the resolution targets
-             */
-            resolution_target?: string | null;
-            /**
-             * Resolution Vote
-             * @description v2: this country's vote on the resolutions on the table
-             */
-            resolution_vote?: ("for" | "against" | "abstain") | null;
-            /**
-             * Sanctions
-             * @description Country ids
-             */
-            sanctions?: string[];
-            /**
-             * Shields
-             * @description Own city ids
-             */
-            shields?: string[];
-            /**
-             * Social Program
-             * @description v2: support the people, once per round (GAME_RULES_2.md 4)
-             * @default false
-             */
-            social_program: boolean;
-            /**
-             * Strikes
-             * @description Foreign city ids
-             */
-            strikes?: string[];
-        };
-        /**
-         * CreateGame
-         * @example {
-         *       "bots": [
-         *         {
-         *           "bot": "aggressor",
-         *           "country_id": "dprk"
-         *         },
-         *         {
-         *           "bot": "economist",
-         *           "country_id": "iran"
-         *         }
-         *       ],
-         *       "mode": "playtest",
-         *       "overrides": {},
-         *       "rules": "v1.0",
-         *       "scenario": "smolny",
-         *       "seed": 1,
-         *       "title": "Тестовая партия"
-         *     }
-         */
-        CreateGame: {
-            /** Bots */
-            bots?: components["schemas"]["BotSlot"][];
-            /**
-             * Mode
-             * @default live
-             */
-            mode: string;
-            /**
-             * Overrides
-             * @description Deep-merged over the rules
-             */
-            overrides?: {
-                [key: string]: unknown;
-            };
-            /**
-             * Rules
-             * @default v1.0
-             */
-            rules: string;
-            /**
-             * Scenario
-             * @default smolny
-             */
-            scenario: string;
-            /**
-             * Seed
-             * @default 0
-             */
-            seed: number;
-            /**
-             * Title
-             * @default
-             */
-            title: string;
-        };
-        /** Divergence */
-        Divergence: {
-            /** Path */
-            path: string;
-            /** Recorded */
-            recorded: unknown;
-            /** Replayed */
-            replayed: unknown;
-            /** Round */
-            round: number;
-        };
-        /** EcologyChanged */
-        EcologyChanged: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Cause */
-            cause: string;
-            /** Delta */
-            delta: number;
-            /** Ecology After */
-            ecology_after: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "ecology_changed";
-        };
-        /** ForeignCityView */
-        ForeignCityView: {
-            /** Destroyed */
-            destroyed: boolean;
-            /** Id */
-            id: string;
-            /** Life Level */
-            life_level: number;
-            /** Name */
-            name: string;
-        };
-        /** ForeignCountryView */
-        ForeignCountryView: {
-            /** Average Life Level */
-            average_life_level: number;
-            /** Cities */
-            cities: components["schemas"]["ForeignCityView"][];
-            /** Id */
-            id: string;
-            /** Laugh */
-            laugh: number;
-            /** Name */
-            name: string;
-            /** Rating */
-            rating?: string | null;
-            /** Rating Score */
-            rating_score?: number | null;
-            /** Stability */
-            stability?: number | null;
-        };
-        /** GameInfo */
-        GameInfo: {
-            /** Current Round */
-            current_round: number;
-            /** Host Code */
-            host_code?: string | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Mode */
-            mode: string;
-            /** Phase */
-            phase: string;
-            /** Players */
-            players: components["schemas"]["PlayerInfo"][];
-            /** Rounds Total */
-            rounds_total: number;
-            /** Rules Version */
-            rules_version: string;
-            /** Scenario Id */
-            scenario_id: string;
-            /** Seed */
-            seed: number;
-            /** Status */
-            status: string;
-            /** Title */
-            title: string;
-        };
-        /** GameLog */
-        GameLog: {
-            initial_state: components["schemas"]["GameState"];
-            /**
-             * Log Schema Version
-             * @default 1
-             */
-            log_schema_version: number;
-            /** Rounds */
-            rounds?: components["schemas"]["RoundRecord"][];
-            /** @description Full rules after extends, for reproducibility */
-            rules_snapshot: components["schemas"]["RuleSet"];
-            /** Rules Version */
-            rules_version: string;
-            /** Scenario Id */
-            scenario_id: string;
-            /** Seed */
-            seed: number;
-        };
-        /** GameState */
-        GameState: {
-            /** Countries */
-            countries: components["schemas"]["Country"][];
-            /**
-             * Ecology
-             * @description World ecology in percent
-             */
-            ecology: number;
-            /**
-             * Modules
-             * @description State of v2/v3 modules keyed by module id
-             */
-            modules?: {
-                [key: string]: {
-                    [key: string]: unknown;
-                };
-            };
-            /** Round */
-            round: number;
-            /**
-             * State Schema Version
-             * @default 2
-             */
-            state_schema_version: number;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
-        };
-        /** HostInput */
-        HostInput: {
-            /**
-             * Laugh Winner
-             * @description Country id chosen by the host: the laugh prize in v1, the charisma of the round (+stability) in v2 — one host pick serves both versions
-             */
-            laugh_winner?: string | null;
-        };
-        /**
-         * IncomeCoefficients
-         * @description income = (k_development x development + k_ecology x ecology) / 100.
-         */
-        IncomeCoefficients: {
-            /** K Development */
-            k_development: number;
-            /** K Ecology */
-            k_ecology: number;
-        };
-        /** IncomeCredited */
-        IncomeCredited: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Amount */
-            amount: number;
-            /** Budget After */
-            budget_after: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "income_credited";
-        };
-        /**
-         * InvestReturn
-         * @description One tier of diminishing returns on city investment (GAME_RULES_2.md 13).
-         *
-         *     ``gain`` applies while the city's development is strictly below ``up_to``
-         *     (``None`` = the last, open-ended tier). The first matching tier wins.
-         */
-        InvestReturn: {
-            /** Gain */
-            gain: number;
-            /** Up To */
-            up_to?: number | null;
-        };
-        /** JoinRequest */
-        JoinRequest: {
-            /** Code */
-            code: string;
-        };
-        /** JoinResponse */
-        JoinResponse: {
-            principal: components["schemas"]["Principal"];
-            /** Token */
-            token: string;
-        };
-        /**
-         * LastRound
-         * @description Overrides for the final round. The playtest's ask #10: «на последнем
-         *     раунде можно было сколько угодно кинуть, чтобы всё могло поменяться в
-         *     последний момент». Off by default — the host decides per rules version.
-         */
-        LastRound: {
-            /**
-             * Unlimited Bombs
-             * @description Lift the per-round bomb cap in the final round
-             * @default false
-             */
-            unlimited_bombs: boolean;
-        };
-        /**
-         * LaughAwarded
-         * @description The host named ``target`` the funniest team of the round.
-         */
-        LaughAwarded: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Bonus */
-            bonus: number;
-            /** Laugh After */
-            laugh_after: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "laugh_awarded";
-        };
-        /** LifeLevelComputed */
-        LifeLevelComputed: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /**
-             * Life Level
-             * @description 1/100 of a percent
-             */
-            life_level: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "life_level_computed";
-        };
-        /**
-         * LifeWeights
-         * @description life_level x100 = development x w_d + ecology x w_e + laugh x w_l (all in percent).
-         */
-        LifeWeights: {
-            /** Development */
-            development: number;
-            /** Ecology */
-            ecology: number;
-            /** Laugh */
-            laugh: number;
-        };
-        /**
-         * NuclearStrike
-         * @description A bomb launched by ``actor`` at city ``target``; ``observe`` hides the actor.
-         */
-        NuclearStrike: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /**
-             * Outcome
-             * @enum {string}
-             */
-            outcome: "absorbed" | "destroyed" | "already_destroyed";
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "nuclear_strike";
-        };
-        /** Observation */
-        Observation: {
-            /** Ecology */
-            ecology: number;
-            /**
-             * Income Forecast
-             * @description Income the current indicators will earn at the end of this round, before anyone acts; foreign strikes and sanctions will move it
-             * @default 0
-             */
-            income_forecast: number;
-            me: components["schemas"]["OwnCountryView"];
-            /**
-             * News
-             * @description Events visible to this country
-             */
-            news?: (components["schemas"]["OrderRejected"] | components["schemas"]["BudgetSpent"] | components["schemas"]["CityInvested"] | components["schemas"]["EcologyChanged"] | components["schemas"]["LifeLevelComputed"] | components["schemas"]["IncomeCredited"] | components["schemas"]["AidTransferred"] | components["schemas"]["TechDeveloped"] | components["schemas"]["ShieldBuilt"] | components["schemas"]["BombsProduced"] | components["schemas"]["NuclearStrike"] | components["schemas"]["CityDestroyed"] | components["schemas"]["SanctionApplied"] | components["schemas"]["LaughAwarded"] | components["schemas"]["CharismaAwarded"] | components["schemas"]["StabilityChanged"] | components["schemas"]["PowerChanged"] | components["schemas"]["RatingUpdated"] | components["schemas"]["ClimateThreshold"] | components["schemas"]["PrivateInvestmentsCredited"] | components["schemas"]["ResolutionMoved"] | components["schemas"]["ResolutionDecided"] | components["schemas"]["ResolutionBroken"] | components["schemas"]["ResolutionEffects"] | components["schemas"]["RoundEnded"])[];
-            /** Others */
-            others: components["schemas"]["ForeignCountryView"][];
-            /** Round */
-            round: number;
-        };
-        /** OrderBook */
-        OrderBook: {
-            host?: components["schemas"]["HostInput"];
-            /**
-             * Orders
-             * @description Country id -> orders
-             */
-            orders?: {
-                [key: string]: components["schemas"]["CountryOrders"];
-            };
-        };
-        /** OrderRejected */
-        OrderRejected: {
-            /** Action */
-            action: string;
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Detail */
-            detail?: {
-                [key: string]: unknown;
-            };
-            /** Reason */
-            reason: string;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "order_rejected";
-        };
-        /** OwnCityView */
-        OwnCityView: {
-            /** Destroyed */
-            destroyed: boolean;
-            /** Development */
-            development: number;
-            /** Id */
-            id: string;
-            /** Life Level */
-            life_level: number;
-            /** Name */
-            name: string;
-            /** Shield */
-            shield: boolean;
-        };
-        /** OwnCountryView */
-        OwnCountryView: {
-            /** Aid Pending */
-            aid_pending: number;
-            /** Average Life Level */
-            average_life_level: number;
-            /** Bombs */
-            bombs: number;
-            /** Bombs Pending */
-            bombs_pending: number;
-            /** Budget */
-            budget: number;
-            /** Cities */
-            cities: components["schemas"]["OwnCityView"][];
-            /** Id */
-            id: string;
-            /** Laugh */
-            laugh: number;
-            /** Name */
-            name: string;
-            /** Nuclear Tech */
-            nuclear_tech: boolean;
-            /** Rating */
-            rating?: string | null;
-            /** Rating Score */
-            rating_score?: number | null;
-            /** Sanctioned By */
-            sanctioned_by: string[];
-            /** Stability */
-            stability?: number | null;
-        };
-        /** Params */
-        Params: {
-            /**
-             * Budget Priority
-             * @description Action ids in the order the budget is spent
-             */
-            budget_priority: string[];
-            /**
-             * Charisma Bonus
-             * @description Stability points of the charisma winner
-             * @default 5
-             */
-            charisma_bonus: number;
-            climate?: components["schemas"]["ClimateParams"];
-            ecology: components["schemas"]["Range"];
-            income: components["schemas"]["IncomeCoefficients"];
-            /**
-             * Invest Returns
-             * @description Diminishing returns tiers; None = flat effect of the action
-             */
-            invest_returns?: components["schemas"]["InvestReturn"][] | null;
-            last_round?: components["schemas"]["LastRound"];
-            /**
-             * Laugh Bonus
-             * @description Percentage points added to the laugh winner
-             */
-            laugh_bonus: number;
-            life_weights: components["schemas"]["LifeWeights"];
-            private_pool?: components["schemas"]["PrivatePoolParams"];
-            rating?: components["schemas"]["RatingParams"];
-            /** Rounds */
-            rounds: number;
-            stability?: components["schemas"]["StabilityParams"];
-            /**
-             * Tech From Round
-             * @description The round nuclear technology opens (the host's option at game start)
-             * @default 1
-             */
-            tech_from_round: number;
-            traits?: components["schemas"]["TraitsParams"];
-        };
-        /** PlayerInfo */
-        PlayerInfo: {
-            /** Country Id */
-            country_id: string;
-            /** Join Code */
-            join_code?: string | null;
-            /** Joined */
-            joined: boolean;
-            /** Kind */
-            kind: string;
-            /** Name */
-            name: string;
-        };
-        /**
-         * PowerChanged
-         * @description v2: stability hit 0 — the government falls (GAME_RULES_2.md 4, «Смена власти»).
-         *
-         *     The team does not leave the game: the budget halves, strikes are refused the
-         *     next round and stability restarts from ``stability_reset``.
-         */
-        PowerChanged: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Budget After */
-            budget_after: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /** Stability Reset */
-            stability_reset: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "power_changed";
-        };
-        /**
-         * Principal
-         * @description Who is calling: decoded from the JWT.
-         */
-        Principal: {
-            /** Country Id */
-            country_id?: string | null;
-            /**
-             * Game Id
-             * Format: uuid
-             */
-            game_id: string;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "host" | "player";
-        };
-        /**
-         * PrivateInvestmentsCredited
-         * @description v2: the country's share of the world pool of private capital (GAME_RULES_2.md 5).
-         *
-         *     Private like ``IncomeCredited``: only the recipient sees the amount.
-         */
-        PrivateInvestmentsCredited: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Amount */
-            amount: number;
-            /** Budget After */
-            budget_after: number;
-            /** Pool */
-            pool: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "private_investments_credited";
-        };
-        /**
-         * PrivatePoolParams
-         * @description The world pool of private capital (GAME_RULES_2.md 5): base x ecology/100.
-         */
-        PrivatePoolParams: {
-            /**
-             * Base
-             * @default 1000
-             */
-            base: number;
-            /**
-             * Jitter Percent
-             * @description Market noise, +/- this percent
-             * @default 10
-             */
-            jitter_percent: number;
-        };
-        /** Range */
-        Range: {
-            /** Max */
-            max: number;
-            /** Min */
-            min: number;
-        };
-        /**
-         * RatingLevel
-         * @description A rating band: score >= min gives ``level`` with pool ``weight``.
-         */
-        RatingLevel: {
-            /** Level */
-            level: string;
-            /** Min */
-            min: number;
-            /** Weight */
-            weight: number;
-        };
-        /**
-         * RatingParams
-         * @description Investment rating (GAME_RULES_2.md 5): score = 0.5 x stability + 0.5 x life + modifiers.
-         */
-        RatingParams: {
-            /**
-             * Bomb
-             * @default -5
-             */
-            bomb: number;
-            /**
-             * Eco Program
-             * @default 5
-             */
-            eco_program: number;
-            /** Levels */
-            levels?: components["schemas"]["RatingLevel"][];
-            /**
-             * Nuclear Tech
-             * @default -10
-             */
-            nuclear_tech: number;
-            /**
-             * Sanction
-             * @default -10
-             */
-            sanction: number;
-        };
-        /**
-         * RatingUpdated
-         * @description v2: the investment rating recomputed (GAME_RULES_2.md 5) — public news.
-         */
-        RatingUpdated: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Level */
-            level: string;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /** Score */
-            score: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "rating_updated";
-            /** Weight */
-            weight: number;
-        };
-        /**
-         * ResolutionBroken
-         * @description v2: a country broke an adopted resolution — the engine publishes the
-         *     violation and the price (GAME_RULES_2.md 6, «Нарушение резолюций»).
-         */
-        ResolutionBroken: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Breaker */
-            breaker: string;
-            /** Resolution */
-            resolution: string;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "resolution_broken";
-        };
-        /**
-         * ResolutionDecided
-         * @description v2: the vote's result — adopted or rejected, with the full tally.
-         *
-         *     Votes are public (GAME_RULES_2.md 6, «голоса публичные и объявляются в
-         *     новостях"): the room sees who voted what, and a permanent member's «against»
-         *     is the veto that killed it.
-         */
-        ResolutionDecided: {
-            /** Abstentions */
-            abstentions?: string[];
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Adopted */
-            adopted: boolean;
-            /** Resolution */
-            resolution: string;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /** Target */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "resolution_decided";
-            /** Veto By */
-            veto_by?: string | null;
-            /** Votes Against */
-            votes_against?: string[];
-            /** Votes For */
-            votes_for?: string[];
-        };
-        /**
-         * ResolutionEffects
-         * @description v2: what an adopted resolution did to the world this round (the target
-         *     sees itself named; the numbers are public).
-         */
-        ResolutionEffects: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /**
-             * Amount
-             * @default 0
-             */
-            amount: number;
-            /**
-             * Rating Delta
-             * @default 0
-             */
-            rating_delta: number;
-            /** Resolution */
-            resolution: string;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Stability Delta
-             * @default 0
-             */
-            stability_delta: number;
-            /** Target */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "resolution_effects";
-        };
-        /**
-         * ResolutionMoved
-         * @description v2: a UN Security Council resolution was moved to the vote (GAME_RULES_2.md 6).
-         *
-         *     Public from the moment it is on the table — the debate happens in the room,
-         *     the engine only records what was moved.
-         */
-        ResolutionMoved: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Proposed By */
-            proposed_by: string;
-            /** Resolution */
-            resolution: string;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /** Target */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "resolution_moved";
-        };
-        /**
-         * RoundEnded
-         * @description Per-country wrap-up: pending bombs and aid released, sanctions reset.
-         */
-        RoundEnded: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Aid Credited */
-            aid_credited: number;
-            /** Bombs Released */
-            bombs_released: number;
-            /** Budget After */
-            budget_after: number;
-            /** Round */
-            round: number;
-            /** Sanctions Lifted */
-            sanctions_lifted: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "round_ended";
-        };
-        /** RoundRecord */
-        RoundRecord: {
-            /** Events */
-            events: (components["schemas"]["OrderRejected"] | components["schemas"]["BudgetSpent"] | components["schemas"]["CityInvested"] | components["schemas"]["EcologyChanged"] | components["schemas"]["LifeLevelComputed"] | components["schemas"]["IncomeCredited"] | components["schemas"]["AidTransferred"] | components["schemas"]["TechDeveloped"] | components["schemas"]["ShieldBuilt"] | components["schemas"]["BombsProduced"] | components["schemas"]["NuclearStrike"] | components["schemas"]["CityDestroyed"] | components["schemas"]["SanctionApplied"] | components["schemas"]["LaughAwarded"] | components["schemas"]["CharismaAwarded"] | components["schemas"]["StabilityChanged"] | components["schemas"]["PowerChanged"] | components["schemas"]["RatingUpdated"] | components["schemas"]["ClimateThreshold"] | components["schemas"]["PrivateInvestmentsCredited"] | components["schemas"]["ResolutionMoved"] | components["schemas"]["ResolutionDecided"] | components["schemas"]["ResolutionBroken"] | components["schemas"]["ResolutionEffects"] | components["schemas"]["RoundEnded"])[];
-            orders: components["schemas"]["OrderBook"];
-            /** Round */
-            round: number;
-            state_after: components["schemas"]["GameState"];
-        };
-        /** RoundResult */
-        RoundResult: {
-            /** Events */
-            events: number;
-            /** Finished */
-            finished: boolean;
-            /** Next Round */
-            next_round: number | null;
-            /** Round */
-            round: number;
-            /** Standings */
-            standings: [
-                string,
-                number
-            ][];
-        };
-        /** RoundStatus */
-        RoundStatus: {
-            /** Laugh Winner */
-            laugh_winner: string | null;
-            /** Phase */
-            phase: string;
-            /** Round */
-            round: number;
-            /** Status */
-            status: string;
-            /** Submitted */
-            submitted: {
-                [key: string]: boolean;
-            };
-        };
-        /** RuleSet */
-        RuleSet: {
-            /** Actions */
-            actions: {
-                [key: string]: components["schemas"]["ActionSpec"];
-            };
-            /** Extends */
-            extends?: string | null;
-            /** Modules */
-            modules: string[];
-            params: components["schemas"]["Params"];
-            /** Pipeline */
-            pipeline: string[];
-            /** Version */
-            version: string;
-        };
-        /**
-         * SanctionApplied
-         * @description ``actor`` sanctions country ``target``: every alive city loses ``delta`` development.
-         */
-        SanctionApplied: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Delta */
-            delta: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "sanction_applied";
-        };
-        /** ShieldBuilt */
-        ShieldBuilt: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "shield_built";
-        };
-        /**
-         * StabilityChanged
-         * @description v2: the round's stability update with its breakdown (GAME_RULES_2.md 4, 17).
-         *
-         *     Every term is public: the расшифровка is what lets a team understand «почему
-         *     упала устойчивость» without doing any math itself.
-         */
-        StabilityChanged: {
-            /**
-             * Actions
-             * @default 0
-             */
-            actions: number;
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /**
-             * Dynamics
-             * @default 0
-             */
-            dynamics: number;
-            /**
-             * Level Effect
-             * @default 0
-             */
-            level_effect: number;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Shocks
-             * @default 0
-             */
-            shocks: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "stability_changed";
-            /** Value After */
-            value_after: number;
-            /** Value Before */
-            value_before: number;
-        };
-        /**
-         * StabilityLevel
-         * @description Income modifier for a stability band: stability >= min -> ``income_percent``.
-         */
-        StabilityLevel: {
-            /** Income Percent */
-            income_percent: number;
-            /** Min */
-            min: number;
-        };
-        /**
-         * StabilityParams
-         * @description Political stability (GAME_RULES_2.md 4): the numbers of the round formula.
-         */
-        StabilityParams: {
-            /**
-             * City Loss
-             * @default -15
-             */
-            city_loss: number;
-            /**
-             * Crisis Below
-             * @description Stability below this: strikes are refused
-             * @default 20
-             */
-            crisis_below: number;
-            /**
-             * Dynamics Percent
-             * @description Percent of the life-level change the people react to
-             * @default 50
-             */
-            dynamics_percent: number;
-            /**
-             * First City Loss
-             * @default -5
-             */
-            first_city_loss: number;
-            /**
-             * Good Bonus
-             * @default 2
-             */
-            good_bonus: number;
-            /**
-             * Good Life
-             * @description Average life (percent) from which stability grows
-             * @default 50
-             */
-            good_life: number;
-            /** Income Levels */
-            income_levels?: components["schemas"]["StabilityLevel"][];
-            /**
-             * Poor Life
-             * @description Average life (percent) below which stability sinks
-             * @default 30
-             */
-            poor_life: number;
-            /**
-             * Poor Penalty
-             * @default -3
-             */
-            poor_penalty: number;
-            /**
-             * Sanction Penalty
-             * @default -3
-             */
-            sanction_penalty: number;
-            /**
-             * Transition Stability
-             * @description Stability after a power change (the reset value)
-             * @default 40
-             */
-            transition_stability: number;
-        };
-        /** TechDeveloped */
-        TechDeveloped: {
-            /**
-             * Actor
-             * @description Country id that caused the event
-             */
-            actor?: string | null;
-            /** Round */
-            round: number;
-            /**
-             * Schema Version
-             * @default 1
-             */
-            schema_version: number;
-            /**
-             * Target
-             * @description Country or city id affected
-             */
-            target?: string | null;
-            /** Tech */
-            tech: string;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "tech_developed";
-        };
-        /**
-         * TraitsParams
-         * @description The numbers of the country traits (GAME_RULES_2.md 9). The trait IDS live
-         *     in state.py (TRAIT_IDS) and ride on the scenario's countries; a trait only
-         *     has an effect in games whose rules carry the ``v2_core`` module.
-         */
-        TraitsParams: {
-            /**
-             * Capital Cap
-             * @description capital_limits: the best rating available
-             * @default B
-             */
-            capital_cap: string;
-            /**
-             * Eco Agenda Penalty
-             * @description eco_agenda: stability lost per round in the unstable band
-             * @default -5
-             */
-            eco_agenda_penalty: number;
-            /**
-             * Electoral Dynamics Percent
-             * @description electoral_cycle: dynamics factor, percent of the life change
-             * @default 75
-             */
-            electoral_dynamics_percent: number;
-            /**
-             * Floor Level
-             * @description isolation: the only rating available
-             * @default E
-             */
-            floor_level: string;
-            /**
-             * Mobilization Bomb Cost
-             * @description mobilization_economy: the price of one bomb
-             * @default 100
-             */
-            mobilization_bomb_cost: number;
-            /**
-             * Resource Income
-             * @description resource_power: flat income bonus
-             * @default 100
-             */
-            resource_income: number;
-            /**
-             * Sanction Resist Percent
-             * @description sanctions_experience: percent of the sanction effect left
-             * @default 50
-             */
-            sanction_resist_percent: number;
-        };
-        /** UiSpec */
-        UiSpec: {
-            /**
-             * Description
-             * @default
-             */
-            description: string;
-            /**
-             * Emoji
-             * @default
-             */
-            emoji: string;
-            /** Title */
-            title: string;
-        };
-        /** ValidationError */
-        ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-        };
-    };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+  schemas: {
+    /** ActionOption */
+    ActionOption: {
+      /**
+       * Available
+       * @default true
+       */
+      available: boolean
+      /**
+       * Cost
+       * @default 0
+       */
+      cost: number
+      /**
+       * Gain Tiers
+       * @description Investment gain tiers by the city's development
+       */
+      gain_tiers?: components['schemas']['InvestReturn'][] | null
+      /** Id */
+      id: string
+      /**
+       * Max Count
+       * @description Max units this round, if limited
+       */
+      max_count?: number | null
+      /** Max Per Target */
+      max_per_target?: number | null
+      /** Min Amount */
+      min_amount?: number | null
+      /**
+       * Reason
+       * @description Why unavailable, if not available
+       */
+      reason?: string | null
+      /** Requires */
+      requires?: string | null
+      /**
+       * Targets
+       * @description Allowed target ids, if targeted
+       */
+      targets?: string[] | null
+      ui: components['schemas']['UiSpec']
+    }
+    /** ActionSpace */
+    ActionSpace: {
+      /** Actions */
+      actions: {
+        [key: string]: components['schemas']['ActionOption']
+      }
+      /** Budget */
+      budget: number
+      /** Country Id */
+      country_id: string
+      /** Round */
+      round: number
+      /**
+       * Un
+       * @default false
+       */
+      un: boolean
+    }
+    /**
+     * ActionSpec
+     * @description One player action. Fields that do not apply to an action stay at their default.
+     */
+    ActionSpec: {
+      /** Active */
+      active?: ('same_round' | 'next_round') | null
+      /**
+       * Anonymous
+       * @default false
+       */
+      anonymous: boolean
+      /** Available */
+      available?: ('same_round' | 'next_round') | null
+      /**
+       * Cost
+       * @default 0
+       */
+      cost: number
+      /** Duration Rounds */
+      duration_rounds?: number | null
+      /** Effect */
+      effect?: {
+        [key: string]: number
+      }
+      /** Max Per City Per Round */
+      max_per_city_per_round?: number | null
+      /** Max Per Round */
+      max_per_round?: number | null
+      /** Max Per Target City Per Round */
+      max_per_target_city_per_round?: number | null
+      /** Min Amount */
+      min_amount?: number | null
+      /**
+       * Once Per Game
+       * @default false
+       */
+      once_per_game: boolean
+      /**
+       * Requires
+       * @description Prerequisite: action id or resource
+       */
+      requires?: string | null
+      /** Target */
+      target?: ('own_city' | 'foreign_city' | 'own_country' | 'foreign_country') | null
+      ui: components['schemas']['UiSpec']
+      /** Usable */
+      usable?: ('same_round' | 'next_round') | null
+      /**
+       * Visible To Target
+       * @default false
+       */
+      visible_to_target: boolean
+    }
+    /**
+     * AidTransferred
+     * @description ``actor`` sent ``amount`` to ``target``; it lands in the recipient's aid_pending.
+     */
+    AidTransferred: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Amount */
+      amount: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'aid_transferred'
+    }
+    /** BombsProduced */
+    BombsProduced: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Bombs Pending After */
+      bombs_pending_after: number
+      /** Count */
+      count: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'bombs_produced'
+    }
+    /** BotSlot */
+    BotSlot: {
+      /** Bot */
+      bot: string
+      /** Country Id */
+      country_id: string
+    }
+    /** BudgetSpent */
+    BudgetSpent: {
+      /** Action */
+      action: string
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Amount */
+      amount: number
+      /** Budget After */
+      budget_after: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'budget_spent'
+    }
+    /**
+     * CharismaAwarded
+     * @description v2: the host named ``target`` the most vivid team; it gains stability (GAME_RULES_2.md 4).
+     */
+    CharismaAwarded: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Bonus */
+      bonus: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /** Stability After */
+      stability_after: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'charisma_awarded'
+    }
+    /** City */
+    City: {
+      /**
+       * Destroyed
+       * @default false
+       */
+      destroyed: boolean
+      /**
+       * Development
+       * @description Development in percent
+       */
+      development: number
+      /** Id */
+      id: string
+      /**
+       * Life Level
+       * @description Life level in 1/100 of a percent
+       * @default 0
+       */
+      life_level: number
+      /** Name */
+      name: string
+      /**
+       * Shield
+       * @default false
+       */
+      shield: boolean
+    }
+    /** CityDestroyed */
+    CityDestroyed: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Cause */
+      cause: string
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'city_destroyed'
+    }
+    /** CityInvested */
+    CityInvested: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Development After */
+      development_after: number
+      /** Development Before */
+      development_before: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'city_invested'
+    }
+    /**
+     * ClimateParams
+     * @description Climate thresholds (GAME_RULES_2.md 7): ecology 60-100 fine, below — trouble.
+     */
+    ClimateParams: {
+      /**
+       * Catastrophe Below
+       * @description Ecology below this is a catastrophe
+       * @default 30
+       */
+      catastrophe_below: number
+      /**
+       * Catastrophe Income
+       * @description Income penalty in percent
+       * @default -20
+       */
+      catastrophe_income: number
+      /**
+       * Catastrophe Stability
+       * @description Stability delta for everyone
+       * @default -10
+       */
+      catastrophe_stability: number
+      /**
+       * Unstable Below
+       * @description Ecology below this is unstable
+       * @default 60
+       */
+      unstable_below: number
+      /**
+       * Unstable City Loss
+       * @description Development lost by one random city
+       * @default 5
+       */
+      unstable_city_loss: number
+    }
+    /**
+     * ClimateThreshold
+     * @description v2: a climate threshold crossed (GAME_RULES_2.md 7).
+     *
+     *     ``level``: unstable (30-59 %), catastrophe (1-29 %) or collapse (0 %). In the
+     *     unstable band ``target`` is the city that lost development; in a catastrophe
+     *     it is the country that lost stability.
+     */
+    ClimateThreshold: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /**
+       * Development Delta
+       * @default 0
+       */
+      development_delta: number
+      /**
+       * Level
+       * @enum {string}
+       */
+      level: 'unstable' | 'catastrophe' | 'collapse'
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Stability Delta
+       * @default 0
+       */
+      stability_delta: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'climate_threshold'
+    }
+    /** Country */
+    Country: {
+      /**
+       * Aid Pending
+       * @description Aid received, credited next round
+       * @default 0
+       */
+      aid_pending: number
+      /**
+       * Average Life Prev
+       * @description Average life of the previous round, for the dynamics term
+       */
+      average_life_prev?: number | null
+      /**
+       * Bombs
+       * @description Bombs ready to use this round
+       * @default 0
+       */
+      bombs: number
+      /**
+       * Bombs Pending
+       * @description Produced this round, usable next
+       * @default 0
+       */
+      bombs_pending: number
+      /** Budget */
+      budget: number
+      /** Cities */
+      cities: components['schemas']['City'][]
+      /**
+       * Cities Lost
+       * @description Cities lost in the whole game
+       * @default 0
+       */
+      cities_lost: number
+      /**
+       * Cities Lost This Round
+       * @description Cities lost this round, consumed by the stability system
+       * @default 0
+       */
+      cities_lost_this_round: number
+      /** Id */
+      id: string
+      /**
+       * In Transition
+       * @description New government: strikes (and votes) are refused this round
+       * @default false
+       */
+      in_transition: boolean
+      /**
+       * Inspected Until
+       * @description Round the IAEA inspection lasts until (0 = none)
+       * @default 0
+       */
+      inspected_until: number
+      /**
+       * Laugh
+       * @description Laugh coefficient, percentage points
+       * @default 0
+       */
+      laugh: number
+      /**
+       * Moratorium Until
+       * @description Round the nuclear moratorium lasts until (0 = none)
+       * @default 0
+       */
+      moratorium_until: number
+      /** Name */
+      name: string
+      /**
+       * Nuclear Tech
+       * @default false
+       */
+      nuclear_tech: boolean
+      /**
+       * Powers Lost
+       * @description Power changes over the game
+       * @default 0
+       */
+      powers_lost: number
+      /**
+       * Rating
+       * @description Investment rating level, A-E
+       * @default C
+       */
+      rating: string
+      /**
+       * Rating Penalty
+       * @description v2: rating points carried into the recompute (UN resolutions)
+       * @default 0
+       */
+      rating_penalty: number
+      /**
+       * Rating Score
+       * @description Investment rating score (points)
+       * @default 0
+       */
+      rating_score: number
+      /**
+       * Rating Weight
+       * @description Share weight in the private pool
+       * @default 3
+       */
+      rating_weight: number
+      /** Sanctioned By */
+      sanctioned_by?: string[]
+      /**
+       * Stability
+       * @description Political stability, 0-100
+       * @default 60
+       */
+      stability: number
+      /**
+       * Traits
+       * @description v2 trait ids (GAME_RULES_2.md 9); see TRAIT_IDS
+       */
+      traits?: string[]
+    }
+    /** CountryOrders */
+    CountryOrders: {
+      /**
+       * Aid
+       * @description Country id -> amount
+       */
+      aid?: {
+        [key: string]: number
+      }
+      /**
+       * Bombs
+       * @default 0
+       */
+      bombs: number
+      /**
+       * Eco Programs
+       * @default 0
+       */
+      eco_programs: number
+      /**
+       * Invest
+       * @description Own city ids; repeat an id to invest several times
+       */
+      invest?: string[]
+      /**
+       * Nuclear Tech
+       * @default false
+       */
+      nuclear_tech: boolean
+      /**
+       * Resolution
+       * @description v2: the UN resolution this country moves (id from the menu)
+       */
+      resolution?: string | null
+      /**
+       * Resolution Target
+       * @description v2: the country X the resolution targets
+       */
+      resolution_target?: string | null
+      /**
+       * Resolution Vote
+       * @description v2: this country's vote on the resolutions on the table
+       */
+      resolution_vote?: ('for' | 'against' | 'abstain') | null
+      /**
+       * Sanctions
+       * @description Country ids
+       */
+      sanctions?: string[]
+      /**
+       * Shields
+       * @description Own city ids
+       */
+      shields?: string[]
+      /**
+       * Social Program
+       * @description v2: support the people, once per round (GAME_RULES_2.md 4)
+       * @default false
+       */
+      social_program: boolean
+      /**
+       * Strikes
+       * @description Foreign city ids
+       */
+      strikes?: string[]
+    }
+    /**
+     * CreateGame
+     * @example {
+     *       "bots": [
+     *         {
+     *           "bot": "aggressor",
+     *           "country_id": "dprk"
+     *         },
+     *         {
+     *           "bot": "economist",
+     *           "country_id": "iran"
+     *         }
+     *       ],
+     *       "mode": "playtest",
+     *       "overrides": {},
+     *       "rules": "v1.0",
+     *       "scenario": "smolny",
+     *       "seed": 1,
+     *       "title": "Тестовая партия"
+     *     }
+     */
+    CreateGame: {
+      /** Bots */
+      bots?: components['schemas']['BotSlot'][]
+      /**
+       * Mode
+       * @default live
+       */
+      mode: string
+      /**
+       * Overrides
+       * @description Deep-merged over the rules
+       */
+      overrides?: {
+        [key: string]: unknown
+      }
+      /**
+       * Rules
+       * @default v1.0
+       */
+      rules: string
+      /**
+       * Scenario
+       * @default smolny
+       */
+      scenario: string
+      /**
+       * Seed
+       * @default 0
+       */
+      seed: number
+      /**
+       * Title
+       * @default
+       */
+      title: string
+    }
+    /** Divergence */
+    Divergence: {
+      /** Path */
+      path: string
+      /** Recorded */
+      recorded: unknown
+      /** Replayed */
+      replayed: unknown
+      /** Round */
+      round: number
+    }
+    /** EcologyChanged */
+    EcologyChanged: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Cause */
+      cause: string
+      /** Delta */
+      delta: number
+      /** Ecology After */
+      ecology_after: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'ecology_changed'
+    }
+    /**
+     * EventCard
+     * @description One card of the world events deck (GAME_RULES_2.md 8).
+     */
+    EventCard: {
+      /**
+       * Description
+       * @default
+       */
+      description: string
+      /**
+       * Emoji
+       * @default
+       */
+      emoji: string
+      /** Id */
+      id: string
+      /** Title */
+      title: string
+      /**
+       * Weight
+       * @description Draw probability weight
+       * @default 1
+       */
+      weight: number
+    }
+    /**
+     * EventCardEffect
+     * @description v2.1: what the round's event card did to one country or city (GAME_RULES_2.md 8).
+     *
+     *     The card's numbers are public knowledge (every table read the same card), so
+     *     the effect carries no secrets: ``effect`` names the kind, ``delta`` is the
+     *     move (stability points, dollars, development, rating points), ``amount`` is
+     *     the aid that reached the disaster's victim.
+     */
+    EventCardEffect: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /**
+       * Amount
+       * @default 0
+       */
+      amount: number
+      /** Card Id */
+      card_id: string
+      /**
+       * Delta
+       * @default 0
+       */
+      delta: number
+      /**
+       * Effect
+       * @enum {string}
+       */
+      effect: 'stability' | 'budget' | 'development' | 'rating' | 'arsenal' | 'aid_stability'
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'event_card_effect'
+    }
+    /**
+     * EventCardRevealed
+     * @description v2.1: the round's world event card is on the table (GAME_RULES_2.md 8).
+     *
+     *     Public by design: the whole room plans under the same card. The card's id,
+     *     emoji and title ride along so every feed renders the same headline; the
+     *     engine's pick is deterministic (event_cards.pick_event_card), so the journal
+     *     entry always matches what the room saw while the orders were open.
+     */
+    EventCardRevealed: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Card Id */
+      card_id: string
+      /**
+       * Emoji
+       * @default
+       */
+      emoji: string
+      /**
+       * Replaced
+       * @default false
+       */
+      replaced: boolean
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /** Title */
+      title: string
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'event_card_revealed'
+    }
+    /**
+     * EventCardView
+     * @description v2.1: the round's world event card as the room sees it (GAME_RULES_2.md 8).
+     *
+     *     Public by design: every delegation plans under the same card, so the view
+     *     carries no secrecy rules — emoji, title, the effect text and whether the
+     *     host re-drew it.
+     */
+    EventCardView: {
+      /**
+       * Description
+       * @default
+       */
+      description: string
+      /**
+       * Emoji
+       * @default
+       */
+      emoji: string
+      /** Id */
+      id: string
+      /**
+       * Replaced
+       * @default false
+       */
+      replaced: boolean
+      /** Title */
+      title: string
+    }
+    /**
+     * EventsParams
+     * @description The world events deck (GAME_RULES_2.md 8, v2.1 sprint 1). ``None`` in the
+     *     rules: no deck, no card is picked, the systems keep the plain behaviour.
+     */
+    EventsParams: {
+      /**
+       * Crisis Stability
+       * @description financial_crisis: stability for everyone
+       * @default -5
+       */
+      crisis_stability: number
+      /**
+       * Deck
+       * @description The cards and their weights
+       */
+      deck: components['schemas']['EventCard'][]
+      /**
+       * Disaster Aid Stability
+       * @description natural_disaster: stability per step of aid to the victim
+       * @default 2
+       */
+      disaster_aid_stability: number
+      /**
+       * Disaster Aid Step
+       * @description natural_disaster: dollars of aid per one stability point
+       * @default 100
+       */
+      disaster_aid_step: number
+      /**
+       * Disaster Development Loss
+       * @description natural_disaster: development lost by the hit city
+       * @default 20
+       */
+      disaster_development_loss: number
+      /**
+       * Eco Summit Stability
+       * @description climate_summit: stability per eco program
+       * @default 10
+       */
+      eco_summit_stability: number
+      /**
+       * Energy Eco Bonus
+       * @description energy_breakthrough: eco program gain this round
+       * @default 45
+       */
+      energy_eco_bonus: number
+      /**
+       * Oil Beneficiaries
+       * @description oil_shock: country ids that gain instead of losing
+       */
+      oil_beneficiaries?: string[]
+      /**
+       * Oil Beneficiary Bonus
+       * @description oil_shock: gain per beneficiary
+       * @default 150
+       */
+      oil_beneficiary_bonus: number
+      /**
+       * Oil Others Penalty
+       * @description oil_shock: everyone else
+       * @default -100
+       */
+      oil_others_penalty: number
+      /**
+       * Olympic Rating Bonus
+       * @description olympic_games: rating points of the most stable country
+       * @default 10
+       */
+      olympic_rating_bonus: number
+      /**
+       * Pandemic Social Cost
+       * @description pandemic: social program price this round
+       * @default 100
+       */
+      pandemic_social_cost: number
+      /**
+       * Pandemic Stability
+       * @description pandemic: stability for everyone
+       * @default -5
+       */
+      pandemic_stability: number
+      /**
+       * Protest Stability
+       * @description protest_wave: the least stable country
+       * @default -10
+       */
+      protest_stability: number
+      /**
+       * Research Discount
+       * @description science_conference: nuclear tech discount this round
+       * @default 100
+       */
+      research_discount: number
+      /**
+       * Summit Docket
+       * @description summit_un: resolutions on the docket this round
+       * @default 3
+       */
+      summit_docket: number
+    }
+    /** ForeignCityView */
+    ForeignCityView: {
+      /** Destroyed */
+      destroyed: boolean
+      /** Id */
+      id: string
+      /** Life Level */
+      life_level: number
+      /** Name */
+      name: string
+    }
+    /** ForeignCountryView */
+    ForeignCountryView: {
+      /** Average Life Level */
+      average_life_level: number
+      /** Cities */
+      cities: components['schemas']['ForeignCityView'][]
+      /** Id */
+      id: string
+      /** Laugh */
+      laugh: number
+      /** Name */
+      name: string
+      /** Rating */
+      rating?: string | null
+      /** Rating Score */
+      rating_score?: number | null
+      /** Stability */
+      stability?: number | null
+    }
+    /** GameInfo */
+    GameInfo: {
+      /** Current Round */
+      current_round: number
+      /** Host Code */
+      host_code?: string | null
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Mode */
+      mode: string
+      /** Phase */
+      phase: string
+      /** Players */
+      players: components['schemas']['PlayerInfo'][]
+      /** Rounds Total */
+      rounds_total: number
+      /** Rules Version */
+      rules_version: string
+      /** Scenario Id */
+      scenario_id: string
+      /** Seed */
+      seed: number
+      /** Status */
+      status: string
+      /** Title */
+      title: string
+    }
+    /** GameLog */
+    GameLog: {
+      initial_state: components['schemas']['GameState']
+      /**
+       * Log Schema Version
+       * @default 1
+       */
+      log_schema_version: number
+      /** Rounds */
+      rounds?: components['schemas']['RoundRecord'][]
+      /** @description Full rules after extends, for reproducibility */
+      rules_snapshot: components['schemas']['RuleSet']
+      /** Rules Version */
+      rules_version: string
+      /** Scenario Id */
+      scenario_id: string
+      /** Seed */
+      seed: number
+    }
+    /** GameState */
+    GameState: {
+      /** Countries */
+      countries: components['schemas']['Country'][]
+      /**
+       * Ecology
+       * @description World ecology in percent
+       */
+      ecology: number
+      /**
+       * Modules
+       * @description State of v2/v3 modules keyed by module id
+       */
+      modules?: {
+        [key: string]: {
+          [key: string]: unknown
+        }
+      }
+      /** Round */
+      round: number
+      /**
+       * State Schema Version
+       * @default 2
+       */
+      state_schema_version: number
+    }
+    /** HTTPValidationError */
+    HTTPValidationError: {
+      /** Detail */
+      detail?: components['schemas']['ValidationError'][]
+    }
+    /** HostInput */
+    HostInput: {
+      /**
+       * Event Replaced
+       * @description v2.1: the host pressed «Другое событие» — the round's card re-draws from its own RNG stream (GAME_RULES_2.md 8)
+       * @default false
+       */
+      event_replaced: boolean
+      /**
+       * Laugh Winner
+       * @description Country id chosen by the host: the laugh prize in v1, the charisma of the round (+stability) in v2 — one host pick serves both versions
+       */
+      laugh_winner?: string | null
+    }
+    /**
+     * IncomeCoefficients
+     * @description income = (k_development x development + k_ecology x ecology) / 100.
+     */
+    IncomeCoefficients: {
+      /** K Development */
+      k_development: number
+      /** K Ecology */
+      k_ecology: number
+    }
+    /** IncomeCredited */
+    IncomeCredited: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Amount */
+      amount: number
+      /** Budget After */
+      budget_after: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'income_credited'
+    }
+    /**
+     * InvestReturn
+     * @description One tier of diminishing returns on city investment (GAME_RULES_2.md 13).
+     *
+     *     ``gain`` applies while the city's development is strictly below ``up_to``
+     *     (``None`` = the last, open-ended tier). The first matching tier wins.
+     */
+    InvestReturn: {
+      /** Gain */
+      gain: number
+      /** Up To */
+      up_to?: number | null
+    }
+    /** JoinRequest */
+    JoinRequest: {
+      /** Code */
+      code: string
+    }
+    /** JoinResponse */
+    JoinResponse: {
+      principal: components['schemas']['Principal']
+      /** Token */
+      token: string
+    }
+    /**
+     * LastRound
+     * @description Overrides for the final round. The playtest's ask #10: «на последнем
+     *     раунде можно было сколько угодно кинуть, чтобы всё могло поменяться в
+     *     последний момент». Off by default — the host decides per rules version.
+     */
+    LastRound: {
+      /**
+       * Unlimited Bombs
+       * @description Lift the per-round bomb cap in the final round
+       * @default false
+       */
+      unlimited_bombs: boolean
+    }
+    /**
+     * LaughAwarded
+     * @description The host named ``target`` the funniest team of the round.
+     */
+    LaughAwarded: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Bonus */
+      bonus: number
+      /** Laugh After */
+      laugh_after: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'laugh_awarded'
+    }
+    /** LifeLevelComputed */
+    LifeLevelComputed: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /**
+       * Life Level
+       * @description 1/100 of a percent
+       */
+      life_level: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'life_level_computed'
+    }
+    /**
+     * LifeWeights
+     * @description life_level x100 = development x w_d + ecology x w_e + laugh x w_l (all in percent).
+     */
+    LifeWeights: {
+      /** Development */
+      development: number
+      /** Ecology */
+      ecology: number
+      /** Laugh */
+      laugh: number
+    }
+    /**
+     * NuclearStrike
+     * @description A bomb launched by ``actor`` at city ``target``; ``observe`` hides the actor.
+     */
+    NuclearStrike: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: 'absorbed' | 'destroyed' | 'already_destroyed'
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'nuclear_strike'
+    }
+    /** Observation */
+    Observation: {
+      /** Ecology */
+      ecology: number
+      /** @description v2.1: the round's event card, visible to everyone BEFORE the orders; None when the rules have no deck */
+      event?: components['schemas']['EventCardView'] | null
+      /**
+       * Income Forecast
+       * @description Income the current indicators will earn at the end of this round, before anyone acts; foreign strikes and sanctions will move it
+       * @default 0
+       */
+      income_forecast: number
+      me: components['schemas']['OwnCountryView']
+      /**
+       * News
+       * @description Events visible to this country
+       */
+      news?: (
+        | components['schemas']['OrderRejected']
+        | components['schemas']['BudgetSpent']
+        | components['schemas']['CityInvested']
+        | components['schemas']['EcologyChanged']
+        | components['schemas']['LifeLevelComputed']
+        | components['schemas']['IncomeCredited']
+        | components['schemas']['AidTransferred']
+        | components['schemas']['TechDeveloped']
+        | components['schemas']['ShieldBuilt']
+        | components['schemas']['BombsProduced']
+        | components['schemas']['NuclearStrike']
+        | components['schemas']['CityDestroyed']
+        | components['schemas']['SanctionApplied']
+        | components['schemas']['LaughAwarded']
+        | components['schemas']['CharismaAwarded']
+        | components['schemas']['StabilityChanged']
+        | components['schemas']['PowerChanged']
+        | components['schemas']['RatingUpdated']
+        | components['schemas']['ClimateThreshold']
+        | components['schemas']['PrivateInvestmentsCredited']
+        | components['schemas']['ResolutionMoved']
+        | components['schemas']['ResolutionDecided']
+        | components['schemas']['ResolutionBroken']
+        | components['schemas']['ResolutionEffects']
+        | components['schemas']['EventCardRevealed']
+        | components['schemas']['EventCardEffect']
+        | components['schemas']['RoundEnded']
+      )[]
+      /** Others */
+      others: components['schemas']['ForeignCountryView'][]
+      /** Round */
+      round: number
+    }
+    /** OrderBook */
+    OrderBook: {
+      host?: components['schemas']['HostInput']
+      /**
+       * Orders
+       * @description Country id -> orders
+       */
+      orders?: {
+        [key: string]: components['schemas']['CountryOrders']
+      }
+    }
+    /** OrderRejected */
+    OrderRejected: {
+      /** Action */
+      action: string
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Detail */
+      detail?: {
+        [key: string]: unknown
+      }
+      /** Reason */
+      reason: string
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'order_rejected'
+    }
+    /** OwnCityView */
+    OwnCityView: {
+      /** Destroyed */
+      destroyed: boolean
+      /** Development */
+      development: number
+      /** Id */
+      id: string
+      /** Life Level */
+      life_level: number
+      /** Name */
+      name: string
+      /** Shield */
+      shield: boolean
+    }
+    /** OwnCountryView */
+    OwnCountryView: {
+      /** Aid Pending */
+      aid_pending: number
+      /** Average Life Level */
+      average_life_level: number
+      /** Bombs */
+      bombs: number
+      /** Bombs Pending */
+      bombs_pending: number
+      /** Budget */
+      budget: number
+      /** Cities */
+      cities: components['schemas']['OwnCityView'][]
+      /** Id */
+      id: string
+      /** Laugh */
+      laugh: number
+      /** Name */
+      name: string
+      /** Nuclear Tech */
+      nuclear_tech: boolean
+      /** Rating */
+      rating?: string | null
+      /** Rating Score */
+      rating_score?: number | null
+      /** Sanctioned By */
+      sanctioned_by: string[]
+      /** Stability */
+      stability?: number | null
+    }
+    /** Params */
+    Params: {
+      /**
+       * Budget Priority
+       * @description Action ids in the order the budget is spent
+       */
+      budget_priority: string[]
+      /**
+       * Charisma Bonus
+       * @description Stability points of the charisma winner
+       * @default 5
+       */
+      charisma_bonus: number
+      climate?: components['schemas']['ClimateParams']
+      ecology: components['schemas']['Range']
+      /** @description World events deck (GAME_RULES_2.md 8); None = the mechanic is off */
+      events?: components['schemas']['EventsParams'] | null
+      income: components['schemas']['IncomeCoefficients']
+      /**
+       * Invest Returns
+       * @description Diminishing returns tiers; None = flat effect of the action
+       */
+      invest_returns?: components['schemas']['InvestReturn'][] | null
+      last_round?: components['schemas']['LastRound']
+      /**
+       * Laugh Bonus
+       * @description Percentage points added to the laugh winner
+       */
+      laugh_bonus: number
+      life_weights: components['schemas']['LifeWeights']
+      private_pool?: components['schemas']['PrivatePoolParams']
+      rating?: components['schemas']['RatingParams']
+      /** Rounds */
+      rounds: number
+      stability?: components['schemas']['StabilityParams']
+      /**
+       * Tech From Round
+       * @description The round nuclear technology opens (the host's option at game start)
+       * @default 1
+       */
+      tech_from_round: number
+      traits?: components['schemas']['TraitsParams']
+    }
+    /** PlayerInfo */
+    PlayerInfo: {
+      /** Country Id */
+      country_id: string
+      /** Join Code */
+      join_code?: string | null
+      /** Joined */
+      joined: boolean
+      /** Kind */
+      kind: string
+      /** Name */
+      name: string
+    }
+    /**
+     * PowerChanged
+     * @description v2: stability hit 0 — the government falls (GAME_RULES_2.md 4, «Смена власти»).
+     *
+     *     The team does not leave the game: the budget halves, strikes are refused the
+     *     next round and stability restarts from ``stability_reset``.
+     */
+    PowerChanged: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Budget After */
+      budget_after: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /** Stability Reset */
+      stability_reset: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'power_changed'
+    }
+    /**
+     * Principal
+     * @description Who is calling: decoded from the JWT.
+     */
+    Principal: {
+      /** Country Id */
+      country_id?: string | null
+      /**
+       * Game Id
+       * Format: uuid
+       */
+      game_id: string
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'host' | 'player'
+    }
+    /**
+     * PrivateInvestmentsCredited
+     * @description v2: the country's share of the world pool of private capital (GAME_RULES_2.md 5).
+     *
+     *     Private like ``IncomeCredited``: only the recipient sees the amount.
+     */
+    PrivateInvestmentsCredited: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Amount */
+      amount: number
+      /** Budget After */
+      budget_after: number
+      /** Pool */
+      pool: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'private_investments_credited'
+    }
+    /**
+     * PrivatePoolParams
+     * @description The world pool of private capital (GAME_RULES_2.md 5): base x ecology/100.
+     */
+    PrivatePoolParams: {
+      /**
+       * Base
+       * @default 1000
+       */
+      base: number
+      /**
+       * Jitter Percent
+       * @description Market noise, +/- this percent
+       * @default 10
+       */
+      jitter_percent: number
+    }
+    /** Range */
+    Range: {
+      /** Max */
+      max: number
+      /** Min */
+      min: number
+    }
+    /**
+     * RatingLevel
+     * @description A rating band: score >= min gives ``level`` with pool ``weight``.
+     */
+    RatingLevel: {
+      /** Level */
+      level: string
+      /** Min */
+      min: number
+      /** Weight */
+      weight: number
+    }
+    /**
+     * RatingParams
+     * @description Investment rating (GAME_RULES_2.md 5): score = 0.5 x stability + 0.5 x life + modifiers.
+     */
+    RatingParams: {
+      /**
+       * Bomb
+       * @default -5
+       */
+      bomb: number
+      /**
+       * Eco Program
+       * @default 5
+       */
+      eco_program: number
+      /** Levels */
+      levels?: components['schemas']['RatingLevel'][]
+      /**
+       * Nuclear Tech
+       * @default -10
+       */
+      nuclear_tech: number
+      /**
+       * Sanction
+       * @default -10
+       */
+      sanction: number
+    }
+    /**
+     * RatingUpdated
+     * @description v2: the investment rating recomputed (GAME_RULES_2.md 5) — public news.
+     */
+    RatingUpdated: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Level */
+      level: string
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /** Score */
+      score: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'rating_updated'
+      /** Weight */
+      weight: number
+    }
+    /**
+     * ResolutionBroken
+     * @description v2: a country broke an adopted resolution — the engine publishes the
+     *     violation and the price (GAME_RULES_2.md 6, «Нарушение резолюций»).
+     */
+    ResolutionBroken: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Breaker */
+      breaker: string
+      /** Resolution */
+      resolution: string
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'resolution_broken'
+    }
+    /**
+     * ResolutionDecided
+     * @description v2: the vote's result — adopted or rejected, with the full tally.
+     *
+     *     Votes are public (GAME_RULES_2.md 6, «голоса публичные и объявляются в
+     *     новостях"): the room sees who voted what, and a permanent member's «against»
+     *     is the veto that killed it.
+     */
+    ResolutionDecided: {
+      /** Abstentions */
+      abstentions?: string[]
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Adopted */
+      adopted: boolean
+      /** Resolution */
+      resolution: string
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /** Target */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'resolution_decided'
+      /** Veto By */
+      veto_by?: string | null
+      /** Votes Against */
+      votes_against?: string[]
+      /** Votes For */
+      votes_for?: string[]
+    }
+    /**
+     * ResolutionEffects
+     * @description v2: what an adopted resolution did to the world this round (the target
+     *     sees itself named; the numbers are public).
+     */
+    ResolutionEffects: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /**
+       * Amount
+       * @default 0
+       */
+      amount: number
+      /**
+       * Rating Delta
+       * @default 0
+       */
+      rating_delta: number
+      /** Resolution */
+      resolution: string
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Stability Delta
+       * @default 0
+       */
+      stability_delta: number
+      /** Target */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'resolution_effects'
+    }
+    /**
+     * ResolutionMoved
+     * @description v2: a UN Security Council resolution was moved to the vote (GAME_RULES_2.md 6).
+     *
+     *     Public from the moment it is on the table — the debate happens in the room,
+     *     the engine only records what was moved.
+     */
+    ResolutionMoved: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Proposed By */
+      proposed_by: string
+      /** Resolution */
+      resolution: string
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /** Target */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'resolution_moved'
+    }
+    /**
+     * RoundEnded
+     * @description Per-country wrap-up: pending bombs and aid released, sanctions reset.
+     */
+    RoundEnded: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Aid Credited */
+      aid_credited: number
+      /** Bombs Released */
+      bombs_released: number
+      /** Budget After */
+      budget_after: number
+      /** Round */
+      round: number
+      /** Sanctions Lifted */
+      sanctions_lifted: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'round_ended'
+    }
+    /** RoundRecord */
+    RoundRecord: {
+      /** Events */
+      events: (
+        | components['schemas']['OrderRejected']
+        | components['schemas']['BudgetSpent']
+        | components['schemas']['CityInvested']
+        | components['schemas']['EcologyChanged']
+        | components['schemas']['LifeLevelComputed']
+        | components['schemas']['IncomeCredited']
+        | components['schemas']['AidTransferred']
+        | components['schemas']['TechDeveloped']
+        | components['schemas']['ShieldBuilt']
+        | components['schemas']['BombsProduced']
+        | components['schemas']['NuclearStrike']
+        | components['schemas']['CityDestroyed']
+        | components['schemas']['SanctionApplied']
+        | components['schemas']['LaughAwarded']
+        | components['schemas']['CharismaAwarded']
+        | components['schemas']['StabilityChanged']
+        | components['schemas']['PowerChanged']
+        | components['schemas']['RatingUpdated']
+        | components['schemas']['ClimateThreshold']
+        | components['schemas']['PrivateInvestmentsCredited']
+        | components['schemas']['ResolutionMoved']
+        | components['schemas']['ResolutionDecided']
+        | components['schemas']['ResolutionBroken']
+        | components['schemas']['ResolutionEffects']
+        | components['schemas']['EventCardRevealed']
+        | components['schemas']['EventCardEffect']
+        | components['schemas']['RoundEnded']
+      )[]
+      orders: components['schemas']['OrderBook']
+      /** Round */
+      round: number
+      state_after: components['schemas']['GameState']
+    }
+    /** RoundResult */
+    RoundResult: {
+      /** Events */
+      events: number
+      /** Finished */
+      finished: boolean
+      /** Next Round */
+      next_round: number | null
+      /** Round */
+      round: number
+      /** Standings */
+      standings: [string, number][]
+    }
+    /** RoundStatus */
+    RoundStatus: {
+      event?: components['schemas']['EventCardView'] | null
+      /** Laugh Winner */
+      laugh_winner: string | null
+      /** Phase */
+      phase: string
+      /** Round */
+      round: number
+      /** Status */
+      status: string
+      /** Submitted */
+      submitted: {
+        [key: string]: boolean
+      }
+    }
+    /** RuleSet */
+    RuleSet: {
+      /** Actions */
+      actions: {
+        [key: string]: components['schemas']['ActionSpec']
+      }
+      /** Extends */
+      extends?: string | null
+      /** Modules */
+      modules: string[]
+      params: components['schemas']['Params']
+      /** Pipeline */
+      pipeline: string[]
+      /** Version */
+      version: string
+    }
+    /**
+     * SanctionApplied
+     * @description ``actor`` sanctions country ``target``: every alive city loses ``delta`` development.
+     */
+    SanctionApplied: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Delta */
+      delta: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'sanction_applied'
+    }
+    /** ShieldBuilt */
+    ShieldBuilt: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'shield_built'
+    }
+    /**
+     * StabilityChanged
+     * @description v2: the round's stability update with its breakdown (GAME_RULES_2.md 4, 17).
+     *
+     *     Every term is public: the расшифровка is what lets a team understand «почему
+     *     упала устойчивость» without doing any math itself.
+     */
+    StabilityChanged: {
+      /**
+       * Actions
+       * @default 0
+       */
+      actions: number
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /**
+       * Dynamics
+       * @default 0
+       */
+      dynamics: number
+      /**
+       * Level Effect
+       * @default 0
+       */
+      level_effect: number
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Shocks
+       * @default 0
+       */
+      shocks: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'stability_changed'
+      /** Value After */
+      value_after: number
+      /** Value Before */
+      value_before: number
+    }
+    /**
+     * StabilityLevel
+     * @description Income modifier for a stability band: stability >= min -> ``income_percent``.
+     */
+    StabilityLevel: {
+      /** Income Percent */
+      income_percent: number
+      /** Min */
+      min: number
+    }
+    /**
+     * StabilityParams
+     * @description Political stability (GAME_RULES_2.md 4): the numbers of the round formula.
+     */
+    StabilityParams: {
+      /**
+       * City Loss
+       * @default -15
+       */
+      city_loss: number
+      /**
+       * Crisis Below
+       * @description Stability below this: strikes are refused
+       * @default 20
+       */
+      crisis_below: number
+      /**
+       * Dynamics Percent
+       * @description Percent of the life-level change the people react to
+       * @default 50
+       */
+      dynamics_percent: number
+      /**
+       * First City Loss
+       * @default -5
+       */
+      first_city_loss: number
+      /**
+       * Good Bonus
+       * @default 2
+       */
+      good_bonus: number
+      /**
+       * Good Life
+       * @description Average life (percent) from which stability grows
+       * @default 50
+       */
+      good_life: number
+      /** Income Levels */
+      income_levels?: components['schemas']['StabilityLevel'][]
+      /**
+       * Poor Life
+       * @description Average life (percent) below which stability sinks
+       * @default 30
+       */
+      poor_life: number
+      /**
+       * Poor Penalty
+       * @default -3
+       */
+      poor_penalty: number
+      /**
+       * Sanction Penalty
+       * @default -3
+       */
+      sanction_penalty: number
+      /**
+       * Transition Stability
+       * @description Stability after a power change (the reset value)
+       * @default 40
+       */
+      transition_stability: number
+    }
+    /** TechDeveloped */
+    TechDeveloped: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /** Tech */
+      tech: string
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'tech_developed'
+    }
+    /**
+     * TraitsParams
+     * @description The numbers of the country traits (GAME_RULES_2.md 9). The trait IDS live
+     *     in state.py (TRAIT_IDS) and ride on the scenario's countries; a trait only
+     *     has an effect in games whose rules carry the ``v2_core`` module.
+     */
+    TraitsParams: {
+      /**
+       * Capital Cap
+       * @description capital_limits: the best rating available
+       * @default B
+       */
+      capital_cap: string
+      /**
+       * Eco Agenda Penalty
+       * @description eco_agenda: stability lost per round in the unstable band
+       * @default -5
+       */
+      eco_agenda_penalty: number
+      /**
+       * Electoral Dynamics Percent
+       * @description electoral_cycle: dynamics factor, percent of the life change
+       * @default 75
+       */
+      electoral_dynamics_percent: number
+      /**
+       * Floor Level
+       * @description isolation: the only rating available
+       * @default E
+       */
+      floor_level: string
+      /**
+       * Mobilization Bomb Cost
+       * @description mobilization_economy: the price of one bomb
+       * @default 100
+       */
+      mobilization_bomb_cost: number
+      /**
+       * Raw Dependency Multiplier
+       * @description raw_dependency: multiplier of the crisis/oil-shock deltas (GAME_RULES_2.md 9)
+       * @default 2
+       */
+      raw_dependency_multiplier: number
+      /**
+       * Resource Income
+       * @description resource_power: flat income bonus
+       * @default 100
+       */
+      resource_income: number
+      /**
+       * Sanction Resist Percent
+       * @description sanctions_experience: percent of the sanction effect left
+       * @default 50
+       */
+      sanction_resist_percent: number
+    }
+    /** UiSpec */
+    UiSpec: {
+      /**
+       * Description
+       * @default
+       */
+      description: string
+      /**
+       * Emoji
+       * @default
+       */
+      emoji: string
+      /** Title */
+      title: string
+    }
+    /** ValidationError */
+    ValidationError: {
+      /** Context */
+      ctx?: Record<string, never>
+      /** Input */
+      input?: unknown
+      /** Location */
+      loc: (string | number)[]
+      /** Message */
+      msg: string
+      /** Error Type */
+      type: string
+    }
+  }
+  responses: never
+  parameters: never
+  requestBodies: never
+  headers: never
+  pathItems: never
 }
-export type $defs = Record<string, never>;
+export type $defs = Record<string, never>
 export interface operations {
-    join_api_auth_join_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JoinRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JoinResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    logout_api_auth_logout_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    me_api_auth_me_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Principal"];
-                };
-            };
-        };
-    };
-    create_api_games_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateGame"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GameInfo"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    info_api_games__game_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                game_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GameInfo"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    action_space_api_games__game_id__action_space_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                game_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActionSpace"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    events_api_games__game_id__events_get: {
-        parameters: {
-            query: {
-                round: number;
-            };
-            header?: never;
-            path: {
-                game_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": (components["schemas"]["OrderRejected"] | components["schemas"]["BudgetSpent"] | components["schemas"]["CityInvested"] | components["schemas"]["EcologyChanged"] | components["schemas"]["LifeLevelComputed"] | components["schemas"]["IncomeCredited"] | components["schemas"]["AidTransferred"] | components["schemas"]["TechDeveloped"] | components["schemas"]["ShieldBuilt"] | components["schemas"]["BombsProduced"] | components["schemas"]["NuclearStrike"] | components["schemas"]["CityDestroyed"] | components["schemas"]["SanctionApplied"] | components["schemas"]["LaughAwarded"] | components["schemas"]["CharismaAwarded"] | components["schemas"]["StabilityChanged"] | components["schemas"]["PowerChanged"] | components["schemas"]["RatingUpdated"] | components["schemas"]["ClimateThreshold"] | components["schemas"]["PrivateInvestmentsCredited"] | components["schemas"]["ResolutionMoved"] | components["schemas"]["ResolutionDecided"] | components["schemas"]["ResolutionBroken"] | components["schemas"]["ResolutionEffects"] | components["schemas"]["RoundEnded"])[];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    game_log_api_games__game_id__log_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                game_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GameLog"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    observation_api_games__game_id__observation_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                game_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Observation"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_api_games__game_id__orders_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                game_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CountryOrders"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    game_replay_api_games__game_id__replay_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                game_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Divergence"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    round_status_api_games__game_id__round_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                game_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoundStatus"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    laugh_api_games__game_id__rounds__number__laugh_post: {
-        parameters: {
-            query?: {
-                country_id?: string | null;
-            };
-            header?: never;
-            path: {
-                game_id: string;
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    resolve_api_games__game_id__rounds__number__resolve_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                game_id: string;
-                number: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoundResult"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    state_api_games__game_id__state_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                game_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GameState"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_rules_api_rules_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string[];
-                };
-            };
-        };
-    };
-    schema_api_rules_schema_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    get_rules_api_rules__version__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                version: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RuleSet"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    healthz_healthz_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
-                };
-            };
-        };
-    };
-    readyz_readyz_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
-    };
+  join_api_auth_join_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['JoinRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['JoinResponse']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  logout_api_auth_logout_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  me_api_auth_me_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Principal']
+        }
+      }
+    }
+  }
+  create_api_games_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateGame']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GameInfo']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  info_api_games__game_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GameInfo']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  action_space_api_games__game_id__action_space_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ActionSpace']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  replace_event_api_games__game_id__event_replace_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  events_api_games__game_id__events_get: {
+    parameters: {
+      query: {
+        round: number
+      }
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': (
+            | components['schemas']['OrderRejected']
+            | components['schemas']['BudgetSpent']
+            | components['schemas']['CityInvested']
+            | components['schemas']['EcologyChanged']
+            | components['schemas']['LifeLevelComputed']
+            | components['schemas']['IncomeCredited']
+            | components['schemas']['AidTransferred']
+            | components['schemas']['TechDeveloped']
+            | components['schemas']['ShieldBuilt']
+            | components['schemas']['BombsProduced']
+            | components['schemas']['NuclearStrike']
+            | components['schemas']['CityDestroyed']
+            | components['schemas']['SanctionApplied']
+            | components['schemas']['LaughAwarded']
+            | components['schemas']['CharismaAwarded']
+            | components['schemas']['StabilityChanged']
+            | components['schemas']['PowerChanged']
+            | components['schemas']['RatingUpdated']
+            | components['schemas']['ClimateThreshold']
+            | components['schemas']['PrivateInvestmentsCredited']
+            | components['schemas']['ResolutionMoved']
+            | components['schemas']['ResolutionDecided']
+            | components['schemas']['ResolutionBroken']
+            | components['schemas']['ResolutionEffects']
+            | components['schemas']['EventCardRevealed']
+            | components['schemas']['EventCardEffect']
+            | components['schemas']['RoundEnded']
+          )[]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  game_log_api_games__game_id__log_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GameLog']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  observation_api_games__game_id__observation_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Observation']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  submit_api_games__game_id__orders_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CountryOrders']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  game_replay_api_games__game_id__replay_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Divergence'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  round_status_api_games__game_id__round_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RoundStatus']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  laugh_api_games__game_id__rounds__number__laugh_post: {
+    parameters: {
+      query?: {
+        country_id?: string | null
+      }
+      header?: never
+      path: {
+        game_id: string
+        number: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  resolve_api_games__game_id__rounds__number__resolve_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+        number: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RoundResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  state_api_games__game_id__state_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GameState']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_rules_api_rules_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': string[]
+        }
+      }
+    }
+  }
+  schema_api_rules_schema_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+    }
+  }
+  get_rules_api_rules__version__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        version: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RuleSet']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  healthz_healthz_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: string
+          }
+        }
+      }
+    }
+  }
+  readyz_readyz_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
+        }
+      }
+    }
+  }
 }

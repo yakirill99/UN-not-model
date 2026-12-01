@@ -68,6 +68,11 @@ class HostInput(ArenaModel):
         description="Country id chosen by the host: the laugh prize in v1, the charisma "
         "of the round (+stability) in v2 — one host pick serves both versions",
     )
+    event_replaced: bool = Field(
+        default=False,
+        description="v2.1: the host pressed «Другое событие» — the round's card re-draws "
+        "from its own RNG stream (GAME_RULES_2.md 8)",
+    )
 
 
 class OrderBook(ArenaModel):

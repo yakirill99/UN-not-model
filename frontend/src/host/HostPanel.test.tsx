@@ -154,3 +154,41 @@ describe('HostPanel', () => {
     expect(onChanged).not.toHaveBeenCalled()
   })
 })
+
+describe('HostPanel · the event card (v2.1)', () => {
+  const CARD = {
+    id: 'oil_shock',
+    emoji: '🛢️',
+    title: 'Нефтяной шок',
+    description: 'Россия и Иран +150$, остальные −100$',
+    replaced: false,
+  }
+
+  it('shows the card with the veto button while it is fresh', () => {
+    setup({ status: hostStatus({ event: CARD }) })
+    expect(screen.getByText(/Событие раунда:/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Другое событие' })).toBeTruthy()
+  })
+
+  it('re-draws the card from its own stream', async () => {
+    POST.mockResolvedValue({ data: undefined } as never)
+    const onChanged = setup({ status: hostStatus({ event: CARD }) })
+    await userEvent.click(screen.getByRole('button', { name: 'Другое событие' }))
+    expect(POST).toHaveBeenCalledWith('/api/games/{game_id}/event/replace', {
+      params: { path: { game_id: 'g1' } },
+    })
+    await waitFor(() => expect(onChanged).toHaveBeenCalledOnce())
+  })
+
+  it('hides the veto once the card is replaced', () => {
+    setup({ status: hostStatus({ event: { ...CARD, replaced: true } }) })
+    expect(screen.getByText(/карта заменена/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Другое событие' })).toBeNull()
+  })
+
+  it('no card, no veto: the panel stays as in v2.0', () => {
+    setup({ status: hostStatus({ event: null }) })
+    expect(screen.queryByText(/Событие раунда:/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Другое событие' })).toBeNull()
+  })
+})

@@ -13,11 +13,13 @@ const SKIP = new Set<AnyEvent['type']>(['life_level_computed'])
 
 /** Importance order: what hurts comes first, the wrap-up goes last. */
 const ORDER: AnyEvent['type'][] = [
+  'event_card_revealed',
   'order_rejected',
   'nuclear_strike',
   'city_destroyed',
   'sanction_applied',
   'climate_threshold',
+  'event_card_effect',
   'power_changed',
   'shield_built',
   'aid_transferred',
@@ -69,6 +71,9 @@ const ICONS: Record<AnyEvent['type'], string> = {
   resolution_decided: 'deal',
   resolution_broken: 'sanction',
   resolution_effects: 'deal',
+  // v2.1 (GAME_RULES_2.md 8): the round's card is the headline — the dice.
+  event_card_revealed: 'event',
+  event_card_effect: 'event',
 }
 
 const BAD = new Set<AnyEvent['type']>([

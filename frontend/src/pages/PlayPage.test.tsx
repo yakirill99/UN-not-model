@@ -26,6 +26,7 @@ function answer(responses: {
   space?: unknown
   round?: unknown
   observationError?: unknown
+  events?: unknown
 }) {
   GET.mockImplementation((path: string) => {
     if (path.endsWith('/observation')) {

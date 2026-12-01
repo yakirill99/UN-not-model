@@ -21,6 +21,8 @@ from arena.engine.events import (
     ClimateThreshold,
     EcologyChanged,
     Event,
+    EventCardEffect,
+    EventCardRevealed,
     LaughAwarded,
     NuclearStrike,
     PowerChanged,
@@ -28,7 +30,7 @@ from arena.engine.events import (
     SanctionApplied,
     StabilityChanged,
 )
-from arena.engine.rules import RuleSet
+from arena.engine.rules import EventCard, RuleSet
 from arena.engine.state import ArenaModel, City, Country, GameState
 from arena.engine.systems.income import IncomeSystem
 
@@ -79,6 +81,21 @@ class ForeignCountryView(ArenaModel):
     rating_score: int | None = None
 
 
+class EventCardView(ArenaModel):
+    """v2.1: the round's world event card as the room sees it (GAME_RULES_2.md 8).
+
+    Public by design: every delegation plans under the same card, so the view
+    carries no secrecy rules — emoji, title, the effect text and whether the
+    host re-drew it.
+    """
+
+    id: str
+    emoji: str = ""
+    title: str
+    description: str = ""
+    replaced: bool = False
+
+
 class Observation(ArenaModel):
     round: int
     ecology: int
@@ -92,6 +109,11 @@ class Observation(ArenaModel):
             "before anyone acts; foreign strikes and sanctions will move it"
         ),
     )
+    event: EventCardView | None = Field(
+        default=None,
+        description="v2.1: the round's event card, visible to everyone BEFORE the orders; "
+        "None when the rules have no deck",
+    )
 
 
 def observe(
@@ -99,6 +121,8 @@ def observe(
     country_id: str,
     events: list[Event] | None = None,
     rules: RuleSet | None = None,
+    event_card: EventCard | None = None,
+    event_replaced: bool = False,
 ) -> Observation:
     me = state.country(country_id)
     v2 = rules is not None and "v2_core" in rules.modules
@@ -110,6 +134,17 @@ def observe(
     if income is not None:
         gross = sum(income.city_income(c, state.ecology) for c in me.alive_cities)
         forecast = max(0, (gross * (100 + income.income_percent(me, state.ecology))) // 100)
+    card = (
+        EventCardView(
+            id=event_card.id,
+            emoji=event_card.emoji,
+            title=event_card.title,
+            description=event_card.description,
+            replaced=event_replaced,
+        )
+        if event_card is not None
+        else None
+    )
     return Observation(
         round=state.round,
         ecology=state.ecology,
@@ -117,6 +152,7 @@ def observe(
         others=[_foreign(c, v2) for c in state.countries if c.id != country_id],
         news=visible_events(events or [], country_id),
         income_forecast=forecast,
+        event=card,
     )
 
 
@@ -142,7 +178,11 @@ def visible_events(events: list[Event], country_id: str) -> list[AnyEvent]:
             | StabilityChanged
             | PowerChanged
             | RatingUpdated
-            | ClimateThreshold,
+            | ClimateThreshold
+            # v2.1: the event card and its effects are world news by design —
+            # the whole room read the same card (GAME_RULES_2.md 8).
+            | EventCardRevealed
+            | EventCardEffect,
         ):
             out.append(e.model_copy(update={"actor": None}) if e.actor else e)
     return out  # type: ignore[return-value]  # every Event subclass is a member of AnyEvent

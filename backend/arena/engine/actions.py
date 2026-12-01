@@ -12,8 +12,9 @@ from __future__ import annotations
 
 from pydantic import Field
 
+from arena.engine.event_cards import adjusted_cost
 from arena.engine.orders import CountryOrders
-from arena.engine.rules import InvestReturn, RuleSet, UiSpec
+from arena.engine.rules import EventCard, InvestReturn, RuleSet, UiSpec
 from arena.engine.state import ArenaModel, GameState
 
 
@@ -55,8 +56,18 @@ class OrderError(ArenaModel):
     reason: str
 
 
-def legal_actions(state: GameState, country_id: str, rules: RuleSet) -> ActionSpace:
+def legal_actions(
+    state: GameState,
+    country_id: str,
+    rules: RuleSet,
+    event_card: EventCard | None = None,
+) -> ActionSpace:
+    """``event_card`` (v2.1) adjusts the quoted prices: the pandemic's social
+    program and the conference's research discount (GAME_RULES_2.md 8). The
+    budget goes through the same ``adjusted_cost``, so the form and the money
+    always agree. ``None`` keeps the plain prices (v1, v2.0, engine tests)."""
     me = state.country(country_id)
+    card_id = event_card.id if event_card is not None else None
     space = ActionSpace(
         round=state.round,
         country_id=country_id,
@@ -75,7 +86,12 @@ def legal_actions(state: GameState, country_id: str, rules: RuleSet) -> ActionSp
     opts: dict[str, ActionOption] = {}
 
     for action_id, spec in rules.actions.items():
-        o = ActionOption(id=action_id, ui=spec.ui, cost=spec.cost, requires=spec.requires)
+        o = ActionOption(
+            id=action_id,
+            ui=spec.ui,
+            cost=adjusted_cost(rules, action_id, spec.cost, card_id),
+            requires=spec.requires,
+        )
         match action_id:
             case "invest":
                 o.targets = own_alive

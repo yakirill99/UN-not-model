@@ -236,6 +236,43 @@ class ResolutionEffects(Event):
     amount: int = 0
 
 
+class EventCardRevealed(Event):
+    """v2.1: the round's world event card is on the table (GAME_RULES_2.md 8).
+
+    Public by design: the whole room plans under the same card. The card's id,
+    emoji and title ride along so every feed renders the same headline; the
+    engine's pick is deterministic (event_cards.pick_event_card), so the journal
+    entry always matches what the room saw while the orders were open.
+    """
+
+    type: Literal["event_card_revealed"] = "event_card_revealed"
+    card_id: str
+    emoji: str = ""
+    title: str
+    replaced: bool = False
+
+
+EventEffectKind = Literal[
+    "stability", "budget", "development", "rating", "arsenal", "aid_stability"
+]
+
+
+class EventCardEffect(Event):
+    """v2.1: what the round's event card did to one country or city (GAME_RULES_2.md 8).
+
+    The card's numbers are public knowledge (every table read the same card), so
+    the effect carries no secrets: ``effect`` names the kind, ``delta`` is the
+    move (stability points, dollars, development, rating points), ``amount`` is
+    the aid that reached the disaster's victim.
+    """
+
+    type: Literal["event_card_effect"] = "event_card_effect"
+    card_id: str
+    effect: EventEffectKind
+    delta: int = 0
+    amount: int = 0
+
+
 class RoundEnded(Event):
     """Per-country wrap-up: pending bombs and aid released, sanctions reset."""
 
@@ -271,6 +308,8 @@ AnyEvent = Annotated[
     | ResolutionDecided
     | ResolutionBroken
     | ResolutionEffects
+    | EventCardRevealed
+    | EventCardEffect
     | RoundEnded,
     Field(discriminator="type"),
 ]

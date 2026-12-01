@@ -13,7 +13,7 @@ from __future__ import annotations
 from pydantic import Field
 
 from arena.engine.orders import CountryOrders
-from arena.engine.rules import RuleSet, UiSpec
+from arena.engine.rules import InvestReturn, RuleSet, UiSpec
 from arena.engine.state import ArenaModel, GameState
 
 
@@ -28,6 +28,12 @@ class ActionOption(ArenaModel):
     max_count: int | None = Field(default=None, description="Max units this round, if limited")
     max_per_target: int | None = None
     min_amount: int | None = None
+    # v2 (GAME_RULES_2.md 13): diminishing investment returns. The tiers ride
+    # with the option so the form can print «65 % → +15» per city — the
+    # playtest «не заметно, чтобы оно регало». None in v1 games (flat gain).
+    gain_tiers: list[InvestReturn] | None = Field(
+        default=None, description="Investment gain tiers by the city's development"
+    )
 
 
 class ActionSpace(ArenaModel):
@@ -74,6 +80,9 @@ def legal_actions(state: GameState, country_id: str, rules: RuleSet) -> ActionSp
             case "invest":
                 o.targets = own_alive
                 o.max_per_target = spec.max_per_city_per_round
+                # The tiers travel with the option: the form shows the gain a
+                # given city would earn right now, laggards first (13).
+                o.gain_tiers = rules.params.invest_returns
             case "eco_program":
                 pass
             case "social_program":

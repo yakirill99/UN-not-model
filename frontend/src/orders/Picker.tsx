@@ -39,6 +39,11 @@ export function ActionHeader({ option, id }: { option: ActionOption; id: string 
 /**
  * Repeatable target picker: `invest` and `strike` accept the same id several times
  * (up to `max_per_target`), so the state is a list, not a set.
+ *
+ * `gain` (invest only, v2) prints what one click earns the city right now —
+ * «65 % → +15». The playtest «не заметно, чтобы оно регало»: the diminishing
+ * returns existed in the engine, but nothing on screen ever showed them, so a
+ * second click into the same leader city looked identical to the first.
  */
 export function TargetCounters({
   option,
@@ -47,6 +52,7 @@ export function TargetCounters({
   left,
   onChange,
   disabled,
+  gain,
 }: {
   option: ActionOption
   names: Names
@@ -54,6 +60,7 @@ export function TargetCounters({
   left: number | null
   onChange: (next: string[]) => void
   disabled?: boolean
+  gain?: (cityId: string) => string | null
 }) {
   const perTarget = option.max_per_target ?? Infinity
   const add = (id: string) => onChange([...picked, id])
@@ -66,9 +73,13 @@ export function TargetCounters({
     <ul className="targets">
       {(option.targets ?? []).map((id) => {
         const count = picked.filter((t) => t === id).length
+        const note = gain?.(id) ?? null
         return (
           <li key={id} className="row">
-            <span>{nameOf(names, id)}</span>
+            <span>
+              {nameOf(names, id)}
+              {note && <span className="muted"> · {note}</span>}
+            </span>
             <span className="counter">
               <button
                 type="button"

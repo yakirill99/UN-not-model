@@ -14,6 +14,21 @@
             "title": "Cost",
             "type": "integer"
           },
+          "gain_tiers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/InvestReturn"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Investment gain tiers by the city's development",
+            "title": "Gain Tiers"
+          },
           "id": {
             "title": "Id",
             "type": "string"

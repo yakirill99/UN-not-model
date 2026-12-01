@@ -546,3 +546,31 @@ describe('OrdersForm when the action space changes under it', () => {
     expect(screen.getByText(/Бомбы 1 из 1/)).toBeTruthy()
   })
 })
+
+describe('OrdersForm · diminishing investment returns (v2)', () => {
+  it('prints the gain each city earns right now when the rules tier it', () => {
+    setup(
+      actionSpace({
+        actions: {
+          ...actionSpace().actions,
+          invest: option({
+            ...actionSpace().actions.invest,
+            gain_tiers: [
+              { up_to: 100, gain: 15 },
+              { up_to: 150, gain: 10 },
+              { up_to: null, gain: 5 },
+            ],
+          }),
+        },
+      }),
+    )
+    // The playtest «не заметно, чтобы оно регало»: both fixture cities sit at
+    // 70 % development, the first tier applies and the row says so.
+    expect(screen.getAllByText(/70 % → \+15/).length).toBe(2)
+  })
+
+  it('shows no gain note in v1 games (no tiers)', () => {
+    setup()
+    expect(screen.queryByText(/→ \+/)).toBeNull()
+  })
+})

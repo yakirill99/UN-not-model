@@ -254,6 +254,10 @@ button.ghost {
   display: grid;
   place-items: center;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  /* The playtest «иконка исчезает на вкладке со страной»: a transparent ghost
+     over the sticky statusbar's own card blends into it. The switch owns a
+     card of its own, so it reads as a button on any backdrop. */
+  background: var(--card);
 }
 fieldset {
   border: 1px solid color-mix(in srgb, var(--fg) 15%, transparent);
@@ -610,6 +614,17 @@ label.row.inline input[type='checkbox'] {
   padding: 0.35rem 0.35rem 0.6rem;
   margin: -0.35rem -0.35rem 0.4rem;
   border-radius: 0 0 0.75rem 0.75rem;
+}
+
+/* While the app's edge is near the viewport's corner, the stuck bar reserves
+   the corner for the fixed theme switch: the playtest «наложения» — the bar's
+   card slid under the switch and both its «Обновить» button and the switch
+   fought for the same corner. Above 76rem the app is centered and far from
+   the corner, no reservation needed. */
+@media (max-width: 76rem) {
+  .playhead {
+    padding-right: 3.4rem;
+  }
 }
 .stat {
   display: flex;

@@ -3,12 +3,21 @@
 import pytest
 from hypothesis import given, settings
 
-from arena.agents.bots import BOTS, AggressorBot, AvengerBot, EcologistBot, RandomBot, make_bot
+from arena.agents.bots import (
+    BOTS,
+    AggressorBot,
+    AvengerBot,
+    EcologistBot,
+    RandomBot,
+    bot_seed,
+    make_bot,
+)
 from arena.engine.actions import legal_actions, validate
 from arena.engine.events import Event, NuclearStrike, SanctionApplied
 from arena.engine.observe import observe
 from arena.engine.orders import CountryOrders
 from arena.engine.runner import Agent, run_game
+from arena.engine.rules import load_rules
 from arena.engine.scenario import load_scenario
 from arena.engine.state import GameState
 from tests.conftest import REPO_ROOT
@@ -95,3 +104,24 @@ def test_mixed_lineup_plays_a_whole_game_and_bots_see_news() -> None:
 def test_unknown_bot_name() -> None:
     with pytest.raises(ValueError, match="unknown bot"):
         make_bot("hal9000")
+
+
+def test_random_bot_limits_eco_programmes() -> None:
+    """The playtest «все становятся экологами»: a random bot funnelled its whole
+    budget into the one action the news broadcasts. One programme a round keeps
+    the bot random-looking instead of green-looking."""
+    rules = load_rules("v1.0", REPO_ROOT / "rules")
+    world = load_scenario(REPO_ROOT / "scenarios" / "equal.yaml").initial_state()
+    space = legal_actions(world, "russia", rules)
+    obs = observe(world, "russia", [], rules=rules)
+    for seed in range(30):
+        orders = RandomBot(seed).act(obs, space)
+        assert orders.eco_programs <= 1
+
+
+def test_bot_seed_moves_with_the_round() -> None:
+    """The live service re-creates bots every round: without the round in the
+    seed every round replayed the same frozen orders."""
+    assert bot_seed(1, 1, 0) != bot_seed(1, 2, 0)
+    assert bot_seed(1, 1, 0) != bot_seed(1, 1, 1)
+    assert bot_seed(1, 3, 2) == bot_seed(1, 3, 2)  # still reproducible per round

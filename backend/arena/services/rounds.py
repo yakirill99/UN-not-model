@@ -16,7 +16,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from arena.agents.bots import make_bot
+from arena.agents.bots import bot_seed, make_bot
 from arena.db.models import Event as EventRow
 from arena.db.models import Game, Order, Player, Round, StateSnapshot
 from arena.engine.actions import ActionSpace, OrderError, legal_actions, validate
@@ -320,7 +320,10 @@ async def _collect_orders(
         elif p.kind == "bot":
             # Bots are re-created every round from the persisted config: they keep no memory
             # between HTTP requests (Avenger's grudges reset each round - accepted for v1.0).
-            bot = make_bot(str(p.agent_config.get("bot", "idle")), seed=game.seed * 100 + i)
+            bot = make_bot(
+                str(p.agent_config.get("bot", "idle")),
+                seed=bot_seed(game.seed, game.current_round, i),
+            )
             obs = observe(state, p.country_id, news, rules=rules)
             book[p.country_id] = bot.act(obs, legal_actions(state, p.country_id, rules))
     return OrderBook(orders=book)

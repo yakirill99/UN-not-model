@@ -134,9 +134,11 @@ async def test_full_game_matches_engine(session) -> None:  # type: ignore[no-unt
     """An all-bot game through the services equals the same game driven by the engine directly.
 
     The service re-creates bots every round (they keep no memory between requests), so
-    the reference loop does the same; a GameLog replay in #47 is the second check.
+    the reference loop does the same — with the same seed formula, bot_seed, whose
+    round term is what keeps a "random" bot from replaying one frozen pattern; a
+    GameLog replay in #47 is the second check.
     """
-    from arena.agents.bots import make_bot
+    from arena.agents.bots import bot_seed, make_bot
     from arena.engine.actions import legal_actions
     from arena.engine.observe import observe
     from arena.engine.orders import OrderBook
@@ -168,10 +170,10 @@ async def test_full_game_matches_engine(session) -> None:  # type: ignore[no-unt
     rules = load_rules("v1.0", REPO_ROOT / "rules")
     state = load_scenario(REPO_ROOT / "scenarios" / "smolny.yaml").initial_state()
     news: list = []  # type: ignore[type-arg]
-    for _ in range(rules.params.rounds):
+    for rnd in range(1, rules.params.rounds + 1):
         book = {}
         for i, (c, b) in enumerate(sorted(lineup.items())):
-            bot = make_bot(b, seed=9 * 100 + i)
+            bot = make_bot(b, seed=bot_seed(9, rnd, i))
             book[c] = bot.act(observe(state, c, news), legal_actions(state, c, rules))
         state, news = engine_resolve(state, OrderBook(orders=book), rules, 9)
     assert via_api == state

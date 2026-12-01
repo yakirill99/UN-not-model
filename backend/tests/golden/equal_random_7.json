@@ -71,6 +71,9 @@
     "average_life_prev": null,
     "rating_score": 0,
     "rating": "C",
+    "moratorium_until": 0,
+    "inspected_until": 0,
+    "rating_penalty": 0,
     "rating_weight": 3,
     "cities_lost": 0,
     "cities_lost_this_round": 0,
@@ -84,7 +87,7 @@
    {
     "id": "usa",
     "name": "США",
-    "budget": 4860,
+    "budget": 5060,
     "cities": [
      {
       "id": "washington",
@@ -129,6 +132,9 @@
     "average_life_prev": null,
     "rating_score": 0,
     "rating": "C",
+    "moratorium_until": 0,
+    "inspected_until": 0,
+    "rating_penalty": 0,
     "rating_weight": 3,
     "cities_lost": 0,
     "cities_lost_this_round": 0,
@@ -187,6 +193,9 @@
     "average_life_prev": null,
     "rating_score": 0,
     "rating": "C",
+    "moratorium_until": 0,
+    "inspected_until": 0,
+    "rating_penalty": 0,
     "rating_weight": 3,
     "cities_lost": 0,
     "cities_lost_this_round": 0,
@@ -200,7 +209,7 @@
    {
     "id": "iran",
     "name": "Иран",
-    "budget": 4020,
+    "budget": 4420,
     "cities": [
      {
       "id": "tehran",
@@ -245,6 +254,9 @@
     "average_life_prev": null,
     "rating_score": 0,
     "rating": "C",
+    "moratorium_until": 0,
+    "inspected_until": 0,
+    "rating_penalty": 0,
     "rating_weight": 3,
     "cities_lost": 0,
     "cities_lost_this_round": 0,
@@ -303,6 +315,9 @@
     "average_life_prev": null,
     "rating_score": 0,
     "rating": "C",
+    "moratorium_until": 0,
+    "inspected_until": 0,
+    "rating_penalty": 0,
     "rating_weight": 3,
     "cities_lost": 0,
     "cities_lost_this_round": 0,

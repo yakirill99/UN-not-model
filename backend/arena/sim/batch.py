@@ -11,7 +11,7 @@ from pathlib import Path
 from numpy.random import PCG64, Generator
 
 from arena.agents.bots import BOTS, make_bot
-from arena.engine.rules import load_rules
+from arena.engine.rules import RuleSet, deep_merge, load_rules
 from arena.engine.runner import Agent, GameLog, run_game
 from arena.engine.scenario import load_scenario
 from arena.sim.metrics import GameMetrics, metrics_of
@@ -27,6 +27,7 @@ class GameSpec:
     scenario: str
     seed: int
     lineup: tuple[tuple[str, str], ...]  # sorted (country, bot) pairs - hashable
+    rounds: int | None = None  # game length override (v2.1 sprint 3); None = rules default
 
     @property
     def lineup_dict(self) -> Lineup:
@@ -39,6 +40,7 @@ def specs_for(
     seeds: Iterable[int],
     lineup: str = "mixed",
     rules_dir: Path | None = None,
+    rounds: int | None = None,
 ) -> list[GameSpec]:
     """Build one spec per seed.
 
@@ -52,7 +54,13 @@ def specs_for(
     for seed in seeds:
         bots = _lineup_for(lineup, countries, seed)
         specs.append(
-            GameSpec(rules=rules, scenario=scenario, seed=seed, lineup=tuple(sorted(bots.items())))
+            GameSpec(
+                rules=rules,
+                scenario=scenario,
+                seed=seed,
+                lineup=tuple(sorted(bots.items())),
+                rounds=rounds,
+            )
         )
     return specs
 
@@ -77,6 +85,12 @@ def _lineup_for(lineup: str, countries: Sequence[str], seed: int) -> Lineup:
 def run_one(spec: GameSpec, rules_dir: Path | None = None) -> GameLog:
     root = rules_dir or REPO_ROOT
     rules = load_rules(spec.rules, root / "rules")
+    if spec.rounds is not None:
+        # The same override path create_game uses, so simulations and live games
+        # cannot drift on game length (v2.1 sprint 3).
+        rules = RuleSet.model_validate(
+            deep_merge(rules.model_dump(), {"params": {"rounds": spec.rounds}})
+        )
     initial = load_scenario(root / "scenarios" / f"{spec.scenario}.yaml").initial_state()
     agents: dict[str, Agent] = {
         country: make_bot(bot, seed=spec.seed * 100 + i)

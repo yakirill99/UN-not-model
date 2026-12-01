@@ -68,6 +68,23 @@ async def test_create_game_freezes_rules_and_initial_state(session) -> None:  # 
     )
 
 
+async def test_create_game_accepts_the_length_override(session) -> None:  # type: ignore[no-untyped-def]
+    """v2.1 sprint 3: the host picks 6/10/15/20 rounds; the game carries it to the end."""
+    info = await create_game(
+        session,
+        CreateGame(scenario="equal", seed=2, overrides={"params": {"rounds": 20}}),
+        SETTINGS,
+    )
+    assert info.rounds_total == 20
+    game = await get_game(session, info.id)
+    assert rules_of(game).params.rounds == 20
+
+
+async def test_create_game_rejects_an_absurd_length(session) -> None:  # type: ignore[no-untyped-def]
+    with pytest.raises(InvalidInput, match="rounds"):
+        await create_game(session, CreateGame(overrides={"params": {"rounds": 99}}), SETTINGS)
+
+
 async def test_create_game_validates_input(session) -> None:  # type: ignore[no-untyped-def]
     with pytest.raises(InvalidInput, match="not found"):
         await create_game(session, CreateGame(rules="v9.9"), SETTINGS)

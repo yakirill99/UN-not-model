@@ -308,7 +308,11 @@ class StabilityParams(ArenaModel):
 
 
 class Params(ArenaModel):
-    rounds: int = Field(ge=1)
+    rounds: int = Field(
+        ge=1,
+        le=30,
+        description="Game length; the host's choice at game start (v2.1, sprint 3)",
+    )
     ecology: Range
     life_weights: LifeWeights
     income: IncomeCoefficients

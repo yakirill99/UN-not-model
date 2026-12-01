@@ -16,8 +16,11 @@ export default function NewGamePage() {
   const { join } = useSession()
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
-  const [rules, setRules] = useState<'v1.0' | 'v2.0'>('v1.0')
+  const [rules, setRules] = useState<'v1.0' | 'v2.0' | 'v2.1'>('v1.0')
   const [scenario, setScenario] = useState<'smolny' | 'equal'>('smolny')
+  // v2.1 sprint 3: game length is the host's knob (PLAN_v2.1.md §6). 6 is the
+  // rules' default — an evening; 20 is the tournament evening.
+  const [roundsLen, setRoundsLen] = useState(6)
   const [seed, setSeed] = useState(1)
   // The host's call at game start: nuclear technology opens with round 1, 2 or 3.
   const [techFrom, setTechFrom] = useState(1)
@@ -38,7 +41,7 @@ export default function NewGamePage() {
         seed,
         mode: 'live',
         bots: COUNTRIES.filter((c) => bots[c]).map((c) => ({ country_id: c, bot: bots[c] })),
-        overrides: { params: { tech_from_round: techFrom } },
+        overrides: { params: { tech_from_round: techFrom, rounds: roundsLen } },
       },
     })
     setBusy(false)
@@ -96,17 +99,26 @@ export default function NewGamePage() {
         </label>
         <label>
           Правила
-          <select value={rules} onChange={(e) => setRules(e.target.value as 'v1.0' | 'v2.0')}>
+          <select
+            value={rules}
+            onChange={(e) => setRules(e.target.value as 'v1.0' | 'v2.0' | 'v2.1')}
+          >
             <option value="v1.0">Правила 1.0 — базовые</option>
             <option value="v2.0">Правила 2.0 — устойчивость, рейтинг, климат</option>
+            <option value="v2.1">Правила 2.1 — события, черты блоков, резолюции ООН</option>
           </select>
         </label>
         {rules === 'v2.0' && (
           <p className="muted">
             Вторая редакция: политическая устойчивость и смена власти, социальная программа,
             инвестиционный рейтинг и частный капитал, климатические пороги, харизма вместо
-            коэффициента смеха, убывающая отдача инвестиций. Резолюции ООН и события — в следующих
-            обновлениях.
+            коэффициента смеха, убывающая отдача инвестиций.
+          </p>
+        )}
+        {rules === 'v2.1' && (
+          <p className="muted">
+            Ко второй редакции: колода событий раунда с правом вето ведущего, черты-профили блоков
+            стран, резолюции ООН с голосованием, длина партии параметром.
           </p>
         )}
         <label>
@@ -119,6 +131,16 @@ export default function NewGamePage() {
             <option value="equal">Равные условия</option>
           </select>
         </label>
+        <label>
+          Длина партии
+          <select value={roundsLen} onChange={(e) => setRoundsLen(Number(e.target.value))}>
+            <option value={6}>6 раундов — один вечер</option>
+            <option value={10}>10 раундов</option>
+            <option value={15}>15 раундов</option>
+            <option value={20}>20 раундов — турнир</option>
+          </select>
+        </label>
+        <p className="muted">Партия идёт ≈ 12–15 минут на раунд: 6 — вечер, 20 — 4–5 часов.</p>
         <label>
           Изучать ядерную технологию с раунда
           <select value={techFrom} onChange={(e) => setTechFrom(Number(e.target.value))}>

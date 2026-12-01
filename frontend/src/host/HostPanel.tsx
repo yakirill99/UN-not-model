@@ -4,6 +4,17 @@ import { allSubmitted, phaseText, resolvableRound, submittedCount, teams, type T
 import Standings from './Standings'
 import TeamTable from './TeamTable'
 
+/* v2.1 sprint 3: a long party is a conscious choice — the panel says how long
+   it runs at 12–15 minutes per round (PLAN_v2.1.md §6). */
+function partyTime(rounds: number): string {
+  const hi = Math.max(1, Math.round(rounds * 0.25))
+  const lo = Math.max(1, Math.round(rounds * 0.2))
+  const last = hi % 10
+  const teen = hi % 100 >= 11 && hi % 100 <= 14
+  const unit = teen || last === 0 || last >= 5 ? 'часов' : last === 1 ? 'час' : 'часа'
+  return `≈ ${lo}–${hi} ${unit}`
+}
+
 /**
  * The host's controls for one round: who has submitted, the laugh prize, resolve.
  *
@@ -75,7 +86,10 @@ export default function HostPanel({
         <h2>
           Раунд {game.current_round} из {game.rounds_total}
         </h2>
-        <span className="muted">{phaseText(status?.phase ?? game.phase)}</span>
+        <span className="muted">
+          {phaseText(status?.phase ?? game.phase)}
+          {game.rounds_total >= 10 && ` · ${partyTime(game.rounds_total)}`}
+        </span>
       </div>
 
       <p className={allSubmitted(list) ? 'ok' : 'muted'}>

@@ -28,9 +28,20 @@ services:
       retries: 10
 
   api:
+    # `latest` is what compose manages; the versioned tag (build.tags) archives
+    # each build for comparison and rollback: `docker run world-arena-prod-api:v0.5.0-…`.
+    image: world-arena-prod-api:latest
     build:
       context: .
       dockerfile: backend/Dockerfile
+      # scripts/prod-up.sh stamps the git version (v0.5.0-38-g77687c1); without
+      # it a plain `up --build` still works — the images fall back to the VERSION
+      # file and share the single `manual` tag.
+      args:
+        APP_VERSION: ${APP_VERSION:-}
+        APP_BUILD_DATE: ${APP_BUILD_DATE:-}
+      tags:
+        - world-arena-prod-api:${APP_VERSION:-manual}
     restart: unless-stopped
     environment:
       # prod marks the session cookie Secure (HTTPS only) — right behind Tuna.
@@ -53,9 +64,15 @@ services:
       start_period: 15s
 
   web:
+    image: world-arena-prod-web:latest
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-}
+        APP_BUILD_DATE: ${APP_BUILD_DATE:-}
+      tags:
+        - world-arena-prod-web:${APP_VERSION:-manual}
     restart: unless-stopped
     ports:
       - "${ARENA_HTTP_PORT:-8080}:80"

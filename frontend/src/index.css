@@ -259,6 +259,39 @@ button.ghost {
      card of its own, so it reads as a button on any backdrop. */
   background: var(--card);
 }
+/* Build version (DevOps): the pill left of the theme switch, same fixed corner.
+   Full form with the commit id on wide screens; below 76rem only semver + build
+   number, the commit id stays in the tooltip. */
+.build-version {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  right: calc(max(0.75rem, env(safe-area-inset-right, 0px)) + 2.5rem + 0.35rem);
+  z-index: 50;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  padding: 0 0.6rem;
+  border-radius: 9999px;
+  background: var(--card);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  font-family: ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+  user-select: all;
+  font-variant-numeric: tabular-nums;
+}
+.build-version .bv-short {
+  display: none;
+}
+@media (max-width: 76rem) {
+  .build-version .bv-full {
+    display: none;
+  }
+  .build-version .bv-short {
+    display: inline;
+  }
+}
 fieldset {
   border: 1px solid color-mix(in srgb, var(--fg) 15%, transparent);
   border-radius: 0.5rem;
@@ -617,13 +650,13 @@ label.row.inline input[type='checkbox'] {
 }
 
 /* While the app's edge is near the viewport's corner, the stuck bar reserves
-   the corner for the fixed theme switch: the playtest «наложения» — the bar's
-   card slid under the switch and both its «Обновить» button and the switch
-   fought for the same corner. Above 76rem the app is centered and far from
-   the corner, no reservation needed. */
+   the corner for the fixed theme switch and the build-version pill next to it:
+   the playtest «наложения» — the bar's card slid under the switch and both its
+   «Обновить» button and the switch fought for the same corner. Above 76rem the
+   app is centered and far from the corner, no reservation needed. */
 @media (max-width: 76rem) {
   .playhead {
-    padding-right: 3.4rem;
+    padding-right: 8.5rem;
   }
 }
 .stat {

@@ -327,6 +327,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/version': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Build version (stamped at image build time) */
+    get: operations['version_api_version_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/healthz': {
     parameters: {
       query?: never
@@ -1806,7 +1823,10 @@ export interface components {
       life_weights: components['schemas']['LifeWeights']
       private_pool?: components['schemas']['PrivatePoolParams']
       rating?: components['schemas']['RatingParams']
-      /** Rounds */
+      /**
+       * Rounds
+       * @description Game length; the host's choice at game start (v2.1, sprint 3)
+       */
       rounds: number
       stability?: components['schemas']['StabilityParams']
       /**
@@ -3194,6 +3214,28 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  version_api_version_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: string
+          }
         }
       }
     }

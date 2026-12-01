@@ -2815,6 +2815,8 @@
             "$ref": "#/components/schemas/RatingParams"
           },
           "rounds": {
+            "description": "Game length; the host's choice at game start (v2.1, sprint 3)",
+            "maximum": 30.0,
             "minimum": 1.0,
             "title": "Rounds",
             "type": "integer"
@@ -4364,7 +4366,7 @@
   },
   "info": {
     "title": "World Arena API",
-    "version": "0.1.0"
+    "version": "0.5.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -5243,6 +5245,31 @@
         "summary": "Rules after extends, as the engine sees them",
         "tags": [
           "rules"
+        ]
+      }
+    },
+    "/api/version": {
+      "get": {
+        "operationId": "version_api_version_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Version Api Version Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Build version (stamped at image build time)",
+        "tags": [
+          "ops"
         ]
       }
     },

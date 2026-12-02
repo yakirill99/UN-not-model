@@ -157,7 +157,7 @@ describe('OrdersForm', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'Добавить Москва' })[0])
     await userEvent.click(submitButton())
     expect(
-      await screen.findByText('Приказы отправлены. Их можно переотправить до конца раунда.'),
+      await screen.findByText('Принято — ждём остальных. Можно переотправить до конца раунда.'),
     ).toBeTruthy()
     expect(onSubmitted).toHaveBeenCalledOnce()
   })
@@ -166,9 +166,9 @@ describe('OrdersForm', () => {
     setup()
     await userEvent.click(screen.getAllByRole('button', { name: 'Добавить Москва' })[0])
     await userEvent.click(submitButton())
-    await screen.findByText(/Приказы отправлены/)
+    await screen.findByText(/Принято — ждём остальных/)
     await userEvent.click(screen.getAllByRole('button', { name: 'Добавить Петербург' })[0])
-    expect(screen.queryByText(/Приказы отправлены/)).toBeNull()
+    expect(screen.queryByText(/Принято — ждём остальных/)).toBeNull()
   })
 
   it('shows "Отправляем…" while the request is in flight', async () => {
@@ -179,7 +179,7 @@ describe('OrdersForm', () => {
     await userEvent.click(submitButton())
     expect(screen.getByRole('button', { name: 'Отправляем…' })).toHaveProperty('disabled', true)
     resolve({ error: undefined })
-    await waitFor(() => expect(screen.getByText(/Приказы отправлены/)).toBeTruthy())
+    await waitFor(() => expect(screen.getByText(/Принято — ждём остальных/)).toBeTruthy())
   })
 
   it('puts a rejection from the engine under the action it belongs to', async () => {

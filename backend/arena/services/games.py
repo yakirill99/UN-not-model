@@ -84,6 +84,8 @@ class GameInfo(BaseModel):
     phase: str
     players: list[PlayerInfo]
     host_code: str | None = None  # only on creation / for the host
+    # The projector screen URL's token (design D7): host-only, like host_code.
+    hall_token: str | None = None
 
 
 def _rules_dir(settings: Settings) -> Path:
@@ -118,6 +120,7 @@ async def create_game(session: AsyncSession, req: CreateGame, settings: Settings
         scenario_id=scenario.id,
         seed=req.seed,
         host_code=new_code("HOST"),
+        hall_token=new_code("HALL", length=12),
     )
     game.players = [
         Player(
@@ -177,6 +180,7 @@ async def game_info(session: AsyncSession, game_id: uuid.UUID, for_host: bool = 
             for p in sorted(game.players, key=lambda p: p.country_id)
         ],
         host_code=game.host_code if for_host else None,
+        hall_token=game.hall_token if for_host else None,
     )
 
 

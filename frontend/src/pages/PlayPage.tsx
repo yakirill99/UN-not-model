@@ -20,6 +20,7 @@ import OrdersForm from '../orders/OrdersForm'
 import WorldTab from '../world/WorldTab'
 import { flagUrl } from '../world/flags'
 import Header from './Header'
+import { Skeleton } from '../ui/States'
 import RoundSummary from '../world/RoundSummary'
 
 /** The screens of one player page; «Страна» is where the round is played.
@@ -155,7 +156,7 @@ export default function PlayPage() {
         <RoundSummary round={banner} events={summaryEvents} others={obs.others} me={obs.me} />
       )}
 
-      <main className="app">
+      <main className="app" data-surface="player">
         <Header
           title={obs?.me.name ?? 'Моя страна'}
           subtitle={obs ? `Раунд ${obs.round}` : undefined}
@@ -167,6 +168,8 @@ export default function PlayPage() {
             {error}
           </p>
         )}
+
+        {!obs && !error && <Skeleton rows={5} />}
 
         {obs && (
           <div className="stack">

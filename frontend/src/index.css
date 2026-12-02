@@ -1,36 +1,15 @@
-:root {
-  /* Light is the only automatic theme: the playtest said the auto-dark felt «мрачно».
-     Dark stays available as an explicit opt-in: <html data-theme="dark">. */
-  color-scheme: light;
-  --bg: #f6f7f9;
-  --fg: #1b2a41;
-  --muted: #6b7280;
-  --card: #ffffff;
-  --ok: #16a34a;
-  --bad: #dc2626;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  line-height: 1.5;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #0f172a;
-  --fg: #e5e7eb;
-  --muted: #9ca3af;
-  --card: #1e293b;
-}
+/* D2.1: старый :root удалён — все значения задаёт styles/tokens.css
+   (compat-имена --bg/--fg/--muted/--card/--ok/--bad объявлены там же).
+   Светлая тема единственная автоматическая; тёмная — только явным
+   data-theme="dark" (решение плейтеста, сохранено в tokens.css). */
 * {
   box-sizing: border-box;
 }
 /* Panels are hidden with the `hidden` attribute, but .stack sets display:flex,
    which beats the browser's default [hidden] rule — every tab showed its
    content at once («три одинаковые вкладки»). This restores the attribute. */
-[hidden] {
-  display: none !important;
+[hidden]:not(#\ ) {
+  display: none;
 }
 body {
   margin: 0;
@@ -99,17 +78,25 @@ body {
    content border: the stripe fades into the page background. */
 .flag-bg::before {
   left: 0;
-  -webkit-mask-image: linear-gradient(to right, black 55%, transparent);
-  mask-image: linear-gradient(to right, black 55%, transparent);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    black 55%,
+    transparent
+  ); /* field-rule: CONTRACT §8.6 */
+  mask-image: linear-gradient(to right, black 55%, transparent); /* field-rule: CONTRACT §8.6 */
 }
 .flag-bg::after {
   right: 0;
-  -webkit-mask-image: linear-gradient(to left, black 55%, transparent);
-  mask-image: linear-gradient(to left, black 55%, transparent);
+  -webkit-mask-image: linear-gradient(
+    to left,
+    black 55%,
+    transparent
+  ); /* field-rule: CONTRACT §8.6 */
+  mask-image: linear-gradient(to left, black 55%, transparent); /* field-rule: CONTRACT §8.6 */
 }
 .card {
   background: var(--card);
-  border-radius: 0.75rem;
+  border-radius: var(--r-1);
   padding: 1rem 1.25rem;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
 }
@@ -123,7 +110,7 @@ body {
   color: var(--bad);
 }
 code {
-  font-size: 0.9em;
+  font-size: var(--t-md);
 }
 .narrow {
   max-width: 26rem;
@@ -136,13 +123,13 @@ code {
 .rules-table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
 }
 .rules-table th {
   text-align: left;
   font-weight: 500;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
   padding: 0.3rem 0.5rem;
   border-bottom: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
 }
@@ -175,7 +162,7 @@ code {
 }
 .group-title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
   font-weight: 600;
   color: var(--muted);
 }
@@ -205,14 +192,14 @@ label {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  font-size: 0.9rem;
+  font-size: var(--t-md);
 }
 input,
 select,
 button {
   font: inherit;
   padding: 0.6rem 0.75rem;
-  border-radius: 0.5rem;
+  border-radius: var(--r-1);
   border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
   background: var(--card);
   color: var(--fg);
@@ -221,7 +208,7 @@ button {
 input[autocapitalize='characters'] {
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-num);
 }
 button {
   background: var(--fg);
@@ -248,8 +235,8 @@ button.ghost {
   height: 2.5rem;
   min-height: 0;
   padding: 0;
-  border-radius: 9999px;
-  font-size: 1.15rem;
+  border-radius: var(--r-pill);
+  font-size: var(--t-lg);
   line-height: 1;
   display: grid;
   place-items: center;
@@ -271,11 +258,11 @@ button.ghost {
   display: flex;
   align-items: center;
   padding: 0 0.6rem;
-  border-radius: 9999px;
+  border-radius: var(--r-pill);
   background: var(--card);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
-  font-family: ui-monospace, monospace;
-  font-size: 0.68rem;
+  font-family: var(--font-num);
+  font-size: var(--t-xs);
   color: var(--muted);
   white-space: nowrap;
   user-select: all;
@@ -294,7 +281,7 @@ button.ghost {
 }
 fieldset {
   border: 1px solid color-mix(in srgb, var(--fg) 15%, transparent);
-  border-radius: 0.5rem;
+  border-radius: var(--r-1);
   padding: 0.75rem;
 }
 .codes {
@@ -306,28 +293,38 @@ fieldset {
   border-bottom: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
 }
 .code {
-  font-family: ui-monospace, monospace;
-  font-size: 1.05em;
+  font-family: var(--font-num);
+  font-size: var(--t-base);
   letter-spacing: 0.08em;
   user-select: all;
+  font-variant-numeric: tabular-nums;
 }
 .warn {
-  color: #d97706;
+  color: var(--warn);
+}
+/* D3: заголовки — «документные»: Literata, не UI-шрифт (CONTRACT §2).
+   Крупный заголовок, набранный UI-гарнитурой в 700 — нейрослоп-признак. */
+h1,
+h2 {
+  font-family: var(--font-doc);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0;
 }
 h2 {
-  font-size: 1.05rem;
+  font-size: var(--t-base);
   margin: 0;
 }
 .cities {
   border-collapse: collapse;
   width: 100%;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
 }
 .cities th {
   text-align: left;
   font-weight: 500;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
   padding: 0.25rem;
 }
 .cities td {
@@ -340,7 +337,7 @@ h2 {
 .facts {
   margin: 0;
   padding-left: 1.1rem;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
 }
 .facts li {
   margin: 0.15rem 0;
@@ -355,12 +352,12 @@ h2 {
 }
 .other p {
   margin: 0.15rem 0 0;
-  font-size: 0.9rem;
+  font-size: var(--t-md);
 }
 .news {
   margin: 0;
   padding-left: 1.1rem;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
 }
 .news li {
   margin: 0.25rem 0;
@@ -373,16 +370,16 @@ h2 {
   opacity: 0.55;
 }
 .aid-hint {
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
   font-style: italic;
   margin: 0.3rem 0 0;
 }
 .action-head {
-  font-size: 0.95rem;
+  font-size: var(--t-md);
 }
 .action p.bad {
   margin: 0.3rem 0 0;
-  font-size: 0.9rem;
+  font-size: var(--t-md);
 }
 .targets {
   list-style: none;
@@ -391,7 +388,7 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
 }
 label.row.inline {
   flex-direction: row;
@@ -412,7 +409,7 @@ label.row.inline input[type='checkbox'] {
   min-height: 2.25rem;
   min-width: 2.25rem;
   padding: 0.2rem 0.5rem;
-  font-size: 1.1rem;
+  font-size: var(--t-base);
   line-height: 1;
 }
 .counter output {
@@ -426,20 +423,22 @@ label.row.inline input[type='checkbox'] {
    page, the sticky spot at the top belongs to the status numbers. */
 .tabs {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--s-2);
   background: var(--card);
-  border-radius: 0.75rem;
-  padding: 0.25rem;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  border-radius: var(--r-1);
+  padding: var(--s-1);
+  /* D5/§4: глубину даёт hairline, не тень (кроме поп-слоёв §4.3) */
+  border: var(--line) solid var(--hairline);
 }
 .tabs .tab {
   flex: 1;
-  min-height: 2.5rem;
+  /* D5.3: тап-цель 44px — зона большого пальца (§6) */
+  min-height: 2.75rem;
   padding: 0.35rem 0.4rem;
-  border-radius: 0.55rem;
+  border-radius: var(--r-1);
   background: transparent;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: var(--t-md);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -448,13 +447,7 @@ label.row.inline input[type='checkbox'] {
   color: var(--bg);
 }
 
-/* --- diplomacy colours (#world): blue us, green friends, gray neutral, red enemies */
-:root {
-  --diplo-us: #2563eb;
-  --diplo-friend: #16a34a;
-  --diplo-neutral: #94a3b8;
-  --diplo-enemy: #dc2626;
-}
+/* D2.3: --diplo-* объявлены в styles/tokens.css — здесь только var() ссылки. */
 
 /* Flat icons from /public/icons: swap the file, swap the look. The little
    dip keeps an inline image on the text baseline instead of floating. */
@@ -474,7 +467,7 @@ label.row.inline input[type='checkbox'] {
   display: block;
 }
 .icon-fallback {
-  font-size: 0.95em;
+  font-size: var(--t-md);
 }
 /* Where the markup carries no literal space (standings table, «Другие страны»),
    the breathing room around a medal comes from here. */
@@ -503,11 +496,11 @@ label.row.inline input[type='checkbox'] {
 }
 .chart .tick {
   fill: var(--muted);
-  font-size: 0.5rem;
+  font-size: var(--t-xs);
 }
 /* Below 40 % the planet is in trouble — shade the zone instead of explaining it. */
 .chart .zone-bad {
-  fill: #ef476f;
+  fill: var(--stamp);
   opacity: 0.08;
 }
 
@@ -545,7 +538,7 @@ label.row.inline input[type='checkbox'] {
 }
 .bar-track {
   background: color-mix(in srgb, var(--fg) 12%, transparent);
-  border-radius: 3px;
+  border-radius: var(--r-1);
   height: 0.6rem;
   overflow: hidden;
 }
@@ -571,9 +564,9 @@ label.row.inline input[type='checkbox'] {
 .chip {
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: 0.2rem 0.7rem;
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
   color: var(--muted);
 }
 /* The change colouring of the «Участники» city chips: grew — green, fell — red. */
@@ -587,7 +580,7 @@ label.row.inline input[type='checkbox'] {
 }
 .chip .delta {
   margin-left: 0.3rem;
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   font-variant-numeric: tabular-nums;
 }
 .chip.on {
@@ -629,7 +622,7 @@ label.row.inline input[type='checkbox'] {
   align-items: center;
   gap: 1.1rem;
   background: var(--card);
-  border-radius: 0.75rem;
+  border-radius: var(--r-1);
   padding: 0.5rem 0.9rem;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
   overflow-x: auto;
@@ -646,7 +639,7 @@ label.row.inline input[type='checkbox'] {
   background: var(--bg);
   padding: 0.35rem 0.35rem 0.6rem;
   margin: -0.35rem -0.35rem 0.4rem;
-  border-radius: 0 0 0.75rem 0.75rem;
+  border-radius: 0 0 var(--r-1) var(--r-1);
 }
 
 /* While the app's edge is near the viewport's corner, the stuck bar reserves
@@ -664,7 +657,7 @@ label.row.inline input[type='checkbox'] {
   flex-direction: column;
 }
 .stat > span {
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
 }
 .stat > strong {
   font-variant-numeric: tabular-nums;
@@ -694,7 +687,7 @@ label.row.inline input[type='checkbox'] {
 .ticker {
   overflow: hidden;
   background: var(--card);
-  border-radius: 0.75rem;
+  border-radius: var(--r-1);
   padding: 0.45rem 0.9rem;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
 }
@@ -716,7 +709,7 @@ label.row.inline input[type='checkbox'] {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.88rem;
+  font-size: var(--t-sm);
 }
 .ticker-item .icon {
   flex: none;
@@ -746,7 +739,7 @@ label.row.inline input[type='checkbox'] {
   flex-direction: column;
   gap: 0.8rem;
   padding: 1.4rem 2.4rem;
-  border-radius: 1.25rem;
+  border-radius: var(--r-1);
   background: var(--card);
   border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
   box-shadow: 0 18px 60px rgb(0 0 0 / 0.35);
@@ -760,18 +753,18 @@ label.row.inline input[type='checkbox'] {
   gap: 0.15rem;
 }
 .rs-round {
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .rs-character {
-  font-size: 1.45rem;
+  font-size: var(--t-xl);
   font-weight: 600;
   animation: rs-character-in 0.7s ease 0.25s both;
 }
 .rs-reason {
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
   color: var(--muted);
 }
 .rs-standings {
@@ -789,7 +782,7 @@ label.row.inline input[type='checkbox'] {
   align-items: baseline;
   gap: 0.6rem;
   padding: 0.25rem 0.5rem;
-  border-radius: 0.5rem;
+  border-radius: var(--r-1);
   background: color-mix(in srgb, var(--fg) 6%, transparent);
   animation: rs-row-in 0.5s ease both;
   animation-delay: calc(0.45s + 0.12s * var(--rs-i));
@@ -847,7 +840,7 @@ label.row.inline input[type='checkbox'] {
   align-items: center;
   gap: 0.2rem;
   padding: 1.1rem 2.2rem;
-  border-radius: 1.25rem;
+  border-radius: var(--r-1);
   background: var(--card);
   border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
   box-shadow: 0 18px 60px rgb(0 0 0 / 0.35);
@@ -856,12 +849,12 @@ label.row.inline input[type='checkbox'] {
   animation: round-pop 3.4s ease forwards;
 }
 .round-banner strong {
-  font-size: 1.7rem;
+  font-size: var(--t-2xl);
   letter-spacing: 0.02em;
 }
 .round-banner span {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-md);
 }
 @keyframes round-pop {
   0% {
@@ -959,7 +952,7 @@ label.row.inline input[type='checkbox'] {
   stroke: var(--diplo-us);
 }
 .world-map .strike-label {
-  font-size: 11px;
+  font-size: var(--t-xs);
   font-weight: 600;
   fill: var(--diplo-enemy);
   paint-order: stroke;
@@ -1013,7 +1006,7 @@ label.row.inline input[type='checkbox'] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 0.9rem;
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
   color: var(--muted);
 }
 .legend-chips li {
@@ -1022,7 +1015,7 @@ label.row.inline input[type='checkbox'] {
   gap: 0.35rem;
 }
 .legend-chips .swatch {
-  border-radius: 999px;
+  border-radius: var(--r-pill);
 }
 
 /* The real-borders world map (world-atlas 1:50m through d3-geo): the attitude
@@ -1031,10 +1024,10 @@ label.row.inline input[type='checkbox'] {
   width: 100%;
   height: auto;
   display: block;
-  border-radius: 0.5rem;
+  border-radius: var(--r-1);
 }
 .world-map .ocean {
-  fill: color-mix(in srgb, #3b82f6 7%, var(--card));
+  fill: color-mix(in srgb, var(--diplo-us) 7%, var(--card));
   pointer-events: none;
 }
 .world-map .graticule {
@@ -1083,7 +1076,7 @@ label.row.inline input[type='checkbox'] {
 }
 .world-map .lbl {
   fill: var(--fg);
-  font-size: 13px;
+  font-size: var(--t-md);
   font-weight: 600;
   text-anchor: middle;
   paint-order: stroke;
@@ -1114,7 +1107,7 @@ label.row.inline input[type='checkbox'] {
   stroke-width: 2.4;
 }
 .world-map .chip-lbl {
-  font-size: 11px;
+  font-size: var(--t-xs);
   font-weight: 500;
 }
 .world-map-status {
@@ -1130,8 +1123,8 @@ label.row.inline input[type='checkbox'] {
 .relation button {
   min-height: 2.25rem;
   padding: 0.25rem 0.8rem;
-  font-size: 0.9rem;
-  border-radius: 999px;
+  font-size: var(--t-md);
+  border-radius: var(--r-pill);
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
   color: var(--fg);
@@ -1143,12 +1136,12 @@ label.row.inline input[type='checkbox'] {
 .relation button.friend[aria-pressed='true'] {
   background: var(--diplo-friend);
   border-color: transparent;
-  color: #fff;
+  color: var(--paper);
 }
 .relation button.enemy[aria-pressed='true'] {
   background: var(--diplo-enemy);
   border-color: transparent;
-  color: #fff;
+  color: var(--paper);
 }
 
 /* The ranking as a bar chart (#2/#8): one scale, the leader fills the track.
@@ -1241,11 +1234,11 @@ label.row.inline input[type='checkbox'] {
 .citymap-label .name {
   display: block;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: var(--t-md);
 }
 .citymap-label .stat {
   display: block;
-  font-size: 0.78rem;
+  font-size: var(--t-xs);
   opacity: 0.85;
 }
 .citymap-label .stat.bad {
@@ -1267,7 +1260,7 @@ label.row.inline input[type='checkbox'] {
   flex-direction: column;
 }
 .citymap-facts .muted {
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
 }
 
 /* The stat list under the polygon: the selected city is highlighted. */
@@ -1275,12 +1268,12 @@ label.row.inline input[type='checkbox'] {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 0.92rem;
+  font-size: var(--t-md);
 }
 .city-stats li {
   border-top: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
   padding: 0.35rem 0.3rem;
-  border-radius: 0.4rem;
+  border-radius: var(--r-1);
 }
 .city-stats li:first-child {
   border-top: none;
@@ -1308,13 +1301,13 @@ label.row.inline input[type='checkbox'] {
   flex-wrap: wrap;
   gap: 0.35rem 0.9rem;
   background: var(--card);
-  border-radius: 0.75rem;
+  border-radius: var(--r-1);
   padding: 0.5rem 0.9rem;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
-  font-size: 0.92rem;
+  font-size: var(--t-md);
 }
 .event-banner-emoji {
-  font-size: 1.15rem;
+  font-size: var(--t-lg);
   line-height: 1;
 }
 .event-banner-title {
@@ -1325,7 +1318,7 @@ label.row.inline input[type='checkbox'] {
   align-items: center;
   gap: 0.3rem;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--t-sm);
 }
 .event-line {
   display: flex;
@@ -1340,11 +1333,11 @@ label.row.inline input[type='checkbox'] {
 .trait-block {
   margin: 0;
   padding: 0.5rem 0.9rem;
-  border-radius: 0.5rem;
+  border-radius: var(--r-1);
   background: color-mix(in srgb, var(--fg) 5%, transparent);
 }
 .trait-block li {
-  font-size: 0.92rem;
+  font-size: var(--t-md);
 }
 .trait-chips {
   margin: 0;
@@ -1355,8 +1348,283 @@ label.row.inline input[type='checkbox'] {
   gap: 0.35rem;
 }
 .trait-chips .chip {
-  font-size: 0.82rem;
+  font-size: var(--t-sm);
   padding: 0.15rem 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+
+/* --- D4: состояния §6 контракта ------------------------------------------ */
+/* Скелетон загрузки: линии --hairline, никакой спиннер-анимации. */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3) 0;
+}
+.skeleton-row {
+  display: block;
+  height: 1em;
+  border-radius: var(--r-1);
+  background: var(--hairline);
+  animation: skeleton-pulse 1.6s var(--ease) infinite;
+}
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-row {
+    animation: none;
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  padding: 0;
+}
+/* Пустое состояние: строка смысла + одно действие. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-3);
+  border: var(--line) solid var(--hairline);
+  border-radius: var(--r-1);
+  background: var(--paper-sunken);
+}
+.empty-title {
+  margin: 0;
+  font-family: var(--font-doc);
+  font-size: var(--t-lg);
+}
+/* Фокус с клавиатуры: единственный глобальный outline-режим (§6). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Опасное действие: подтверждение в <dialog>. */
+dialog.confirm {
+  border: var(--line) solid var(--hairline);
+  border-radius: var(--r-1);
+  padding: var(--s-6);
+  box-shadow: var(--shadow-pop); /* единственная работа этой тени (§4.3) */
+  background: var(--paper-raised);
+}
+dialog.confirm::backdrop {
+  background: rgb(22 32 43 / 0.35);
+}
+dialog.confirm h2 {
+  font-size: var(--t-lg);
+}
+dialog.confirm .row {
+  justify-content: flex-end;
+}
+/* Подтверждаемая кнопка: сургучная печать вместо «залитой» — сигнал опасности. */
+button.danger {
+  background: var(--stamp);
+  color: var(--paper);
+}
+
+/* D5.2: кнопка «Отправить приказы» — в зоне большого пальца. Форма приказа
+   длинная (две группы экшенов ~1300px на телефоне), submit в потоке оказался
+   на ~2000px от верха. Sticky-подвал формы держит кнопку у нижней кромки
+   экрана всегда; каноничная кнопка остаётся в потоке для скринридеров
+   (дубль скрыт aria-hidden, tab-порядок не дублируется). */
+.orders-submit {
+  position: sticky;
+  bottom: 0;
+  z-index: 9;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--hairline);
+  border-radius: var(--r-1);
+  padding: var(--s-2);
+  /* не налезает на safe-area «жеста домой» */
+  margin-bottom: env(safe-area-inset-bottom);
+}
+.orders-submit button {
+  min-height: 2.75rem;
+  flex: 1;
+}
+
+/* --- D6: ведущий — плотность по одной оси --------------------------------- */
+/* Счёт раунда для чтения вслух: главное число экрана, --t-3xl --font-num. */
+.round-callout {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.round-number {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-3xl);
+  line-height: 1;
+}
+.round-number small {
+  font-size: var(--t-lg);
+}
+.round-phase {
+  font-size: var(--t-xl);
+  font-family: var(--font-doc);
+}
+/* D6.4: служебный блок (коды, кто пришёл) отделён от сводки — вклейка. */
+.host-service {
+  background: var(--paper-sunken);
+  border-radius: var(--r-1);
+  padding: var(--s-4);
+}
+
+/* --- D7: зал — экран проектора (SURFACES.md §3) --------------------------- */
+/* Тёмная тема на зале задаётся data-theme="dark" самим HallPage: проектор
+   читается тёмным лучше. Ничего мельче --hall-label на этом экране нет. */
+.hall {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--hall-gap);
+  padding: var(--hall-pad);
+  background: var(--paper);
+  color: var(--ink);
+}
+.hall-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--hall-gap);
+  flex-wrap: wrap;
+}
+.hall-round {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--hall-number);
+  line-height: 1;
+}
+.hall-round small {
+  font-size: var(--hall-title);
+}
+.hall-phase {
+  font-family: var(--font-doc);
+  font-size: var(--hall-title);
+}
+.hall-ecology {
+  margin-left: auto;
+  font-size: var(--hall-body);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.hall-board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--hall-gap);
+}
+.hall-country {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  border-top: var(--line) solid var(--hairline);
+  padding-top: var(--hall-gap);
+}
+.hall-country-name {
+  font-family: var(--font-doc);
+  font-size: var(--hall-body);
+}
+.hall-country-life {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--hall-title);
+}
+.hall-country-budget {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--hall-label);
+  color: var(--ink-soft);
+}
+.hall-entrance {
+  display: flex;
+  align-items: center;
+  gap: var(--hall-gap);
+}
+.hall-qr {
+  width: clamp(160px, 14vw, 320px);
+  height: auto;
+}
+.hall-code {
+  font-family: var(--font-num);
+  font-size: var(--hall-body);
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+.hall-title {
+  font-size: var(--hall-label);
+  font-family: var(--font-doc);
+  font-weight: 400;
+  margin: 0;
+}
+.hall-offline {
+  position: fixed;
+  top: var(--s-2);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--stamp);
+  color: var(--paper);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-1);
+  font-size: var(--t-base);
+  z-index: 20;
+}
+.hall-closed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-6) var(--s-4);
+  max-width: var(--sheet-tight);
+  margin: 10vh auto;
+}
+.hall-closed-title {
+  font-family: var(--font-doc);
+  font-size: var(--t-2xl);
+  margin: 0;
+}
+.hall-loading {
+  min-height: 100vh;
+}
+/* Курсор убирается: залом не управляют (SURFACES §3 шапка). */
+.hall,
+.hall-closed,
+.hall-loading {
+  cursor: none;
+}
+
+/* D8: the hall screen link on the host panel — styled like the ghost
+   buttons next to it (anchors lack the base button box). */
+a.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--r-1);
+  border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
+  background: transparent;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: var(--t-sm);
 }

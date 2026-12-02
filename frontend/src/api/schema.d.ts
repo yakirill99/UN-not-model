@@ -276,6 +276,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/hall/{token}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The projector board: read-only aggregates */
+    get: operations['board_api_hall__token__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/hall/{token}/qr.svg': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The entrance QR as SVG (join code, not the token) */
+    get: operations['qr_api_hall__token__qr_svg_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/rules': {
     parameters: {
       query?: never
@@ -1374,6 +1408,8 @@ export interface components {
     GameInfo: {
       /** Current Round */
       current_round: number
+      /** Hall Token */
+      hall_token?: string | null
       /** Host Code */
       host_code?: string | null
       /**
@@ -1449,6 +1485,42 @@ export interface components {
     HTTPValidationError: {
       /** Detail */
       detail?: components['schemas']['ValidationError'][]
+    }
+    /**
+     * HallCountry
+     * @description One column of the board: aggregates only, no personal data.
+     */
+    HallCountry: {
+      /** Budget */
+      budget: number
+      /** Id */
+      id: string
+      /** Life */
+      life: number
+      /** Name */
+      name: string
+    }
+    /**
+     * HallOut
+     * @description The whole projector payload in one response.
+     */
+    HallOut: {
+      /** Countries */
+      countries: components['schemas']['HallCountry'][]
+      /** Ecology */
+      ecology: number
+      /** Join Code */
+      join_code: string
+      /** Phase */
+      phase: string
+      /** Round */
+      round: number
+      /** Rounds Total */
+      rounds_total: number
+      /** Status */
+      status: string
+      /** Title */
+      title: string
     }
     /** HostInput */
     HostInput: {
@@ -3132,6 +3204,68 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['GameState']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  board_api_hall__token__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HallOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  qr_api_hall__token__qr_svg_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': unknown
         }
       }
       /** @description Validation Error */

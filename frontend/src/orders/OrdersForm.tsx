@@ -278,7 +278,16 @@ export default function OrdersForm({
           {message}
         </p>
       )}
-      {done && <p className="ok">Приказы отправлены. Их можно переотправить до конца раунда.</p>}
+      {done && <p className="ok">Принято — ждём остальных. Можно переотправить до конца раунда.</p>}
+
+      {/* D5.2: sticky-подвал — submit всегда у нижней кромки экрана, в зоне
+          большого пальца, пока длинная форма открыта. aria-hidden: каноничная
+          кнопка ниже остаётся в tab-порядке, дубль не читается дважды. */}
+      <div className="orders-submit" aria-hidden="true">
+        <button type="submit" disabled={busy || left < 0 || isEmpty(draft)} tabIndex={-1}>
+          {busy ? 'Отправляем…' : 'Отправить приказы'}
+        </button>
+      </div>
 
       <button type="submit" disabled={busy || left < 0 || isEmpty(draft)}>
         {busy ? 'Отправляем…' : 'Отправить приказы'}

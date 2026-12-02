@@ -12,7 +12,10 @@ export default function News({ news, names = {} }: { news: AnyEvent[]; names?: N
     return (
       <section className="card">
         <h2>Новости раунда</h2>
-        <p className="muted">Пока ничего не произошло.</p>
+        <div className="empty-state" data-state="empty">
+          <p className="empty-title">Тихий раунд</p>
+          <p className="muted">Событий не было — всё спокойно.</p>
+        </div>
       </section>
     )
   }

@@ -5,6 +5,7 @@ import JoinPage from './pages/JoinPage'
 import NewGamePage from './pages/NewGamePage'
 import PlayPage from './pages/PlayPage'
 import RequireRole from './pages/RequireRole'
+import HallPage from './pages/HallPage'
 import RulesPage from './pages/RulesPage'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -19,6 +20,9 @@ export default function App() {
         {/* The rules are public on purpose: a delegate (or the curious) reads
             them without joining a game. */}
         <Route path="/rules" element={<RulesPage />} />
+        {/* The projector screen: public route, the hall TOKEN in ?t= is the
+            credential (design D7) — no session, no login redirect. */}
+        <Route path="/hall/:gameId" element={<HallPage />} />
         <Route element={<RequireRole role="host" />}>
           <Route path="/host/:gameId" element={<HostPage />} />
         </Route>

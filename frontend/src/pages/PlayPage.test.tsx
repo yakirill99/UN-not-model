@@ -326,7 +326,7 @@ describe('PlayPage', () => {
     renderPage()
     await screen.findByRole('heading', { name: 'Россия' })
     await userEvent.click(screen.getByRole('tab', { name: 'Новости' }))
-    expect(screen.getByText('Пока ничего не произошло.')).toBeTruthy()
+    expect(screen.getByText('Тихий раунд')).toBeTruthy()
   })
 })
 

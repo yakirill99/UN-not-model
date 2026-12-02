@@ -19,7 +19,7 @@ function ensureMeta(): Element {
 beforeEach(() => {
   localStorage.removeItem(KEY)
   document.documentElement.removeAttribute('data-theme')
-  ensureMeta().setAttribute('content', '#f6f7f9')
+  ensureMeta().setAttribute('content', '#f4f1e8')
 })
 
 afterEach(() => {
@@ -48,9 +48,12 @@ describe('ThemeToggle', () => {
   it('repaints the mobile browser chrome via the theme-color meta', async () => {
     render(<ThemeToggle />)
     await userEvent.click(screen.getByRole('button', { name: 'Включить тёмную тему' }))
-    expect(document.querySelector(META)?.getAttribute('content')).toBe('#0f172a')
+    // D2.7: в jsdom нет CSS-каскада, getComputedStyle('--paper') пуст —
+    // useTheme ставит дефолт тёмной бумаги кит-а. В живом браузере
+    // значение приходит из tokens.css (data-theme=dark → --paper #10151b).
+    expect(document.querySelector(META)?.getAttribute('content')).toBe('#10151b')
     await userEvent.click(screen.getByRole('button', { name: 'Включить светлую тему' }))
-    expect(document.querySelector(META)?.getAttribute('content')).toBe('#f6f7f9')
+    expect(document.querySelector(META)?.getAttribute('content')).toBe('#f4f1e8')
   })
 })
 
@@ -64,6 +67,6 @@ describe('ThemeToggle · private mode', () => {
     })
     render(<ThemeToggle />)
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
-    expect(document.querySelector(META)?.getAttribute('content')).toBe('#f6f7f9')
+    expect(document.querySelector(META)?.getAttribute('content')).toBe('#f4f1e8')
   })
 })

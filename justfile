@@ -40,7 +40,20 @@ typecheck:
     cd backend && uv run mypy arena
 
 # Everything CI runs
-check: lint typecheck test web-lint web-coverage web-build
+check: lint typecheck test web-lint web-coverage web-build design-lint
+
+# --- Design (docs/design/CONTRACT.md) -------------------------------------
+# NOTE: design-lint is NOT in `check` yet — it returns 81 hits on main.
+# It joins `check` at the end of sprint D2 (docs/plans/PLAN_design.md §5).
+
+# Rules of the design contract §8 (greps; exit 1 on violation)
+design-lint:
+    ./scripts/design-lint.sh
+
+# Screenshots of all surfaces into docs/design/shots/ (needs a dev server
+# on BASE_URL; authorized pages are shot manually — see PLAN_design.md §4)
+design-shots:
+    cd frontend && node scripts/shots.mjs
 
 # Run all pre-commit hooks on all files
 hooks:

@@ -6,6 +6,7 @@ import HostPanel from '../host/HostPanel'
 import Dashboard from '../watch/Dashboard'
 import { averageLifeHundredths, type GameLog } from '../watch/core'
 import Header from './Header'
+import { Skeleton } from '../ui/States'
 import RoundSummary from '../world/RoundSummary'
 
 /** Host home: codes, submissions and round resolution (#60). */
@@ -80,7 +81,7 @@ export default function HostPage() {
   }, [summary])
 
   return (
-    <main className="app">
+    <main className="app" data-surface="host">
       <Header
         title={game?.title || 'Панель ведущего'}
         subtitle="Ведущий"
@@ -99,6 +100,8 @@ export default function HostPage() {
         </p>
       )}
 
+      {!game && !error && <Skeleton rows={4} />}
+
       {game && (
         <div className="stack">
           <div className="row">
@@ -112,6 +115,19 @@ export default function HostPage() {
               >
                 {watching ? 'Скрыть экран' : 'Экран для зала'}
               </button>
+              {/* D8: the projector screen's address. The hall token rides the
+                  query (design D7) — the host is the only one who receives it
+                  in the game info, so only they can hand out this link. */}
+              {game.hall_token && (
+                <a
+                  className="ghost"
+                  href={`/hall/${gameId}?t=${game.hall_token}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Экран зала (проектор)
+                </a>
+              )}
               <button className="ghost" onClick={() => void load(true)} disabled={busy}>
                 {busy ? 'Обновляем…' : 'Обновить'}
               </button>

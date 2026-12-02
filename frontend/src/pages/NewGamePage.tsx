@@ -63,7 +63,7 @@ export default function NewGamePage() {
 
   if (created) {
     return (
-      <main className="app narrow">
+      <main className="app narrow" data-surface="host">
         <h1>Игра создана</h1>
         <section className="card stack">
           <p>
@@ -93,7 +93,7 @@ export default function NewGamePage() {
   }
 
   return (
-    <main className="app narrow">
+    <main className="app narrow" data-surface="host">
       <h1>Новая игра</h1>
       <form className="card stack" onSubmit={submit}>
         <label>

@@ -51,6 +51,11 @@ class Game(Base):
     current_round: Mapped[int] = mapped_column(Integer, default=1)
     phase: Mapped[str] = mapped_column(String(16), default="orders")  # orders|resolving|done
     host_code: Mapped[str] = mapped_column(String(32), unique=True)
+    # The projector screen's access token (design D7): random, not the
+    # sequential id — handed to the host only, opens the read-only hall view.
+    # Unique as an INDEX (not a constraint): the migration creates it the
+    # same way, and SQLite's batch mode only supports this shape.
+    hall_token: Mapped[str | None] = mapped_column(String(32), index=True, unique=True)
 
     players: Mapped[list[Player]] = relationship(
         back_populates="game", cascade="all, delete-orphan"

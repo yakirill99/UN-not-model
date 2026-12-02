@@ -18,7 +18,18 @@ curl https://mise.run | sh          # если mise ещё не установл
 mise install                        # python, uv, node, pnpm, just
 just tools                          # + pre-commit хуки
 just sync                           # зависимости бэкенда
+just web-sync                       # зависимости фронтенда
 just check                          # lint + типы + тесты
+```
+
+Геймдизайн-контроль (в `just check` войдут после спринта D2 — см.
+[PLAN_design.md](docs/plans/PLAN_design.md)):
+
+```bash
+just design-lint                    # грепы контракта docs/design/CONTRACT.md §8
+just design-shots                   # скриншоты поверхностей в docs/design/shots/
+                                    # (нужен dev-сервер; авторизованные экраны —
+                                    # с cookie, см. PLAN_design.md §4/§12)
 ```
 
 ## Структура

@@ -27,8 +27,11 @@ check() {
 }
 
 search() { # $1 = ERE, $2 = include-шаблон(ы)
+  # Тесты (*.test.tsx) не задают дизайн — они сверяют значения (D2.7:
+  # theme.test проверяет бумажные hex кит-а в meta). Гейт проверяет продукт,
+  # а не его проверяющих.
   grep -rnE "$1" "$SRC" --include="$2" --include="${3:-}" 2>/dev/null \
-    | grep -v "^$TOKENS:" | grep -v 'src/api/'
+    | grep -v "^$TOKENS:" | grep -v 'src/api/' | grep -v '\.test\.tsx:'
 }
 
 check "hex-литералы вне tokens.css" \
@@ -47,8 +50,23 @@ check "радиус больше 2px" \
 check "произвольные значения в классах (Tailwind-синтаксис)" \
   "$(search '\b[a-z-]+-\[[0-9.]+(px|rem)\]' '*.tsx')"
 
-check "градиенты" \
-  "$(search '(linear|radial)-gradient' '*.css' '*.tsx' | grep -v 'field-rule')"
+# Градиенты. Исключение §8.6: маска флаг-полосы помечена field-rule.
+# Prettier может разорвать многострочную декларацию: строка «gradient(» без
+# комментария, а соседняя несёт field-rule — исключение покрывает декларацию.
+GRAD_RAW="$(search '(linear|radial)-gradient' '*.css' '*.tsx')"
+GRAD_KEEP="$(
+  printf '%s\n' "$GRAD_RAW" | awk '
+    {lines[NR]=$0}
+    END {
+      for (i=1; i<=NR; i++) {
+        if (lines[i] ~ /field-rule/) continue
+        if (lines[i] ~ /gradient\($/ && lines[i+1] ~ /field-rule/) continue
+        print lines[i]
+      }
+    }
+  '
+)"
+check "градиенты" "$GRAD_KEEP"
 
 check "!important" \
   "$(search '!important' '*.css')"

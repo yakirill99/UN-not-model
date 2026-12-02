@@ -110,7 +110,7 @@ export default function RulesPage() {
   const priority = rules.budget_priority.map((id) => BOOK[id]?.title ?? id)
 
   return (
-    <main className="app narrow-rules">
+    <main className="app narrow-rules" data-surface="player">
       <header className="row header">
         <div>
           <h1>Правила {v}</h1>

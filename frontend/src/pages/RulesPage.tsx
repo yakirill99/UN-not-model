@@ -1,6 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router'
 import rulesV1 from '../rules/rules-v1.0.json'
 import rulesV2 from '../rules/rules-v2.0.json'
+import rulesV21 from '../rules/rules-v2.1.json'
 
 /** One action from the generated rules JSON — optional keys vary per action. */
 type RuleAction = {
@@ -60,9 +61,10 @@ type RulesDoc = {
   charisma_bonus?: number
 }
 
-const BOOKS: Record<'1.0' | '2.0', RulesDoc> = {
+const BOOKS: Record<'1.0' | '2.0' | '2.1', RulesDoc> = {
   '1.0': rulesV1 as unknown as RulesDoc,
   '2.0': rulesV2 as unknown as RulesDoc,
+  '2.1': rulesV21 as unknown as RulesDoc,
 }
 
 /**
@@ -79,9 +81,14 @@ const BOOKS: Record<'1.0' | '2.0', RulesDoc> = {
 export default function RulesPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const v = params.get('v') === '2.0' ? '2.0' : '1.0'
+  // The picker must know every edition the host can start a game with; a
+  // ?v= it doesn't recognize used to fall back to 1.0 («нажимаешь правила —
+  // там описание 1.0» on a 2.1 party). An unknown value still shows the base.
+  const known = ['1.0', '2.0', '2.1'] as const
+  const raw = params.get('v') ?? ''
+  const v = (known as readonly string[]).includes(raw) ? raw : '1.0'
   const rules = BOOKS[v as keyof typeof BOOKS]
-  const isV2 = v === '2.0'
+  const isV2 = v === '2.0' || v === '2.1'
 
   const order = [
     'invest',
@@ -106,10 +113,10 @@ export default function RulesPage() {
     <main className="app narrow-rules">
       <header className="row header">
         <div>
-          <h1>Правила {isV2 ? '2.0' : '1.0'}</h1>
+          <h1>Правила {v}</h1>
           <p className="muted">
             Версия {rules.version}, {rules.rounds} раундов, источник rules/{v}.yaml
-            {!isV2 && ' (вторая редакция доступна у партий, начатых по правилам 2.0)'}
+            {v === '1.0' && ' (вторая редакция доступна у партий, начатых по правилам 2.0 и 2.1)'}
           </p>
         </div>
         {/* «После вкладки "правила" нужна вкладка "назад"»: back to wherever the

@@ -20,7 +20,7 @@ REPO = Path(__file__).resolve().parents[1]
 # One JSON per rules version: the rules page picks the file the party started
 # with (?v=2.0) — «чтобы динамически версия подтягивалась в зависимости от
 # версии старта».
-VERSIONS = ("v1.0", "v2.0")
+VERSIONS = ("v1.0", "v2.0", "v2.1")
 RULES_DIR = REPO / "rules"
 OUT_DIR = REPO / "frontend" / "src" / "rules"
 

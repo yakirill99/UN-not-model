@@ -8,6 +8,7 @@ import { gameInfo } from '../test/host'
 import { foreign, me, observation, ownCity } from '../test/observation'
 import { fakeSession, PLAYER, renderWithSession } from '../test/session'
 import PlayPage from './PlayPage'
+import RulesPage from './RulesPage'
 
 vi.mock('../api/client', () => ({
   api: { GET: vi.fn(), PUT: vi.fn() },
@@ -47,10 +48,16 @@ function answer(responses: {
 }
 
 function renderPage(at = '/play/g1') {
-  return renderWithSession(<Route path="/play/:gameId" element={<PlayPage />} />, {
-    at,
-    session: fakeSession({ principal: PLAYER }),
-  })
+  return renderWithSession(
+    <>
+      <Route path="/play/:gameId" element={<PlayPage />} />
+      <Route path="/rules" element={<RulesPage />} />
+    </>,
+    {
+      at,
+      session: fakeSession({ principal: PLAYER }),
+    },
+  )
 }
 
 describe('PlayPage', () => {
@@ -70,6 +77,8 @@ describe('PlayPage', () => {
   it('carries the game rules edition to the header link', async () => {
     // The «Правила» button must open the edition the party actually plays
     // (?v=2.0 for a second-edition game) — the version rides the game info.
+    // The /rules route is mounted in this test (see renderPage), so the click
+    // lands on the real rules page and the edition is assertable directly.
     answer({})
     GET.mockImplementation((path: string) => {
       if (path === '/api/games/{game_id}')
@@ -82,12 +91,33 @@ describe('PlayPage', () => {
     renderPage()
     await screen.findByRole('heading', { name: 'Россия' })
     await userEvent.click(screen.getByRole('button', { name: 'Правила' }))
-    // MemoryRouter: the catch-all WhereAmI prints where the click went. The
-    // ?v=2.0 query rides the search — assert through the router's own search.
-    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/rules'))
     // The edition the game plays (2.0.0 → v=2.0) is what the header passed on.
-    const searched = screen.getByTestId('location').textContent === '/rules'
-    expect(searched).toBe(true)
+    expect(await screen.findByRole('heading', { name: /Правила 2\.0/ })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: /Правила 1\.0/ })).toBeNull()
+  })
+
+  it('a rules 2.1 party opens the 2.1 rules, not the 1.0 fallback', async () => {
+    // The live bug: a game created with «Правила 2.1» sent ?v=2.1, and the
+    // rules page's edition picker only knew '1.0' and '2.0' — every other
+    // value silently fell back to the 1.0 book («нажимаешь правила — там
+    // описание 1.0»). The click chain is what the test must pin: game info
+    // → header link → the edition the rules page actually renders.
+    GET.mockImplementation((path: string) => {
+      if (path === '/api/games/{game_id}')
+        return Promise.resolve({ data: gameInfo({ rules_version: '2.1.0' }) }) as never
+      if (path.endsWith('/observation')) return Promise.resolve({ data: OBS }) as never
+      if (path.endsWith('/action-space')) return Promise.resolve({ data: actionSpace() }) as never
+      if (path.endsWith('/events')) return Promise.resolve({ data: [] }) as never
+      return Promise.resolve({ data: roundStatus() }) as never
+    })
+    renderPage()
+    await screen.findByRole('heading', { name: 'Россия' })
+    await userEvent.click(screen.getByRole('button', { name: 'Правила' }))
+    // The /rules route is mounted in this test (see renderPage): the click
+    // lands on the real rules page. The page must answer with the 2.1
+    // edition numbers, not 1.0's.
+    expect(await screen.findByRole('heading', { name: /Правила 2\.1/ })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: /Правила 1\.0/ })).toBeNull()
   })
 
   it('shows the card and the order form together', async () => {

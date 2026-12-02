@@ -204,7 +204,13 @@
     "sanction_resist_percent": 50,
     "mobilization_bomb_cost": 100,
     "capital_cap": "B",
-    "floor_level": "E"
+    "floor_level": "E",
+    "raw_dependency_multiplier": 2,
+    "eco_discount_percent": 25,
+    "small_market_weight": -1,
+    "price_dependence_weight": -2,
+    "agri_rating_bonus": 2,
+    "young_economy_bonus": 18
   },
   "charisma_bonus": 5
 }

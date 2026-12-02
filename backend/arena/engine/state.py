@@ -16,21 +16,27 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 STATE_SCHEMA_VERSION = 2  # 2: added the v2 country fields (stability, rating, ...); 1: MVP state
 
-# Traits (GAME_RULES_2.md 9): every country carries one bonus and one limit. The
-# ids are fixed here so a scenario typo is a load error, not a silent no-op.
-# raw_dependency and diplomatic_tradition ride along already: their engines (the
-# event deck, the resolutions) arrive with the next v2 steps.
+# Traits (GAME_RULES_2.md 9, PLAN_v2.1.md спринт 2): every country carries one
+# bonus and one limit. The ids are fixed here so a scenario typo is a load error,
+# not a silent no-op. v2.1 makes the traits reusable beyond the five founding
+# countries — the blocks of the future 40-country catalogue inherit the same ids.
 TRAIT_IDS = {
-    "resource_power",  # RU bonus: +income every round (params.traits.resource_income)
-    "raw_dependency",  # RU limit: crisis/shock events hit double (event deck, reserved)
-    "financial_center",  # US bonus: +1 share weight in the private pool
-    "electoral_cycle",  # US limit: stability dynamics react faster (0.75, not 0.5)
-    "diplomatic_tradition",  # FR bonus: two resolutions per round (resolutions, reserved)
-    "eco_agenda",  # FR limit: stability drains while ecology is below the unstable line
-    "sanctions_experience",  # IR bonus: sanctions bite half as hard
-    "capital_limits",  # IR limit: rating capped at B
-    "mobilization_economy",  # KP bonus: cheap bombs; sanctions never touch stability; starts at 70
-    "isolation",  # KP limit: rating is always E
+    "resource_power",  # bonus: +income every round (params.traits.resource_income)
+    "raw_dependency",  # limit: crisis/shock events hit double (events system)
+    "financial_center",  # bonus: +1 share weight in the private pool
+    "electoral_cycle",  # limit: stability dynamics react faster (0.75, not 0.5)
+    "diplomatic_tradition",  # bonus: proposes two resolutions per round (v2.1)
+    "eco_agenda",  # limit: stability drains while ecology is below the unstable line
+    "sanctions_experience",  # bonus: sanctions bite half as hard
+    "capital_limits",  # limit: rating capped at B
+    "mobilization_economy",  # bonus: cheap bombs; sanctions never touch stability; starts at 70
+    "isolation",  # limit: rating is always E
+    # --- v2.1 block profiles (PLAN_v2.1.md спринт 2): new mechanics, same shape ---
+    "eco_tradition",  # bonus: eco programs cost less (params.traits.eco_discount_percent)
+    "small_market",  # limit: -1 share weight in the private pool
+    "agri_export",  # bonus: sending aid earns rating points
+    "price_dependence",  # limit: -2 share weight in the private pool
+    "young_economy",  # bonus: investment gain lifted while the city is below 100
 }
 
 

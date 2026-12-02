@@ -151,3 +151,66 @@ describe('describeEvent · the id dictionaries', () => {
     )
   })
 })
+
+describe('describeEvent · the world event card (v2.1)', () => {
+  const card = (effect: string, rest: object) =>
+    ev('event_card_effect', { card_id: 'oil_shock', effect, ...rest })
+
+  it('the reveal names the card and marks the veto', () => {
+    expect(
+      say(ev('event_card_revealed', { card_id: 'oil_shock', emoji: '🛢️', title: 'Нефтяной шок' })),
+    ).toBe('Событие раунда: 🛢️ «Нефтяной шок»')
+    expect(
+      say(
+        ev('event_card_revealed', {
+          card_id: 'oil_shock',
+          emoji: '🛢️',
+          title: 'Нефтяной шок',
+          replaced: true,
+        }),
+      ),
+    ).toBe('Событие раунда: 🛢️ «Нефтяной шок» — ведущий заменил карту')
+  })
+
+  it('every effect kind reads as news, not as code', () => {
+    expect(say(card('budget', { target: 'russia', delta: 300 }))).toBe(
+      '«Нефтяной шок»: бюджет russia +300 $',
+    )
+    expect(say(card('stability', { target: 'france', delta: -5 }))).toBe(
+      '«Нефтяной шок»: устойчивость france −5',
+    )
+    expect(
+      say(card('development', { card_id: 'natural_disaster', target: 'paris', delta: -20 })),
+    ).toBe('«Стихийное бедствие»: город paris теряет 20 п.п. развития')
+    expect(say(card('rating', { card_id: 'olympic_games', target: 'dprk', delta: 10 }))).toBe(
+      '«Олимпийские игры»: dprk получает 10 к оценке рейтинга',
+    )
+    expect(say(card('arsenal', { card_id: 'documents_leak', target: 'iran', delta: 3 }))).toBe(
+      '«Утечка документов»: раскрыт арсенал iran — 3 бомбы',
+    )
+    expect(
+      say(
+        card('aid_stability', {
+          card_id: 'natural_disaster',
+          target: 'france',
+          delta: 2,
+          amount: 100,
+        }),
+      ),
+    ).toBe('«Стихийное бедствие»: помощь france 100 $, устойчивость +2')
+  })
+
+  it('an unknown card id still shows as is', () => {
+    expect(say(card('budget', { card_id: 'mystery', target: 'usa', delta: 5 }))).toBe(
+      '«mystery»: бюджет usa +5 $',
+    )
+  })
+
+  it('a future effect kind the dictionary has not met still names the target', () => {
+    // A later edition may add an effect to the engine's card deck; the fallback
+    // must keep naming the card and the country instead of swallowing the fact.
+    expect(say(card('morale', { target: 'usa', delta: 5 }))).toBe(
+      '«Нефтяной шок»: событие коснулось usa',
+    )
+  })
+})

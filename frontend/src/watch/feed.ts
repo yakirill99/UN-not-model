@@ -202,6 +202,21 @@ function describe(group: Group, name: Name): Line {
     }
     case 'laugh_awarded':
       return { kind: 'deal', icon: 'laugh', text: `Приз за юмор у ${name(e.target)}` }
+    // v2.1 (GAME_RULES_2.md 8): the round's card and what it did — world news
+    // on the projector too. The effect carries only the card id; the spelled
+    // words live in one dictionary per feed (country/news.ts keeps its own).
+    case 'event_card_revealed':
+      return {
+        kind: 'deal',
+        icon: 'event',
+        text: `Событие раунда: ${e.emoji} «${e.title}»${e.replaced ? ' — карта заменена' : ''}`,
+      }
+    case 'event_card_effect':
+      return {
+        kind: 'deal',
+        icon: 'event',
+        text: `Событие «${e.card_id}»: ${name(e.target)} ${e.delta >= 0 ? '+' : '−'}${Math.abs(e.delta)}`,
+      }
     default:
       return null
   }

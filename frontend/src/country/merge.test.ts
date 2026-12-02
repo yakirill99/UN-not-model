@@ -247,3 +247,51 @@ describe('plural and times', () => {
     expect(times(3)).toBe(' (×3)')
   })
 })
+
+describe('mergeNews · v2 folds', () => {
+  it('folds shields of one country and climate alarms of one level', () => {
+    const groups = mergeNews([
+      ev('shield_built', { target: 'moscow' }),
+      ev('shield_built', { target: 'spb' }),
+      ev('climate_threshold', {
+        level: 'unstable',
+        target: 'paris',
+        development_delta: -8,
+        stability_delta: 0,
+      }),
+      ev('climate_threshold', {
+        level: 'unstable',
+        target: 'berlin',
+        development_delta: -6,
+        stability_delta: 0,
+      }),
+      ev('climate_threshold', { level: 'collapse', stability_delta: -10, development_delta: 0 }),
+    ])
+    expect(groups).toHaveLength(3)
+    expect(groups[0].key).toBe('4|shield|')
+    expect(groups[1].key).toBe('4|climate|unstable')
+    expect(groups[2].key).toBe('4|climate|collapse')
+  })
+})
+
+describe('mergeNews · the pair keys', () => {
+  it('folds aid per direction, sanctions per pair, ecology per cause, bombs per actor', () => {
+    const groups = mergeNews([
+      ev('aid_transferred', { actor: 'usa', target: 'iran', amount: 100 }),
+      ev('aid_transferred', { actor: 'usa', target: 'iran', amount: 100 }),
+      ev('sanction_applied', { actor: 'usa', target: 'iran', delta: -10 }),
+      ev('sanction_applied', { actor: 'usa', target: 'iran', delta: -10 }),
+      ev('ecology_changed', { actor: 'usa', cause: 'eco_program', delta: 5, ecology_after: 60 }),
+      ev('ecology_changed', { actor: 'usa', cause: 'eco_program', delta: 5, ecology_after: 65 }),
+      ev('bombs_produced', { actor: 'usa', count: 1, bombs_pending_after: 1 }),
+      ev('bombs_produced', { actor: 'usa', count: 1, bombs_pending_after: 2 }),
+    ])
+    expect(groups).toHaveLength(4)
+    expect(groups.map((g) => g.key)).toEqual([
+      '4|aid|usa|iran',
+      '4|sanction|usa|iran',
+      '4|eco|eco_program',
+      '4|bombs|usa',
+    ])
+  })
+})

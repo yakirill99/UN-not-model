@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from arena.engine.event_cards import pick_event_card
 from arena.engine.events import Event
 from arena.engine.orders import OrderBook
 from arena.engine.rng import RngFactory
@@ -45,12 +46,20 @@ def resolve_round(
     """
     pipeline = build_pipeline(rules)  # fail before touching anything
     work = state.model_copy(deep=True)
+    # v2.1 (GAME_RULES_2.md 8): the round's card is picked ONCE, here, so every
+    # system reads the same card from ``ctx`` no matter its pipeline position —
+    # the budget (first) must price the pandemic's social program exactly like
+    # the events system (between sanctions and climate) applies its effects.
+    # ``None`` in games without the deck: v1 and v2.0 behave exactly as before.
+    event_card = pick_event_card(rules, seed, state.round, orders.host.event_replaced)
     ctx = RoundContext(
         rules=rules,
         rng=RngFactory(seed, state.round),
         round=state.round,
         approved={c.id: orders.for_country(c.id) for c in state.countries},
         prev_events=prev_events or [],
+        event_card=event_card,
+        event_replaced=orders.host.event_replaced,
     )
     events: list[Event] = []
     for system in pipeline:

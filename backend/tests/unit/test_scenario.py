@@ -6,16 +6,33 @@ import pytest
 
 from arena.engine.scenario import ScenarioError, load_scenario
 
-SCENARIOS = ["smolny", "equal"]
+SCENARIOS = ["smolny", "equal", "blocks"]
 
 
 @pytest.mark.parametrize("name", SCENARIOS)
-def test_scenario_loads_five_countries_four_cities(scenarios_dir: Path, name: str) -> None:
+def test_scenario_loads_countries_with_cities(scenarios_dir: Path, name: str) -> None:
     sc = load_scenario(scenarios_dir / f"{name}.yaml")
     assert sc.id == name
-    assert len(sc.countries) == 5
+    # blocks (v2.1) seats one country per regional block: 8 of them.
+    assert len(sc.countries) == (8 if name == "blocks" else 5)
     assert all(len(c.cities) == 4 for c in sc.countries)
     assert all(c.budget > 0 for c in sc.countries)
+
+
+def test_blocks_every_seat_carries_its_profile(scenarios_dir: Path) -> None:
+    """v2.1 (PLAN_v2.1.md спринт 2): each block's seat carries its trait pair."""
+    sc = load_scenario(scenarios_dir / "blocks.yaml")
+    profiles = {c.id: tuple(sorted(c.traits)) for c in sc.countries}
+    assert profiles == {
+        "post_soviet": ("raw_dependency", "resource_power"),
+        "nordic": ("eco_tradition", "small_market"),
+        "europe": ("diplomatic_tradition", "eco_agenda"),
+        "south_america": ("agri_export", "price_dependence"),
+        "latin_america": ("capital_limits", "sanctions_experience"),
+        "africa": ("isolation", "young_economy"),
+        "middle_east": ("capital_limits", "mobilization_economy"),
+        "asia": ("electoral_cycle", "financial_center"),
+    }
 
 
 @pytest.mark.parametrize("name", SCENARIOS)

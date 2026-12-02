@@ -16,14 +16,16 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from arena.agents.bots import make_bot
+from arena.agents.bots import bot_seed, make_bot
 from arena.db.models import Event as EventRow
 from arena.db.models import Game, Order, Player, Round, StateSnapshot
 from arena.engine.actions import ActionSpace, OrderError, legal_actions, validate
+from arena.engine.event_cards import pick_event_card
 from arena.engine.events import Event, dump_events, load_events
-from arena.engine.observe import Observation, observe
+from arena.engine.observe import EventCardView, Observation, observe
 from arena.engine.orders import CountryOrders, HostInput, OrderBook
 from arena.engine.pipeline import resolve_round as engine_resolve
+from arena.engine.rules import EventCard, RuleSet
 from arena.engine.state import STATE_SCHEMA_VERSION, GameState, score_of
 from arena.services.errors import Conflict, InvalidInput, NotFound
 from arena.services.games import get_game, load_state, rules_of
@@ -41,6 +43,9 @@ class RoundStatus(BaseModel):
     status: str
     submitted: dict[str, bool]  # country -> has submitted (bots always True)
     laugh_winner: str | None
+    # v2.1 (GAME_RULES_2.md 8): the round's card, public to the whole room —
+    # the host panel shows it with the «Другое событие» button next to it.
+    event: EventCardView | None = None
 
 
 class RoundResult(BaseModel):
@@ -60,7 +65,9 @@ async def get_action_space(
     game = await get_game(session, game_id)
     state = await load_state(session, game_id)
     _check_country(state, country_id)
-    return legal_actions(state, country_id, rules_of(game))
+    rules = rules_of(game)
+    card, _ = await _round_card(session, game, rules)
+    return legal_actions(state, country_id, rules, event_card=card)
 
 
 async def get_observation(
@@ -69,8 +76,17 @@ async def get_observation(
     game = await get_game(session, game_id)
     state = await load_state(session, game_id)
     _check_country(state, country_id)
+    rules = rules_of(game)
     news = await load_round_events(session, game_id, game.current_round - 1)
-    return observe(state, country_id, news, rules=rules_of(game))
+    card, replaced = await _round_card(session, game, rules)
+    return observe(
+        state,
+        country_id,
+        news,
+        rules=rules,
+        event_card=card,
+        event_replaced=replaced,
+    )
 
 
 async def load_round_events(
@@ -101,6 +117,7 @@ async def get_round_status(session: AsyncSession, game_id: uuid.UUID) -> RoundSt
             )
         ).scalars()
     }
+    card, replaced = await _round_card(session, game, rules_of(game), rnd)
     return RoundStatus(
         round=game.current_round,
         phase=game.phase,
@@ -109,6 +126,7 @@ async def get_round_status(session: AsyncSession, game_id: uuid.UUID) -> RoundSt
             p.country_id: p.kind != "human" or p.country_id in submitted for p in game.players
         },
         laugh_winner=rnd.laugh_winner,
+        event=_card_view(card, replaced),
     )
 
 
@@ -128,7 +146,9 @@ async def submit_orders(
     if player.kind != "human":
         raise Conflict(f"{country_id} is controlled by a {player.kind}")
     state = await load_state(session, game_id)
-    errors = validate(orders, legal_actions(state, country_id, rules_of(game)))
+    rules = rules_of(game)
+    card, _ = await _round_card(session, game, rules)
+    errors = validate(orders, legal_actions(state, country_id, rules, event_card=card))
     if errors:
         raise OrdersRejected(errors)
     row = (
@@ -168,6 +188,27 @@ async def set_laugh_winner(
     await session.commit()
 
 
+async def replace_event_card(session: AsyncSession, game_id: uuid.UUID) -> None:
+    """The host pressed «Другое событие» (v2.1, GAME_RULES_2.md 8): the round's
+    card re-draws from its own RNG stream, publicly, while the orders are open.
+
+    One-way and idempotent: a re-draw is a host decision the room has already
+    seen, so there is no un-replace. The replacement rides into the engine with
+    the host input at resolution time, and the journal's reveal records it.
+    """
+    game = await get_game(session, game_id)
+    if game.phase != "orders":
+        raise Conflict(f"the card is fixed: game is in phase {game.phase!r}")
+    rules = rules_of(game)
+    if rules.params.events is None:
+        raise InvalidInput(f"rules {rules.version} have no event deck")
+    rnd = await _current_round(session, game)
+    if rnd.status != "open":
+        raise Conflict(f"round {rnd.number} is not open")
+    rnd.event_replaced = True
+    await session.commit()
+
+
 async def resolve_round(
     session: AsyncSession, game_id: uuid.UUID, expected_round: int | None = None
 ) -> RoundResult:
@@ -198,8 +239,15 @@ async def resolve_round(
     players = (
         (await session.execute(select(Player).where(Player.game_id == game_id))).scalars().all()
     )
-    orders = await _collect_orders(session, game, state, players, rules_of(game))
-    orders = orders.model_copy(update={"host": HostInput(laugh_winner=rnd.laugh_winner)})
+    orders = await _collect_orders(session, game, state, players, rules)
+    orders = orders.model_copy(
+        update={
+            "host": HostInput(
+                laugh_winner=rnd.laugh_winner,
+                event_replaced=rnd.event_replaced,
+            )
+        }
+    )
     # Persist the bots' orders too: the journal must let anyone replay the game exactly.
     for p in players:
         if p.kind != "human" and p.country_id in orders.orders:
@@ -298,9 +346,8 @@ async def _collect_orders(
     rules: object,
 ) -> OrderBook:
     """Human orders from the database; bot orders from the bot, given the same views."""
-    from arena.engine.rules import RuleSet
-
     assert isinstance(rules, RuleSet)
+    card, replaced = await _round_card(session, game, rules)
     stored = {
         o.country_id: CountryOrders.model_validate(o.payload)
         for o in (
@@ -320,7 +367,49 @@ async def _collect_orders(
         elif p.kind == "bot":
             # Bots are re-created every round from the persisted config: they keep no memory
             # between HTTP requests (Avenger's grudges reset each round - accepted for v1.0).
-            bot = make_bot(str(p.agent_config.get("bot", "idle")), seed=game.seed * 100 + i)
-            obs = observe(state, p.country_id, news, rules=rules)
-            book[p.country_id] = bot.act(obs, legal_actions(state, p.country_id, rules))
+            bot = make_bot(
+                str(p.agent_config.get("bot", "idle")),
+                seed=bot_seed(game.seed, game.current_round, i),
+            )
+            obs = observe(
+                state,
+                p.country_id,
+                news,
+                rules=rules,
+                event_card=card,
+                event_replaced=replaced,
+            )
+            book[p.country_id] = bot.act(
+                obs, legal_actions(state, p.country_id, rules, event_card=card)
+            )
     return OrderBook(orders=book)
+
+
+async def _round_card(
+    session: AsyncSession, game: Game, rules: RuleSet, rnd: Round | None = None
+) -> tuple[EventCard | None, bool]:
+    """The round's card as the room sees it right now, with the replacement flag.
+
+    The pick is deterministic in (seed, round) — the same function the engine
+    runs at resolution time; the flag comes from the round row (fetched when the
+    caller does not already hold it). ``None`` when the rules have no deck: v1
+    and v2.0 games.
+    """
+    if rules.params.events is None:
+        return None, False
+    if rnd is None:
+        rnd = await _current_round(session, game)
+    card = pick_event_card(rules, game.seed, game.current_round, replaced=rnd.event_replaced)
+    return card, rnd.event_replaced
+
+
+def _card_view(card: EventCard | None, replaced: bool) -> EventCardView | None:
+    if card is None:
+        return None
+    return EventCardView(
+        id=card.id,
+        emoji=card.emoji,
+        title=card.title,
+        description=card.description,
+        replaced=replaced,
+    )

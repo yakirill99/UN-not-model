@@ -63,6 +63,18 @@ export function averageLife(country: Country): number {
 }
 
 /**
+ * The same average in the state's own units, 1/100 of a percent — for consumers
+ * that run their own formatter (RoundSummary renders via lifeLevel(), which
+ * divides by 100). The playtest bug was feeding averageLife() into lifeLevel():
+ * the number was divided by 100 twice and the room read «0.55 %» for 55 %.
+ */
+export function averageLifeHundredths(country: Country): number {
+  const cities = country.cities
+  if (cities.length === 0) return 0
+  return cities.reduce((sum, c) => sum + c.life_level, 0) / cities.length
+}
+
+/**
  * Average life level per country across the game — the scoreboard, and the headline
  * chart: this is the number the game is won on.
  */

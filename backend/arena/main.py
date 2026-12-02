@@ -18,6 +18,7 @@ from arena import __version__
 from arena.api import auth, games, rules
 from arena.api.deps import get_session
 from arena.api.errors import install_error_handlers
+from arena.build_info import build_date, build_version
 from arena.db import Database
 from arena.settings import Settings, get_settings
 
@@ -45,6 +46,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/healthz", tags=["ops"], summary="Process is alive")
     async def healthz() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
+
+    @app.get(
+        "/api/version",
+        tags=["ops"],
+        summary="Build version (stamped at image build time)",
+    )
+    async def version() -> dict[str, str]:
+        return {"version": build_version(), "build_date": build_date()}
 
     @app.get("/readyz", tags=["ops"], summary="Database reachable")
     async def readyz(session: Annotated[AsyncSession, Depends(get_session)]) -> JSONResponse:

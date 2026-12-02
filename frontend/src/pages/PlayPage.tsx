@@ -9,6 +9,7 @@ import {
   type RoundStatus,
 } from '../api/client'
 import Changes from '../country/Changes'
+import EventBanner from '../country/EventBanner'
 import MyCountry from '../country/MyCountry'
 import News from '../country/News'
 import Others from '../country/Others'
@@ -84,16 +85,21 @@ export default function PlayPage() {
       if (seenRound.current != null && next !== seenRound.current) setBanner(next)
       seenRound.current = next
       // The round moved: the observation we held until now IS the previous
-      // round's world — snapshot its city life levels for the change colours,
-      // and its news for the round summary's «характер раунда».
+      // round's world — snapshot its city life levels for the change colours.
       const prev = lastObs.current
       if (prev && prev.round !== next) {
         const map = new Map<string, number>()
         for (const c of prev.me.cities) map.set(c.id, c.life_level)
         for (const o of prev.others) for (const c of o.cities) map.set(c.id, c.life_level)
         setPrevLife(map)
-        // The previous round's events (its news) feed the standings theatre.
-        if (prev.news) setSummaryEvents(prev.news)
+        // The theatre reads the RESOLVED round's events, fetched fresh: prev.news
+        // was loaded while that round was still open, so it holds the round before
+        // it — the character then read one round behind the standings on stage
+        // (playtest: «у одного экологический раунд, у второго тихий»).
+        const evs = await api.GET('/api/games/{game_id}/events', {
+          params: { path: { game_id: gameId! }, query: { round: next - 1 } },
+        })
+        if (evs.data) setSummaryEvents(evs.data)
       }
       lastObs.current = observation.data
       if (info.data?.rules_version) setRulesVersion(info.data.rules_version)
@@ -178,6 +184,10 @@ export default function PlayPage() {
                   </button>
                 }
               />
+
+              {/* v2.1: the round's event card — the headline the room plans
+                  under, visible to everyone BEFORE the orders (GAME_RULES_2.md 8). */}
+              <EventBanner event={obs.event ?? null} />
 
               {/* The crawling one-liner of the round (#5): news without scrolling. */}
               <Ticker news={obs.news ?? []} names={names} />

@@ -79,11 +79,35 @@ ARENA_HTTP_PORT=8080
 ## 3. Запуск прод-стенда
 
 ```bash
+bash scripts/prod-up.sh
+# то же самое, что и команда ниже, но с штампом версии сборки из git:
+# бейдж в правом верхнем углу, GET /api/version и тег docker-образа
+# вроде world-arena-prod-api:v0.5.0-38-g77687c1
+
+# старый способ тоже работает, но версии будут без id коммита
+# (только семвер из файла VERSION, тег образа — общий `manual`)
 docker compose -f compose.prod.yaml --env-file .env.prod up -d --build
 # первый запуск 5–10 минут: pnpm install + сборка SPA + uv-образы API
 
 docker compose -f compose.prod.yaml --env-file .env.prod exec api alembic upgrade head
 ```
+
+### Версия сборки (DevOps)
+
+Каждая пересборка получает версию из git: `v<семвер>-<номер коммита>-g<sha>` —
+например, `v0.5.0-38-g77687c1`. Семвер лежит в файле `VERSION` и растёт с
+каждым обновлением, номер коммита и sha добавляются автоматически.
+
+- **Бейдж** — правый верхний угол, рядом с переключателем темы. На узком
+  экране короткая форма (`v0.5.0-38`), полный id в подсказке при наведении.
+- **API** — `curl -s localhost:8080/api/version` → версия и дата сборки.
+  Записывайте её в протоколы тестов и симуляций, чтобы сравнивать версии.
+- **Образы** — каждая сборка тегируется версией: старые образы остаются,
+  можно сравнивать и откатываться:
+  `docker images 'world-arena-prod-*'` /
+  `docker run --rm world-arena-prod-api:v0.5.0-38-g77687c1 ...`.
+- Сравнение двух версий: `git checkout <старый коммит> && bash scripts/prod-up.sh`
+  соберёт прежнюю версию под её тегом — обе остаются в `docker images`.
 
 ### Чек-лист проверки
 
@@ -93,6 +117,7 @@ docker compose -f compose.prod.yaml --env-file .env.prod ps
 
 # 2. API отвечает
 curl -s localhost:8080/readyz          # → {"status":"ready"}
+curl -s localhost:8080/api/version     # → версия сборки и дата (см. раздел ниже)
 
 # 3. Миграции применены
 docker compose -f compose.prod.yaml --env-file .env.prod exec api \
@@ -223,5 +248,5 @@ tuna http 8080                                               # туннель н
 | API не стартует: «JWT secret too short» | `ARENA_JWT_SECRET` < 32 символов | Сгенерировать заново: `openssl rand -hex 32` |
 | Порт 8080 занят | Старый контейнер/процесс | `docker ps` → найти и остановить, либо сменить `ARENA_HTTP_PORT` |
 | `Failed opening a web browser` при `gh auth login` | В WSL нет браузера | Открыть `https://github.com/login/device` вручную в Windows |
-| Смена `ARENA_JWT_SECRET` выкинула всех из сессий | Так и задумано: секрет подписывает cookie | Нормальное поведение |
+| Сборка api падает: `Failed to fetch: https://pypi.org/simple/hatchling/`, «operation timed out» | Образ версии до v0.5.0 на финальном шаге ставил сам пакет `arena` — для сборки колеса скачивал build-бэкенд hatchling с PyPI, а pypi.org с вашей машины недоступен | Обновиться до v0.5.0+ (`git pull` + пересборка): образ ставит только зависимости из lock-файла и запускается из исходников, PyPI нужен лишь когда меняется `uv.lock` (первая сборка или смена зависимостей). Если и тогда pypi недоступен — прописать зеркало: в `compose.prod.yaml` → `api.build.args` добавить `UV_DEFAULT_INDEX: <зеркало PyPI>` и `ARG/ENV` в Dockerfile |
 | Партии пропали после `down` | Скорее всего делали `down -v` | Тома `pgdata` удаляется только `-v`; восстанавливать нечего |

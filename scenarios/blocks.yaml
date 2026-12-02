@@ -1,0 +1,80 @@
+# Block start (PLAN_v2.1.md, спринт 2): one seat per regional block, its traits
+# are the block's profile. This is the v2.1 demo of the future 40-country
+# catalogue: the same five-player table shape, but every seat is a block.
+id: blocks
+title: "Блочный старт: 8 региональных блоков (демо каталога)"
+ecology: 100
+countries:
+  - id: post_soviet  # Постсоветские страны
+    traits: [resource_power, raw_dependency]  # Ресурсная держава / Сырьевая зависимость
+    name: Постсоветские страны
+    budget: 1000
+    cities:
+      - {id: moscow, name: Москва, development: 60}
+      - {id: minsk, name: Минск, development: 60}
+      - {id: almaty, name: Алматы, development: 60}
+      - {id: baku, name: Баку, development: 60}
+  - id: nordic  # Северная Европа
+    traits: [eco_tradition, small_market]  # Экологическая традиция / Малый рынок
+    name: Северная Европа
+    budget: 1000
+    cities:
+      - {id: stockholm, name: Стокгольм, development: 60}
+      - {id: oslo, name: Осло, development: 60}
+      - {id: helsinki, name: Хельсинки, development: 60}
+      - {id: copenhagen, name: Копенгаген, development: 60}
+  - id: europe  # Европа
+    traits: [diplomatic_tradition, eco_agenda]  # Дипломатическая традиция / Экологическая повестка
+    name: Европа
+    budget: 1000
+    cities:
+      - {id: paris, name: Париж, development: 60}
+      - {id: berlin, name: Берлин, development: 60}
+      - {id: rome, name: Рим, development: 60}
+      - {id: vienna, name: Вена, development: 60}
+  - id: south_america  # Южная Америка
+    traits: [agri_export, price_dependence]  # Аграрный экспорт / Зависимость от цен
+    name: Южная Америка
+    budget: 1000
+    cities:
+      - {id: brasilia, name: Бразилиа, development: 60}
+      - {id: buenos_aires, name: Буэнос-Айрес, development: 60}
+      - {id: lima, name: Лима, development: 60}
+      - {id: bogota, name: Богота, development: 60}
+  - id: latin_america  # Латинская Америка
+    traits: [sanctions_experience, capital_limits]  # Опыт жизни под санкциями / Ограниченный доступ к капиталу
+    name: Латинская Америка
+    budget: 1000
+    cities:
+      - {id: havana, name: Гавана, development: 60}
+      - {id: caracas, name: Каракас, development: 60}
+      - {id: managua, name: Манагуа, development: 60}
+      - {id: la_paz, name: Ла-Пас, development: 60}
+  - id: africa  # Африка
+    traits: [young_economy, isolation]  # Молодая экономика / Изоляция (рейтинг не выше D)
+    name: Африка
+    budget: 1000
+    cities:
+      - {id: abuja, name: Абуджа, development: 60}
+      - {id: nairobi, name: Найроби, development: 60}
+      - {id: kinshasa, name: Киншаса, development: 60}
+      - {id: cairo, name: Каир, development: 60}
+  - id: middle_east  # Ближний Восток
+    traits: [mobilization_economy, capital_limits]  # Мобилизационная экономика / Ограниченный доступ к капиталу
+    stability: 70  # старт с устойчивостью 70 (GAME_RULES_2.md 9)
+    name: Ближний Восток
+    budget: 1000
+    cities:
+      - {id: tehran, name: Тегеран, development: 60}
+      - {id: baghdad, name: Багдад, development: 60}
+      - {id: damascus, name: Дамаск, development: 60}
+      - {id: sanaa, name: Сана, development: 60}
+  - id: asia  # Азия
+    traits: [financial_center, electoral_cycle]  # Финансовый центр / Избирательный цикл
+    name: Азия
+    budget: 1000
+    cities:
+      - {id: tokyo, name: Токио, development: 60}
+      - {id: beijing, name: Пекин, development: 60}
+      - {id: seoul, name: Сеул, development: 60}
+      - {id: singapore, name: Сингапур, development: 60}

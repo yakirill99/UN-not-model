@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readDiplomacy, relationOf, useDiplomacy } from './diplomacy'
 
 beforeEach(() => window.localStorage.clear())
@@ -59,5 +59,31 @@ describe('useDiplomacy', () => {
     const { result } = renderHook(() => useDiplomacy(undefined))
     act(() => result.current.setRelation('usa', 'enemy'))
     expect(result.current.relations).toEqual({ usa: 'enemy' })
+  })
+})
+
+describe('useDiplomacy · storage blocked', () => {
+  it('keeps the marks in memory when setItem throws', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('storage disabled')
+    })
+    const { result } = renderHook(() => useDiplomacy('g9'))
+    act(() => result.current.setRelation('usa', 'enemy'))
+    expect(result.current.relations).toEqual({ usa: 'enemy' })
+    vi.restoreAllMocks()
+  })
+})
+
+describe('readDiplomacy · broken storage', () => {
+  it('junk and unknown values read as empty marks', () => {
+    window.localStorage.setItem('arena-diplo:g7', 'not json at all')
+    expect(readDiplomacy('g7')).toEqual({})
+    window.localStorage.setItem(
+      'arena-diplo:g7',
+      JSON.stringify({ usa: 'friend', mars: 'bogus', iran: 42 }),
+    )
+    expect(readDiplomacy('g7')).toEqual({ usa: 'friend' })
+    window.localStorage.setItem('arena-diplo:g7', '42')
+    expect(readDiplomacy('g7')).toEqual({})
   })
 })

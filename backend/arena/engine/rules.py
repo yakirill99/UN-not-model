@@ -153,6 +153,127 @@ class TraitsParams(ArenaModel):
     )
     capital_cap: str = Field(default="B", description="capital_limits: the best rating available")
     floor_level: str = Field(default="E", description="isolation: the only rating available")
+    raw_dependency_multiplier: int = Field(
+        default=2,
+        ge=1,
+        description="raw_dependency: multiplier of the crisis/oil-shock deltas (GAME_RULES_2.md 9)",
+    )
+    # --- v2.1 block profiles (PLAN_v2.1.md спринт 2) ---
+    eco_discount_percent: int = Field(
+        default=25,
+        ge=0,
+        le=100,
+        description="eco_tradition: percent off the eco program price",
+    )
+    small_market_weight: int = Field(
+        default=-1,
+        description="small_market: share weight delta in the private pool",
+    )
+    price_dependence_weight: int = Field(
+        default=-2,
+        description="price_dependence: share weight delta in the private pool",
+    )
+    agri_rating_bonus: int = Field(
+        default=2,
+        ge=0,
+        description="agri_export: rating points per 100$ of aid sent (round half up)",
+    )
+    young_economy_bonus: int = Field(
+        default=18,
+        ge=0,
+        description="young_economy: extra investment gain below the 100 % tier",
+    )
+
+
+# The event cards the engine implements (GAME_RULES_2.md 8). The deck in the yaml
+# is the composition and the weights; the *mechanics* of every card live in code,
+# so an unknown id in the yaml is a load error, not a silent no-op.
+EVENT_CARD_IDS = frozenset(
+    {
+        "financial_crisis",  # 1: the pool is 0; -stability for everyone
+        "investment_boom",  # 2: the pool doubles
+        "energy_breakthrough",  # 3: eco programs gain more
+        "oil_shock",  # 4: beneficiaries +$, everyone else -$
+        "pandemic",  # 5: -stability for everyone; social program is cheaper
+        "natural_disaster",  # 6: a random city loses development; aid heals
+        "summit_un",  # 7: the docket grows to three resolutions
+        "documents_leak",  # 8: a random country's arsenal is public news
+        "protest_wave",  # 9: the least stable country loses stability
+        "olympic_games",  # 10: the most stable country gains rating points
+        "climate_summit",  # 11: every eco program gives stability
+        "science_conference",  # 12: nuclear research is cheaper
+    }
+)
+
+
+class EventCard(ArenaModel):
+    """One card of the world events deck (GAME_RULES_2.md 8)."""
+
+    id: str
+    emoji: str = ""
+    title: str = Field(min_length=1)
+    weight: int = Field(default=1, ge=1, description="Draw probability weight")
+    description: str = ""
+
+
+class EventsParams(ArenaModel):
+    """The world events deck (GAME_RULES_2.md 8, v2.1 sprint 1). ``None`` in the
+    rules: no deck, no card is picked, the systems keep the plain behaviour."""
+
+    deck: list[EventCard] = Field(min_length=1, description="The cards and their weights")
+    crisis_stability: int = Field(
+        default=-5, description="financial_crisis: stability for everyone"
+    )
+    pandemic_stability: int = Field(default=-5, description="pandemic: stability for everyone")
+    oil_beneficiaries: list[str] = Field(
+        default_factory=lambda: ["russia", "iran"],
+        description="oil_shock: country ids that gain instead of losing",
+    )
+    oil_beneficiary_bonus: int = Field(
+        default=150, ge=0, description="oil_shock: gain per beneficiary"
+    )
+    oil_others_penalty: int = Field(default=-100, description="oil_shock: everyone else")
+    energy_eco_bonus: int = Field(
+        default=45, ge=0, description="energy_breakthrough: eco program gain this round"
+    )
+    pandemic_social_cost: int = Field(
+        default=100, ge=0, description="pandemic: social program price this round"
+    )
+    disaster_development_loss: int = Field(
+        default=20, ge=0, description="natural_disaster: development lost by the hit city"
+    )
+    disaster_aid_step: int = Field(
+        default=100, ge=1, description="natural_disaster: dollars of aid per one stability point"
+    )
+    disaster_aid_stability: int = Field(
+        default=2, ge=0, description="natural_disaster: stability per step of aid to the victim"
+    )
+    summit_docket: int = Field(
+        default=3, ge=1, description="summit_un: resolutions on the docket this round"
+    )
+    protest_stability: int = Field(
+        default=-10, description="protest_wave: the least stable country"
+    )
+    olympic_rating_bonus: int = Field(
+        default=10, ge=0, description="olympic_games: rating points of the most stable country"
+    )
+    eco_summit_stability: int = Field(
+        default=10, ge=0, description="climate_summit: stability per eco program"
+    )
+    research_discount: int = Field(
+        default=100, ge=0, description="science_conference: nuclear tech discount this round"
+    )
+
+    @model_validator(mode="after")
+    def _deck_valid(self) -> EventsParams:
+        ids = [card.id for card in self.deck]
+        unknown = [i for i in ids if i not in EVENT_CARD_IDS]
+        if unknown:
+            raise ValueError(f"event deck has cards the engine does not know: {unknown}")
+        dupes = sorted({i for i in ids if ids.count(i) > 1})
+        if dupes:
+            raise ValueError(f"event deck lists cards more than once: {dupes}")
+        return self
 
 
 class StabilityParams(ArenaModel):
@@ -187,7 +308,11 @@ class StabilityParams(ArenaModel):
 
 
 class Params(ArenaModel):
-    rounds: int = Field(ge=1)
+    rounds: int = Field(
+        ge=1,
+        le=30,
+        description="Game length; the host's choice at game start (v2.1, sprint 3)",
+    )
     ecology: Range
     life_weights: LifeWeights
     income: IncomeCoefficients
@@ -210,6 +335,10 @@ class Params(ArenaModel):
     private_pool: PrivatePoolParams = Field(default_factory=PrivatePoolParams)
     stability: StabilityParams = Field(default_factory=StabilityParams)
     traits: TraitsParams = Field(default_factory=TraitsParams)
+    events: EventsParams | None = Field(
+        default=None,
+        description="World events deck (GAME_RULES_2.md 8); None = the mechanic is off",
+    )
     charisma_bonus: int = Field(
         default=5, ge=0, description="Stability points of the charisma winner"
     )
@@ -292,8 +421,18 @@ class RuleSet(ArenaModel):
             raise RulesError(f"rules {self.version} have no action {action_id!r}") from None
 
     def cost(self, action_id: str, payer: Country | None = None) -> int:
-        """The price one unit costs; traits may discount it (GAME_RULES_2.md 9)."""
-        if payer is not None and self.is_v2() and payer.has("mobilization_economy"):
+        """The price one unit costs; traits may discount it (GAME_RULES_2.md 9).
+
+        «Мобилизационная экономика» discounts BOMBS only — a long-lived bug had
+        it cut every price to the bomb's 100$; the v2.1 golden caught it (dprk
+        bought investments at 100$ instead of 150$ for five rounds).
+        """
+        if (
+            action_id == "bomb"
+            and payer is not None
+            and self.is_v2()
+            and payer.has("mobilization_economy")
+        ):
             return self.params.traits.mobilization_bomb_cost
         return self.action(action_id).cost
 

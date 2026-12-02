@@ -39,3 +39,25 @@ describe('Ticker', () => {
     expect(halves[1].getAttribute('aria-hidden')).toBe('true')
   })
 })
+
+describe('Ticker · toneless items', () => {
+  it('a budget line rides the ticker without a tone class', () => {
+    render(
+      <Ticker
+        news={[
+          {
+            round: 2,
+            schema_version: 1,
+            actor: 'russia',
+            target: null,
+            type: 'budget_spent',
+            action: 'invest',
+            amount: 150,
+            budget_after: 1050,
+          },
+        ]}
+      />,
+    )
+    expect(document.querySelector('.ticker-item')?.className).toBe('ticker-item')
+  })
+})

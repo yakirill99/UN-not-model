@@ -181,3 +181,80 @@ describe('HostPage · the screen for the room', () => {
     expect(screen.queryByRole('heading', { name: 'Уровень жизни стран' })).toBeNull()
   })
 })
+
+describe('HostPage · the round theatre', () => {
+  beforeEach(() => vi.resetAllMocks())
+
+  it('shows the summary rows and unmounts itself after the show', async () => {
+    // The unmount timer must land on the fake clock, so fake time runs from
+    // the very start; shouldAdvanceTime keeps the async chain alive.
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      answer({ log: playedLog() })
+      vi.mocked(api.POST).mockResolvedValue({
+        data: { round: 1, events: 5, next_round: 2, finished: false, standings: [] },
+      } as never)
+      renderPage()
+      await screen.findByRole('button', { name: 'Подвести итоги раунда 1' })
+      // The theatre stages only when the reloaded round has moved on.
+      GET.mockImplementation((path: string) => {
+        if (path.endsWith('/round'))
+          return Promise.resolve({ data: hostStatus({ round: 2 }) }) as never
+        if (path.endsWith('/log')) return Promise.resolve({ data: playedLog() }) as never
+        return Promise.resolve({ data: gameInfo() }) as never
+      })
+      await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги раунда 1' }))
+      // The theatre stands for the round that just resolved.
+      await screen.findByText('Итоги раунда 1', {}, { timeout: 5000 })
+      // The show runs 6.2s, then the theatre unmounts itself.
+      await vi.advanceTimersByTimeAsync(6300)
+      await vi.waitFor(() => expect(screen.queryByText('Итоги раунда 1')).toBeNull())
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a journal record without a state renders no theatre rows', async () => {
+    const stateless = gameLog({
+      rounds: [{ round: 1, events: [], orders: {}, state_after: undefined as never }],
+    })
+    answer({ log: stateless })
+    vi.mocked(api.POST).mockResolvedValue({
+      data: { round: 1, events: 5, next_round: 2, finished: false, standings: [] },
+    } as never)
+    renderPage()
+    await screen.findByRole('button', { name: 'Подвести итоги раунда 1' })
+    GET.mockImplementation((path: string) => {
+      if (path.endsWith('/round'))
+        return Promise.resolve({ data: hostStatus({ round: 2 }) }) as never
+      if (path.endsWith('/log')) return Promise.resolve({ data: stateless }) as never
+      return Promise.resolve({ data: gameInfo() }) as never
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги раунда 1' }))
+    await waitFor(() => expect(GET).toHaveBeenCalledTimes(6), { timeout: 5000 })
+    // The record has no state — the theatre has nothing to stand on.
+    expect(screen.queryByText(/Итоги раунда/)).toBeNull()
+  })
+})
+
+describe('HostPage · the theatre without history', () => {
+  beforeEach(() => vi.resetAllMocks())
+
+  it('a log missing the resolved round stages nothing', async () => {
+    answer({ log: gameLog({ rounds: [] }) })
+    vi.mocked(api.POST).mockResolvedValue({
+      data: { round: 1, events: 5, next_round: 2, finished: false, standings: [] },
+    } as never)
+    renderPage()
+    await screen.findByRole('button', { name: 'Подвести итоги раунда 1' })
+    GET.mockImplementation((path: string) => {
+      if (path.endsWith('/round'))
+        return Promise.resolve({ data: hostStatus({ round: 2 }) }) as never
+      if (path.endsWith('/log')) return Promise.resolve({ data: gameLog({ rounds: [] }) }) as never
+      return Promise.resolve({ data: gameInfo() }) as never
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги раунда 1' }))
+    await waitFor(() => expect(GET).toHaveBeenCalledTimes(6), { timeout: 5000 })
+    expect(screen.queryByText(/Итоги раунда/)).toBeNull()
+  })
+})

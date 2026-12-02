@@ -16,6 +16,7 @@ from typing import Protocol
 from pydantic import Field
 
 from arena.engine.actions import ActionSpace, legal_actions
+from arena.engine.event_cards import pick_event_card
 from arena.engine.events import AnyEvent, Event
 from arena.engine.observe import Observation, observe
 from arena.engine.orders import CountryOrders, HostInput, OrderBook
@@ -104,7 +105,7 @@ def run_game(
     state = initial
     last_events: list[Event] = []
     for _ in range(rounds if rounds is not None else rules.params.rounds):
-        orders = collect_orders(state, rules, agents, last_events)
+        orders = collect_orders(state, rules, agents, last_events, seed=seed)
         if host is not None:
             orders = orders.model_copy(update={"host": host(state.round, state)})
         record = play_round(state, orders, rules, seed)
@@ -121,15 +122,23 @@ def collect_orders(
     rules: RuleSet,
     agents: Mapping[str, Agent],
     last_events: list[Event] | None = None,
+    *,
+    seed: int = 0,
 ) -> OrderBook:
-    """Ask every agent for orders; ``last_events`` becomes the news it sees."""
+    """Ask every agent for orders; ``last_events`` becomes the news it sees.
+
+    The agents get the same round card the humans see (v2.1): the observation
+    carries it, the quoted prices follow it. The host's replacement happens
+    AFTER the bots ordered — bots live with the base card, the humans resubmit.
+    """
+    card = pick_event_card(rules, seed, state.round)
     orders: dict[str, CountryOrders] = {}
     for country in state.countries:
         agent = agents.get(country.id)
         if agent is None:
             continue
-        obs = observe(state, country.id, last_events or [], rules=rules)
-        legal = legal_actions(state, country.id, rules)
+        obs = observe(state, country.id, last_events or [], rules=rules, event_card=card)
+        legal = legal_actions(state, country.id, rules, event_card=card)
         orders[country.id] = agent.act(obs, legal)
     return OrderBook(orders=orders)
 

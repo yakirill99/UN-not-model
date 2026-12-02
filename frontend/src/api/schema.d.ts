@@ -106,6 +106,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game_id}/event/replace': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Re-draw the round's event card «Другое событие» (host, v2.1) */
+    post: operations['replace_event_api_games__game_id__event_replace_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game_id}/events': {
     parameters: {
       query?: never
@@ -310,6 +327,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/version': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Build version (stamped at image build time) */
+    get: operations['version_api_version_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/healthz': {
     parameters: {
       query?: never
@@ -360,6 +394,11 @@ export interface components {
        * @default 0
        */
       cost: number
+      /**
+       * Gain Tiers
+       * @description Investment gain tiers by the city's development
+       */
+      gain_tiers?: components['schemas']['InvestReturn'][] | null
       /** Id */
       id: string
       /**
@@ -906,6 +945,16 @@ export interface components {
        */
       resolution?: string | null
       /**
+       * Resolution2
+       * @description v2.1: the second resolution of the round - legal only for a country with the diplomatic_tradition trait (GAME_RULES_2.md 9); a filled field on a country without the trait is rejected
+       */
+      resolution2?: string | null
+      /**
+       * Resolution2 Target
+       * @description v2.1: the target of the second resolution
+       */
+      resolution2_target?: string | null
+      /**
        * Resolution Target
        * @description v2: the country X the resolution targets
        */
@@ -1036,6 +1085,259 @@ export interface components {
        */
       type: 'ecology_changed'
     }
+    /**
+     * EventCard
+     * @description One card of the world events deck (GAME_RULES_2.md 8).
+     */
+    EventCard: {
+      /**
+       * Description
+       * @default
+       */
+      description: string
+      /**
+       * Emoji
+       * @default
+       */
+      emoji: string
+      /** Id */
+      id: string
+      /** Title */
+      title: string
+      /**
+       * Weight
+       * @description Draw probability weight
+       * @default 1
+       */
+      weight: number
+    }
+    /**
+     * EventCardEffect
+     * @description v2.1: what the round's event card did to one country or city (GAME_RULES_2.md 8).
+     *
+     *     The card's numbers are public knowledge (every table read the same card), so
+     *     the effect carries no secrets: ``effect`` names the kind, ``delta`` is the
+     *     move (stability points, dollars, development, rating points), ``amount`` is
+     *     the aid that reached the disaster's victim.
+     */
+    EventCardEffect: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /**
+       * Amount
+       * @default 0
+       */
+      amount: number
+      /** Card Id */
+      card_id: string
+      /**
+       * Delta
+       * @default 0
+       */
+      delta: number
+      /**
+       * Effect
+       * @enum {string}
+       */
+      effect: 'stability' | 'budget' | 'development' | 'rating' | 'arsenal' | 'aid_stability'
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'event_card_effect'
+    }
+    /**
+     * EventCardRevealed
+     * @description v2.1: the round's world event card is on the table (GAME_RULES_2.md 8).
+     *
+     *     Public by design: the whole room plans under the same card. The card's id,
+     *     emoji and title ride along so every feed renders the same headline; the
+     *     engine's pick is deterministic (event_cards.pick_event_card), so the journal
+     *     entry always matches what the room saw while the orders were open.
+     */
+    EventCardRevealed: {
+      /**
+       * Actor
+       * @description Country id that caused the event
+       */
+      actor?: string | null
+      /** Card Id */
+      card_id: string
+      /**
+       * Emoji
+       * @default
+       */
+      emoji: string
+      /**
+       * Replaced
+       * @default false
+       */
+      replaced: boolean
+      /** Round */
+      round: number
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number
+      /**
+       * Target
+       * @description Country or city id affected
+       */
+      target?: string | null
+      /** Title */
+      title: string
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'event_card_revealed'
+    }
+    /**
+     * EventCardView
+     * @description v2.1: the round's world event card as the room sees it (GAME_RULES_2.md 8).
+     *
+     *     Public by design: every delegation plans under the same card, so the view
+     *     carries no secrecy rules — emoji, title, the effect text and whether the
+     *     host re-drew it.
+     */
+    EventCardView: {
+      /**
+       * Description
+       * @default
+       */
+      description: string
+      /**
+       * Emoji
+       * @default
+       */
+      emoji: string
+      /** Id */
+      id: string
+      /**
+       * Replaced
+       * @default false
+       */
+      replaced: boolean
+      /** Title */
+      title: string
+    }
+    /**
+     * EventsParams
+     * @description The world events deck (GAME_RULES_2.md 8, v2.1 sprint 1). ``None`` in the
+     *     rules: no deck, no card is picked, the systems keep the plain behaviour.
+     */
+    EventsParams: {
+      /**
+       * Crisis Stability
+       * @description financial_crisis: stability for everyone
+       * @default -5
+       */
+      crisis_stability: number
+      /**
+       * Deck
+       * @description The cards and their weights
+       */
+      deck: components['schemas']['EventCard'][]
+      /**
+       * Disaster Aid Stability
+       * @description natural_disaster: stability per step of aid to the victim
+       * @default 2
+       */
+      disaster_aid_stability: number
+      /**
+       * Disaster Aid Step
+       * @description natural_disaster: dollars of aid per one stability point
+       * @default 100
+       */
+      disaster_aid_step: number
+      /**
+       * Disaster Development Loss
+       * @description natural_disaster: development lost by the hit city
+       * @default 20
+       */
+      disaster_development_loss: number
+      /**
+       * Eco Summit Stability
+       * @description climate_summit: stability per eco program
+       * @default 10
+       */
+      eco_summit_stability: number
+      /**
+       * Energy Eco Bonus
+       * @description energy_breakthrough: eco program gain this round
+       * @default 45
+       */
+      energy_eco_bonus: number
+      /**
+       * Oil Beneficiaries
+       * @description oil_shock: country ids that gain instead of losing
+       */
+      oil_beneficiaries?: string[]
+      /**
+       * Oil Beneficiary Bonus
+       * @description oil_shock: gain per beneficiary
+       * @default 150
+       */
+      oil_beneficiary_bonus: number
+      /**
+       * Oil Others Penalty
+       * @description oil_shock: everyone else
+       * @default -100
+       */
+      oil_others_penalty: number
+      /**
+       * Olympic Rating Bonus
+       * @description olympic_games: rating points of the most stable country
+       * @default 10
+       */
+      olympic_rating_bonus: number
+      /**
+       * Pandemic Social Cost
+       * @description pandemic: social program price this round
+       * @default 100
+       */
+      pandemic_social_cost: number
+      /**
+       * Pandemic Stability
+       * @description pandemic: stability for everyone
+       * @default -5
+       */
+      pandemic_stability: number
+      /**
+       * Protest Stability
+       * @description protest_wave: the least stable country
+       * @default -10
+       */
+      protest_stability: number
+      /**
+       * Research Discount
+       * @description science_conference: nuclear tech discount this round
+       * @default 100
+       */
+      research_discount: number
+      /**
+       * Summit Docket
+       * @description summit_un: resolutions on the docket this round
+       * @default 3
+       */
+      summit_docket: number
+    }
     /** ForeignCityView */
     ForeignCityView: {
       /** Destroyed */
@@ -1065,6 +1367,8 @@ export interface components {
       rating_score?: number | null
       /** Stability */
       stability?: number | null
+      /** Traits */
+      traits?: string[]
     }
     /** GameInfo */
     GameInfo: {
@@ -1148,6 +1452,12 @@ export interface components {
     }
     /** HostInput */
     HostInput: {
+      /**
+       * Event Replaced
+       * @description v2.1: the host pressed «Другое событие» — the round's card re-draws from its own RNG stream (GAME_RULES_2.md 8)
+       * @default false
+       */
+      event_replaced: boolean
       /**
        * Laugh Winner
        * @description Country id chosen by the host: the laugh prize in v1, the charisma of the round (+stability) in v2 — one host pick serves both versions
@@ -1342,6 +1652,8 @@ export interface components {
     Observation: {
       /** Ecology */
       ecology: number
+      /** @description v2.1: the round's event card, visible to everyone BEFORE the orders; None when the rules have no deck */
+      event?: components['schemas']['EventCardView'] | null
       /**
        * Income Forecast
        * @description Income the current indicators will earn at the end of this round, before anyone acts; foreign strikes and sanctions will move it
@@ -1378,6 +1690,8 @@ export interface components {
         | components['schemas']['ResolutionDecided']
         | components['schemas']['ResolutionBroken']
         | components['schemas']['ResolutionEffects']
+        | components['schemas']['EventCardRevealed']
+        | components['schemas']['EventCardEffect']
         | components['schemas']['RoundEnded']
       )[]
       /** Others */
@@ -1474,6 +1788,8 @@ export interface components {
       sanctioned_by: string[]
       /** Stability */
       stability?: number | null
+      /** Traits */
+      traits?: string[]
     }
     /** Params */
     Params: {
@@ -1490,6 +1806,8 @@ export interface components {
       charisma_bonus: number
       climate?: components['schemas']['ClimateParams']
       ecology: components['schemas']['Range']
+      /** @description World events deck (GAME_RULES_2.md 8); None = the mechanic is off */
+      events?: components['schemas']['EventsParams'] | null
       income: components['schemas']['IncomeCoefficients']
       /**
        * Invest Returns
@@ -1505,7 +1823,10 @@ export interface components {
       life_weights: components['schemas']['LifeWeights']
       private_pool?: components['schemas']['PrivatePoolParams']
       rating?: components['schemas']['RatingParams']
-      /** Rounds */
+      /**
+       * Rounds
+       * @description Game length; the host's choice at game start (v2.1, sprint 3)
+       */
       rounds: number
       stability?: components['schemas']['StabilityParams']
       /**
@@ -1929,6 +2250,8 @@ export interface components {
         | components['schemas']['ResolutionDecided']
         | components['schemas']['ResolutionBroken']
         | components['schemas']['ResolutionEffects']
+        | components['schemas']['EventCardRevealed']
+        | components['schemas']['EventCardEffect']
         | components['schemas']['RoundEnded']
       )[]
       orders: components['schemas']['OrderBook']
@@ -1951,6 +2274,7 @@ export interface components {
     }
     /** RoundStatus */
     RoundStatus: {
+      event?: components['schemas']['EventCardView'] | null
       /** Laugh Winner */
       laugh_winner: string | null
       /** Phase */
@@ -2198,6 +2522,12 @@ export interface components {
      */
     TraitsParams: {
       /**
+       * Agri Rating Bonus
+       * @description agri_export: rating points per 100$ of aid sent (round half up)
+       * @default 2
+       */
+      agri_rating_bonus: number
+      /**
        * Capital Cap
        * @description capital_limits: the best rating available
        * @default B
@@ -2209,6 +2539,12 @@ export interface components {
        * @default -5
        */
       eco_agenda_penalty: number
+      /**
+       * Eco Discount Percent
+       * @description eco_tradition: percent off the eco program price
+       * @default 25
+       */
+      eco_discount_percent: number
       /**
        * Electoral Dynamics Percent
        * @description electoral_cycle: dynamics factor, percent of the life change
@@ -2228,6 +2564,18 @@ export interface components {
        */
       mobilization_bomb_cost: number
       /**
+       * Price Dependence Weight
+       * @description price_dependence: share weight delta in the private pool
+       * @default -2
+       */
+      price_dependence_weight: number
+      /**
+       * Raw Dependency Multiplier
+       * @description raw_dependency: multiplier of the crisis/oil-shock deltas (GAME_RULES_2.md 9)
+       * @default 2
+       */
+      raw_dependency_multiplier: number
+      /**
        * Resource Income
        * @description resource_power: flat income bonus
        * @default 100
@@ -2239,6 +2587,18 @@ export interface components {
        * @default 50
        */
       sanction_resist_percent: number
+      /**
+       * Small Market Weight
+       * @description small_market: share weight delta in the private pool
+       * @default -1
+       */
+      small_market_weight: number
+      /**
+       * Young Economy Bonus
+       * @description young_economy: extra investment gain below the 100 % tier
+       * @default 18
+       */
+      young_economy_bonus: number
     }
     /** UiSpec */
     UiSpec: {
@@ -2443,6 +2803,35 @@ export interface operations {
       }
     }
   }
+  replace_event_api_games__game_id__event_replace_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   events_api_games__game_id__events_get: {
     parameters: {
       query: {
@@ -2487,6 +2876,8 @@ export interface operations {
             | components['schemas']['ResolutionDecided']
             | components['schemas']['ResolutionBroken']
             | components['schemas']['ResolutionEffects']
+            | components['schemas']['EventCardRevealed']
+            | components['schemas']['EventCardEffect']
             | components['schemas']['RoundEnded']
           )[]
         }
@@ -2823,6 +3214,28 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  version_api_version_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: string
+          }
         }
       }
     }

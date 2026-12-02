@@ -106,30 +106,44 @@ class ResolutionsSystem(System):
                         )
                     )
 
-        moved = _docket(ctx.approved)
-        # The host table caps the docket at two resolutions a round (6.3.1).
-        for resolution_id, target in moved[:2]:
+        moved = _docket(state, ctx)
+        # The host table caps the docket at two resolutions a round (6.3.1);
+        # v2.1: the summit_un card raises the cap for the round (GAME_RULES_2.md 8).
+        docket = 2
+        if ctx.event_card is not None and ctx.event_card.id == "summit_un":
+            p = ctx.rules.params.events
+            assert p is not None  # a card implies the deck: the loader keeps them together
+            docket = p.summit_docket
+        for resolution_id, target in moved[:docket]:
             events.extend(_decide_and_execute(state, ctx, resolution_id, target))
         return events
 
 
-def _docket(approved: dict[str, CountryOrders]) -> list[tuple[str, str | None]]:
+def _docket(state: GameState, ctx: RoundContext) -> list[tuple[str, str | None]]:
     """The docket: unique resolutions as proposed, in proposal order.
 
     A later proposal of the same resolution against a different target is a
     different item; a repeat of the same pair is one item (the first proposer
-    owns it).
+    owns it). v2.1: a country with «Дипломатическая традиция» proposes twice
+    (GAME_RULES_2.md 9) — ``resolution2`` of a country WITHOUT the trait is
+    never read: the form does not offer it, and a crafted order must not sneak
+    an extra item onto the docket.
     """
     seen: set[tuple[str, str | None]] = set()
     out: list[tuple[str, str | None]] = []
-    for o in approved.values():
-        if o.resolution is None:
-            continue
-        key = (o.resolution, o.resolution_target)
-        if key in seen:
-            continue
-        seen.add(key)
-        out.append(key)
+    for country in state.countries:
+        o = ctx.approved.get(country.id, CountryOrders())
+        proposals: list[tuple[str | None, str | None]] = [(o.resolution, o.resolution_target)]
+        if country.has("diplomatic_tradition") and ctx.rules.is_v2():
+            proposals.append((o.resolution2, o.resolution2_target))
+        for resolution_id, target in proposals:
+            if resolution_id is None:
+                continue
+            key = (resolution_id, target)
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(key)
     return out
 
 

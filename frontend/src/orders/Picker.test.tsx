@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { option } from '../test/actions'
 import { nameOf } from './names'
-import { ActionHeader, AidFields, TargetCounters, TargetToggles } from './Picker'
+import { ActionHeader, AidFields, NumberStepper, TargetCounters, TargetToggles } from './Picker'
 
 const names = { moscow: 'Москва', spb: 'Петербург', usa: 'США' }
 
@@ -298,5 +298,42 @@ describe('AidFields', () => {
       />,
     )
     expect(container.querySelectorAll('button')).toHaveLength(0)
+  })
+})
+
+describe('NumberStepper · no cap', () => {
+  it('without a max the plus side climbs and the value never goes under zero', async () => {
+    const onChange = vi.fn()
+    render(
+      <NumberStepper
+        label="Помощь"
+        noun="помощь"
+        value={95}
+        max={null}
+        step={50}
+        onChange={onChange}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Добавить помощь' }))
+    expect(onChange).toHaveBeenLastCalledWith(145)
+    const minus = screen.getByRole('button', { name: 'Убрать помощь' })
+    expect(minus.hasAttribute('disabled')).toBe(false)
+  })
+
+  it('the readout accepts a formatter', () => {
+    const onChange = vi.fn()
+    render(
+      <NumberStepper
+        label="Помощь"
+        noun="помощь"
+        value={50}
+        max={100}
+        step={50}
+        format={(v) => `${v} $`}
+        onChange={onChange}
+      />,
+    )
+    expect(screen.getByRole('status') ?? screen.getByText('50 $')).toBeTruthy()
+    expect(screen.getByText('50 $')).toBeTruthy()
   })
 })

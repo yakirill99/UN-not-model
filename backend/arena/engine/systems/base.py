@@ -14,9 +14,10 @@ from typing import Any, ClassVar, Protocol
 from numpy.random import Generator
 
 from arena.engine.events import Event
+from arena.engine.math import round_half_away as round_half_away
 from arena.engine.orders import CountryOrders, OrderBook
 from arena.engine.rng import RngFactory
-from arena.engine.rules import RuleSet
+from arena.engine.rules import EventCard, RuleSet
 from arena.engine.state import GameState
 
 
@@ -35,8 +36,15 @@ class RoundContext:
     prev_events: list[dict[str, Any]] = field(default_factory=list)
     """v2 (GAME_RULES_2.md 6): the PREVIOUS round's raw events, for the
     «Расследование удара» resolution. Empty in round one and in pure engine
-    tests; the service layer owns the game's history and passes it here.
+    tests; the service layer owns the history and passes it here.
     """
+    event_card: EventCard | None = field(default=None)
+    """v2.1 (GAME_RULES_2.md 8): the round's world event card, picked once by
+    ``resolve_round`` (deterministic in seed+round, host replacement included).
+    ``None`` when the rules have no deck: v1 and v2.0 games, and every card
+    check in the shared systems reads nothing."""
+    event_replaced: bool = field(default=False)
+    """v2.1: the host re-drew the card; the journal's reveal records it."""
 
 
 class System(Protocol):
@@ -63,17 +71,6 @@ class BaseSystem:
 
 
 SYSTEMS: dict[str, type[System]] = {}
-
-
-def round_half_away(num: int, den: int) -> int:
-    """Round ``num / den`` half away from zero — the rules' own convention.
-
-    GAME_RULES_2.md 18: «0,5 x (50 - 55) = -2,5 → -3», so +2,5 goes to 3 as well.
-    Integer arithmetic only: no float drift in a deterministic engine.
-    """
-    q, r = divmod(abs(num), den)
-    out = q + (1 if 2 * r >= den else 0)
-    return -out if num < 0 else out
 
 
 def register(name: str) -> Callable[[type[System]], type[System]]:

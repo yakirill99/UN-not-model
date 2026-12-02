@@ -115,3 +115,46 @@ describe('hexPoints', () => {
     expect(pts[0][0]).toBeCloseTo(10 + 5 * Math.cos(Math.PI / 6), 2)
   })
 })
+
+describe('hexClusters · a crowded card', () => {
+  const box = { w: 320, h: 220 }
+
+  it('a dozen cities still get one connected blob each', () => {
+    const weights = [8, ...Array.from({ length: 11 }, () => 0.3)]
+    const clusters = hexClusters(weights, box)
+    expect(clusters).toHaveLength(12)
+    for (const c of clusters) expect(c.cells.length).toBeGreaterThan(0)
+  })
+
+  it('more weight than the box can hold: every city keeps at least one cell', () => {
+    const clusters = hexClusters(
+      Array.from({ length: 24 }, () => 6),
+      box,
+    )
+    expect(clusters).toHaveLength(24)
+    expect(clusters.every((c) => c.cells.length >= 1)).toBe(true)
+  })
+})
+
+describe('hexClusters · degenerate inputs', () => {
+  const box = { w: 300, h: 200 }
+
+  it('no cities at all: no blobs', () => {
+    expect(hexClusters([], box)).toEqual([])
+  })
+
+  it('every city destroyed: one starter cell each, equal blobs', () => {
+    const clusters = hexClusters([0, 0, 0], box)
+    expect(clusters).toHaveLength(3)
+    for (const c of clusters) expect(c.cells.length).toBe(1)
+  })
+
+  it('a saturated box: the seed falls back to the centre cell', () => {
+    const clusters = hexClusters(
+      Array.from({ length: 40 }, () => 20),
+      box,
+    )
+    expect(clusters).toHaveLength(40)
+    expect(clusters.every((c) => c.cells.length >= 1)).toBe(true)
+  })
+})

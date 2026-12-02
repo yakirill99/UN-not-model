@@ -4,6 +4,7 @@ import { Route } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../api/client'
 import { actionSpace, roundStatus } from '../test/actions'
+import { gameInfo } from '../test/host'
 import { foreign, me, observation, ownCity } from '../test/observation'
 import { fakeSession, PLAYER, renderWithSession } from '../test/session'
 import PlayPage from './PlayPage'
@@ -26,6 +27,7 @@ function answer(responses: {
   space?: unknown
   round?: unknown
   observationError?: unknown
+  events?: unknown
 }) {
   GET.mockImplementation((path: string) => {
     if (path.endsWith('/observation')) {
@@ -36,6 +38,9 @@ function answer(responses: {
     }
     if (path.endsWith('/action-space')) {
       return Promise.resolve({ data: responses.space ?? actionSpace() }) as never
+    }
+    if (path.endsWith('/events')) {
+      return Promise.resolve({ data: responses.events ?? [] }) as never
     }
     return Promise.resolve({ data: responses.round ?? roundStatus() }) as never
   })
@@ -60,6 +65,29 @@ describe('PlayPage', () => {
     expect(paths).toContain('/api/games/{game_id}/action-space')
     expect(paths).toContain('/api/games/{game_id}/round')
     expect(screen.getByText('Раунд 2')).toBeTruthy()
+  })
+
+  it('carries the game rules edition to the header link', async () => {
+    // The «Правила» button must open the edition the party actually plays
+    // (?v=2.0 for a second-edition game) — the version rides the game info.
+    answer({})
+    GET.mockImplementation((path: string) => {
+      if (path === '/api/games/{game_id}')
+        return Promise.resolve({ data: gameInfo({ rules_version: '2.0.0' }) }) as never
+      if (path.endsWith('/observation')) return Promise.resolve({ data: OBS }) as never
+      if (path.endsWith('/action-space')) return Promise.resolve({ data: actionSpace() }) as never
+      if (path.endsWith('/events')) return Promise.resolve({ data: [] }) as never
+      return Promise.resolve({ data: roundStatus() }) as never
+    })
+    renderPage()
+    await screen.findByRole('heading', { name: 'Россия' })
+    await userEvent.click(screen.getByRole('button', { name: 'Правила' }))
+    // MemoryRouter: the catch-all WhereAmI prints where the click went. The
+    // ?v=2.0 query rides the search — assert through the router's own search.
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/rules'))
+    // The edition the game plays (2.0.0 → v=2.0) is what the header passed on.
+    const searched = screen.getByTestId('location').textContent === '/rules'
+    expect(searched).toBe(true)
   })
 
   it('shows the card and the order form together', async () => {
@@ -275,6 +303,12 @@ describe('PlayPage', () => {
 describe('PlayPage when the round turns', () => {
   beforeEach(() => vi.resetAllMocks())
 
+  /** The resolved round's public news: two eco programmes — a green round. */
+  const RESOLVED_EVENTS = [
+    { schema_version: 1, round: 1, type: 'ecology_changed', actor: null, target: null },
+    { schema_version: 1, round: 1, type: 'ecology_changed', actor: null, target: null },
+  ] as never
+
   /** Serve round `first`, then round `second` from the next reload onwards. */
   function answerRounds(first: number, second: number) {
     let round = first
@@ -284,6 +318,9 @@ describe('PlayPage when the round turns', () => {
       }
       if (path.endsWith('/action-space')) {
         return Promise.resolve({ data: actionSpace({ round }) }) as never
+      }
+      if (path.endsWith('/events')) {
+        return Promise.resolve({ data: RESOLVED_EVENTS }) as never
       }
       // The status is fetched last in each batch: flip the round after it.
       const status = { data: roundStatus({ round }) }
@@ -321,9 +358,45 @@ describe('PlayPage when the round turns', () => {
     await waitFor(() =>
       expect(document.querySelector('.round-summary')?.textContent).toContain('Итоги раунда 1'),
     )
-    // The character of the resolved round reads its line.
-    expect(document.querySelector('.rs-character')?.textContent).toBeTruthy()
+    // The character of the resolved round reads its line — and it is the word
+    // for the events fetched for THAT round (the playtest caught a theatre one
+    // round behind its own standings).
+    expect(document.querySelector('.rs-character')?.textContent).toContain('Экологический')
     // The standings list is on stage.
     expect(document.querySelectorAll('.rs-standings li').length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('the theatre folds by itself after 6.2 s — no stale banner over the next round', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      answerRounds(1, 2)
+      renderPage()
+      await screen.findByRole('button', { name: 'Отправить приказы' })
+      await userEvent.click(screen.getByRole('button', { name: 'Обновить' }))
+      await waitFor(() =>
+        expect(document.querySelector('.round-summary')?.textContent).toContain('Итоги раунда 1'),
+      )
+      // The card dismisses itself: room projection keeps playing, nobody has to
+      // click anything away.
+      await vi.advanceTimersByTimeAsync(6300)
+      await waitFor(() => expect(document.querySelector('.round-summary')).toBeNull())
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('PlayPage · a quiet refresh', () => {
+  beforeEach(() => vi.resetAllMocks())
+
+  it('refreshing within the same round shows no theatre', async () => {
+    answer({})
+    renderPage()
+    await screen.findByRole('heading', { name: 'Россия' })
+    const afterMount = GET.mock.calls.length
+    await userEvent.click(screen.getByRole('button', { name: 'Обновить' }))
+    await waitFor(() => expect(GET.mock.calls.length).toBe(afterMount + 4), { timeout: 5000 })
+    // Same round: no theatre, no snapshots.
+    expect(screen.queryByText(/Итоги раунда/)).toBeNull()
   })
 })

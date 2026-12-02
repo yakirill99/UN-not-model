@@ -48,6 +48,14 @@ describe('HostPanel', () => {
     expect(screen.getByRole('heading', { name: 'Раунд 1 из 6' })).toBeTruthy()
     expect(screen.getByText('приём приказов')).toBeTruthy()
     expect(screen.getByText(/Приказы отправили 0 из 2/)).toBeTruthy()
+    // A short evening party needs no timing lecture.
+    expect(screen.queryByText(/час/)).toBeNull()
+  })
+
+  it('a long party states how long it runs (v2.1 sprint 3)', () => {
+    setup({ game: gameInfo({ rounds_total: 20, current_round: 7 }) })
+    expect(screen.getByRole('heading', { name: 'Раунд 7 из 20' })).toBeTruthy()
+    expect(screen.getByText(/≈ 4–5 часов/)).toBeTruthy()
   })
 
   it('offers to resolve without waiting for everyone', () => {
@@ -152,5 +160,64 @@ describe('HostPanel', () => {
     await userEvent.click(within(screen.getByText(/Россия/).closest('tr')!).getByRole('button'))
     expect((await screen.findByRole('alert')).textContent).toBe('no country atlantis')
     expect(onChanged).not.toHaveBeenCalled()
+  })
+})
+
+describe('HostPanel · the event card (v2.1)', () => {
+  const CARD = {
+    id: 'oil_shock',
+    emoji: '🛢️',
+    title: 'Нефтяной шок',
+    description: 'Россия и Иран +150$, остальные −100$',
+    replaced: false,
+  }
+
+  it('shows the card with the veto button while it is fresh', () => {
+    setup({ status: hostStatus({ event: CARD }) })
+    expect(screen.getByText(/Событие раунда:/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Другое событие' })).toBeTruthy()
+  })
+
+  it('re-draws the card from its own stream', async () => {
+    POST.mockResolvedValue({ data: undefined } as never)
+    const onChanged = setup({ status: hostStatus({ event: CARD }) })
+    await userEvent.click(screen.getByRole('button', { name: 'Другое событие' }))
+    expect(POST).toHaveBeenCalledWith('/api/games/{game_id}/event/replace', {
+      params: { path: { game_id: 'g1' } },
+    })
+    await waitFor(() => expect(onChanged).toHaveBeenCalledOnce())
+  })
+
+  it('a failed re-draw reports the reason and keeps the old card', async () => {
+    POST.mockResolvedValue({ error: { detail: 'уже израсходовано' } } as never)
+    const onChanged = setup({ status: hostStatus({ event: CARD }) })
+    await userEvent.click(screen.getByRole('button', { name: 'Другое событие' }))
+    expect((await screen.findByRole('alert')).textContent).toBe('уже израсходовано')
+    expect(onChanged).not.toHaveBeenCalled()
+  })
+
+  it('hides the veto once the card is replaced', () => {
+    setup({ status: hostStatus({ event: { ...CARD, replaced: true } }) })
+    expect(screen.getByText(/карта заменена/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Другое событие' })).toBeNull()
+  })
+
+  it('no card, no veto: the panel stays as in v2.0', () => {
+    setup({ status: hostStatus({ event: null }) })
+    expect(screen.queryByText(/Событие раунда:/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Другое событие' })).toBeNull()
+  })
+})
+
+describe('HostPanel · v2 pick label', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    POST.mockResolvedValue({ data: RESULT } as never)
+  })
+
+  it('a v2 game calls the public vote «Харизма раунда»', () => {
+    setup({ game: gameInfo({ rules_version: '2.0.0' }) })
+    expect(screen.getAllByRole('button', { name: 'Харизма раунда' }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: 'Приз за юмор' })).toBeNull()
   })
 })

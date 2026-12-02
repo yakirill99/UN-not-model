@@ -54,3 +54,26 @@ describe('MyCountry', () => {
     expect(screen.queryByText(/Санкции/)).toBeNull()
   })
 })
+
+describe('MyCountry · v1 fields', () => {
+  it('a v1 game hides the stability and rating rows', () => {
+    render(<MyCountry me={me({ stability: null, rating: null })} />)
+    expect(screen.queryByText('Устойчивость')).toBeNull()
+    expect(screen.queryByText('Инвестиционный рейтинг')).toBeNull()
+    expect(screen.getByText('45.67 %')).toBeTruthy()
+  })
+})
+
+describe('MyCountry · one v2 row without the other', () => {
+  it('stability set, rating absent', () => {
+    render(<MyCountry me={me({ stability: 60, rating: null })} />)
+    expect(screen.getByText('Устойчивость')).toBeTruthy()
+    expect(screen.queryByText('Инвестиционный рейтинг')).toBeNull()
+  })
+
+  it('rating set, stability absent', () => {
+    render(<MyCountry me={me({ stability: null, rating: 'A' })} />)
+    expect(screen.queryByText('Устойчивость')).toBeNull()
+    expect(screen.getByText('Инвестиционный рейтинг')).toBeTruthy()
+  })
+})

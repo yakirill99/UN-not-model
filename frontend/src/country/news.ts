@@ -52,6 +52,26 @@ const RESOLUTION_WORDS: Record<string, string> = {
 }
 
 /**
+ * v2.1 (GAME_RULES_2.md 8): world event card ids in the words the room reads.
+ * The reveal carries its title in the payload; the effects only carry the id —
+ * this dictionary spells it out. An unknown id still shows as is.
+ */
+const CARD_WORDS: Record<string, string> = {
+  financial_crisis: 'Финансовый кризис',
+  investment_boom: 'Инвестиционный бум',
+  energy_breakthrough: 'Прорыв в энергетике',
+  oil_shock: 'Нефтяной шок',
+  pandemic: 'Пандемия',
+  natural_disaster: 'Стихийное бедствие',
+  summit_un: 'Саммит ООН',
+  documents_leak: 'Утечка документов',
+  protest_wave: 'Волна протестов',
+  olympic_games: 'Олимпийские игры',
+  climate_summit: 'Климатический саммит',
+  science_conference: 'Научная конференция',
+}
+
+/**
  * Round events, in the player's words. The engine already filtered out what this
  * country may not see (a nuclear strike arrives without its actor, for instance),
  * so everything here is safe to render as is.
@@ -115,7 +135,8 @@ export function describeEvent(event: AnyEvent, names: Names = {}): string {
     case 'power_changed':
       return `Смена власти в ${nameOf(names, event.target)}, бюджет урезан вдвое, устойчивость сброшена до ${event.stability_reset}`
     case 'rating_updated':
-      return `Рейтинг ${nameOf(names, event.target)} ${event.level} (${event.score} ${plural(event.score, 'балл', 'балла', 'баллов')})`
+      // plural() already carries the number: «85 баллов», «21 балл», «2 балла».
+      return `Рейтинг ${nameOf(names, event.target)} ${event.level} (${plural(event.score, 'балл', 'балла', 'баллов')})`
     case 'climate_threshold': {
       const where = nameOf(names, event.target)
       if (event.level === 'unstable')
@@ -140,6 +161,29 @@ export function describeEvent(event: AnyEvent, names: Names = {}): string {
       return `${nameOf(names, event.breaker)} нарушила мораторий ООН, −20 рейтинга, −5 устойчивости`
     case 'resolution_effects':
       return `Резолюция «${RESOLUTION_WORDS[event.resolution] ?? event.resolution}» исполнена${event.target ? `, ${nameOf(names, event.target)}` : ''}${event.amount ? `, собрано ${money(event.amount)}` : ''}`
+    case 'event_card_revealed':
+      return `Событие раунда: ${event.emoji} «${event.title}»${event.replaced ? ' — ведущий заменил карту' : ''}`
+    case 'event_card_effect': {
+      // The card's numbers are common knowledge (the whole room read the same
+      // card), so the effect line names the country/city and the move.
+      const who = nameOf(names, event.target)
+      const card = CARD_WORDS[event.card_id] ?? event.card_id
+      switch (event.effect) {
+        case 'stability':
+          return `«${card}»: устойчивость ${who} ${signed(event.delta)}`
+        case 'budget':
+          return `«${card}»: бюджет ${who} ${signed(event.delta)} $`
+        case 'development':
+          return `«${card}»: город ${who} теряет ${Math.abs(event.delta)} п.п. развития`
+        case 'rating':
+          return `«${card}»: ${who} получает ${event.delta} к оценке рейтинга`
+        case 'arsenal':
+          return `«${card}»: раскрыт арсенал ${who} — ${plural(event.delta, 'бомба', 'бомбы', 'бомб')}`
+        case 'aid_stability':
+          return `«${card}»: помощь ${who} ${money(event.amount)}, устойчивость ${signed(event.delta)}`
+      }
+      return `«${card}»: событие коснулось ${who}`
+    }
   }
 }
 

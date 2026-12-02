@@ -9,24 +9,24 @@
   },
   "winner": "usa",
   "final_life": {
-   "usa": 5568,
-   "russia": 5527,
-   "dprk": 5032,
-   "iran": 2351,
-   "france": 1650
+   "usa": 4826,
+   "russia": 4537,
+   "dprk": 4042,
+   "iran": 2103,
+   "france": 1402
   },
-  "final_ecology": 100,
+  "final_ecology": 70,
   "cities_destroyed": 7,
   "strikes": 12
  },
  "final_state": {
   "round": 7,
-  "ecology": 100,
+  "ecology": 70,
   "countries": [
    {
     "id": "russia",
     "name": "Россия",
-    "budget": 2594,
+    "budget": 2614,
     "cities": [
      {
       "id": "moscow",
@@ -34,7 +34,7 @@
       "development": 75,
       "shield": true,
       "destroyed": false,
-      "life_level": 5775
+      "life_level": 4785
      },
      {
       "id": "spb",
@@ -42,7 +42,7 @@
       "development": 75,
       "shield": true,
       "destroyed": false,
-      "life_level": 5775
+      "life_level": 4785
      },
      {
       "id": "ekaterinburg",
@@ -50,7 +50,7 @@
       "development": 60,
       "shield": true,
       "destroyed": false,
-      "life_level": 5280
+      "life_level": 4290
      },
      {
       "id": "rostov",
@@ -58,7 +58,7 @@
       "development": 60,
       "shield": false,
       "destroyed": false,
-      "life_level": 5280
+      "life_level": 4290
      }
     ],
     "nuclear_tech": true,
@@ -71,6 +71,9 @@
     "average_life_prev": null,
     "rating_score": 0,
     "rating": "C",
+    "moratorium_until": 0,
+    "inspected_until": 0,
+    "rating_penalty": 0,
     "rating_weight": 3,
     "cities_lost": 0,
     "cities_lost_this_round": 0,
@@ -84,7 +87,7 @@
    {
     "id": "usa",
     "name": "США",
-    "budget": 835,
+    "budget": 700,
     "cities": [
      {
       "id": "washington",
@@ -100,7 +103,7 @@
       "development": 105,
       "shield": false,
       "destroyed": false,
-      "life_level": 6765
+      "life_level": 5775
      },
      {
       "id": "los_angeles",
@@ -108,7 +111,7 @@
       "development": 135,
       "shield": false,
       "destroyed": false,
-      "life_level": 7755
+      "life_level": 6765
      },
      {
       "id": "chicago",
@@ -116,7 +119,7 @@
       "development": 135,
       "shield": false,
       "destroyed": false,
-      "life_level": 7755
+      "life_level": 6765
      }
     ],
     "nuclear_tech": false,
@@ -129,6 +132,9 @@
     "average_life_prev": null,
     "rating_score": 0,
     "rating": "C",
+    "moratorium_until": 0,
+    "inspected_until": 0,
+    "rating_penalty": 0,
     "rating_weight": 3,
     "cities_lost": 1,
     "cities_lost_this_round": 0,
@@ -142,7 +148,7 @@
    {
     "id": "france",
     "name": "Франция",
-    "budget": 386,
+    "budget": 341,
     "cities": [
      {
       "id": "paris",
@@ -174,7 +180,7 @@
       "development": 100,
       "shield": false,
       "destroyed": false,
-      "life_level": 6600
+      "life_level": 5610
      }
     ],
     "nuclear_tech": false,
@@ -187,6 +193,9 @@
     "average_life_prev": null,
     "rating_score": 0,
     "rating": "C",
+    "moratorium_until": 0,
+    "inspected_until": 0,
+    "rating_penalty": 0,
     "rating_weight": 3,
     "cities_lost": 3,
     "cities_lost_this_round": 0,
@@ -200,7 +209,7 @@
    {
     "id": "iran",
     "name": "Иран",
-    "budget": 453,
+    "budget": 408,
     "cities": [
      {
       "id": "tehran",
@@ -232,7 +241,7 @@
       "development": 185,
       "shield": false,
       "destroyed": false,
-      "life_level": 9405
+      "life_level": 8415
      }
     ],
     "nuclear_tech": false,
@@ -245,6 +254,9 @@
     "average_life_prev": null,
     "rating_score": 0,
     "rating": "C",
+    "moratorium_until": 0,
+    "inspected_until": 0,
+    "rating_penalty": 0,
     "rating_weight": 3,
     "cities_lost": 3,
     "cities_lost_this_round": 0,
@@ -258,7 +270,7 @@
    {
     "id": "dprk",
     "name": "КНДР",
-    "budget": 899,
+    "budget": 719,
     "cities": [
      {
       "id": "pyongyang",
@@ -266,7 +278,7 @@
       "development": 60,
       "shield": true,
       "destroyed": false,
-      "life_level": 5280
+      "life_level": 4290
      },
      {
       "id": "chongjin",
@@ -274,7 +286,7 @@
       "development": 60,
       "shield": true,
       "destroyed": false,
-      "life_level": 5280
+      "life_level": 4290
      },
      {
       "id": "nampo",
@@ -282,7 +294,7 @@
       "development": 45,
       "shield": true,
       "destroyed": false,
-      "life_level": 4785
+      "life_level": 3795
      },
      {
       "id": "kaesong",
@@ -290,7 +302,7 @@
       "development": 45,
       "shield": true,
       "destroyed": false,
-      "life_level": 4785
+      "life_level": 3795
      }
     ],
     "nuclear_tech": true,
@@ -303,6 +315,9 @@
     "average_life_prev": null,
     "rating_score": 0,
     "rating": "C",
+    "moratorium_until": 0,
+    "inspected_until": 0,
+    "rating_penalty": 0,
     "rating_weight": 3,
     "cities_lost": 0,
     "cities_lost_this_round": 0,

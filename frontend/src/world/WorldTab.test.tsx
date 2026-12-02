@@ -310,7 +310,13 @@ describe('WorldTab: strike arcs (#17)', () => {
       // blast ring on, so the mark is skipped entirely (WorldMap's guard).
       const obs = observation({
         me: me({ cities: [ownCity()] }),
-        others: [foreign({ id: 'atl', name: 'Атлантида', cities: [{ id: 'a1', name: 'Атлант', destroyed: false, life_level: 1000 }] })],
+        others: [
+          foreign({
+            id: 'atl',
+            name: 'Атлантида',
+            cities: [{ id: 'a1', name: 'Атлант', destroyed: false, life_level: 1000 }],
+          }),
+        ],
         news: [strike('usa', 'a1')],
       })
       render(<WorldTab obs={obs} gameId="g9" />)

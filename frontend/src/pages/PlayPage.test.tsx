@@ -84,9 +84,7 @@ describe('PlayPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Правила' }))
     // MemoryRouter: the catch-all WhereAmI prints where the click went. The
     // ?v=2.0 query rides the search — assert through the router's own search.
-    await waitFor(() =>
-      expect(screen.getByTestId('location').textContent).toBe('/rules'),
-    )
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/rules'))
     // The edition the game plays (2.0.0 → v=2.0) is what the header passed on.
     const searched = screen.getByTestId('location').textContent === '/rules'
     expect(searched).toBe(true)

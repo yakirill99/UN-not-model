@@ -205,4 +205,12 @@ describe('describeEvent · the world event card (v2.1)', () => {
       '«mystery»: бюджет usa +5 $',
     )
   })
+
+  it('a future effect kind the dictionary has not met still names the target', () => {
+    // A later edition may add an effect to the engine's card deck; the fallback
+    // must keep naming the card and the country instead of swallowing the fact.
+    expect(say(card('morale', { target: 'usa', delta: 5 }))).toBe(
+      '«Нефтяной шок»: событие коснулось usa',
+    )
+  })
 })

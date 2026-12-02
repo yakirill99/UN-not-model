@@ -204,6 +204,24 @@ describe('WorldTab: the city honeycomb', () => {
     // And no text lives inside the SVG anymore.
     expect(document.querySelectorAll('.citymap text')).toHaveLength(0)
   })
+
+  it('a round-one blob too small for its name renders without a label', async () => {
+    // The whole fixture starts fat (70 % development) so every city fits its
+    // label. A map of many ruins, though, shrinks every blob to one small
+    // cell: no name fits over a ruin — the label list empties out while the
+    // honeycomb itself stays drawn (each polygon is a red one-cell ruin).
+    const ruins = Array.from({ length: 80 }, (_, i) =>
+      ownCity({ id: `ruin-${i}`, destroyed: true }),
+    )
+    const obs = observation({
+      me: me({ cities: ruins }),
+      others: [foreign()],
+    })
+    const { container } = render(<WorldTab obs={obs} gameId="g9" />)
+    await screen.findByRole('button', { name: 'Россия на карте (это мы)' })
+    expect(container.querySelectorAll('.citymap-label')).toHaveLength(0)
+    expect(container.querySelectorAll('.citymap polygon').length).toBe(ruins.length)
+  })
 })
 
 describe('WorldTab: strike arcs (#17)', () => {
@@ -285,6 +303,19 @@ describe('WorldTab: strike arcs (#17)', () => {
           'Ядерные удары за раунд: 2',
         ),
       )
+    })
+
+    it('a strike at a country without atlas borders draws no mark, and does not crash', async () => {
+      // Атлантида is not in the atlas: her territory has no shape to host a
+      // blast ring on, so the mark is skipped entirely (WorldMap's guard).
+      const obs = observation({
+        me: me({ cities: [ownCity()] }),
+        others: [foreign({ id: 'atl', name: 'Атлантида', cities: [{ id: 'a1', name: 'Атлант', destroyed: false, life_level: 1000 }] })],
+        news: [strike('usa', 'a1')],
+      })
+      render(<WorldTab obs={obs} gameId="g9" />)
+      await waitFor(() => expect(document.querySelector('.world-map')).toBeTruthy())
+      expect(document.querySelector('.world-map .strike-group')).toBeNull()
     })
 
     it('while the whole field is level the card says no place was played for', async () => {

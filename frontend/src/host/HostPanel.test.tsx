@@ -188,6 +188,14 @@ describe('HostPanel · the event card (v2.1)', () => {
     await waitFor(() => expect(onChanged).toHaveBeenCalledOnce())
   })
 
+  it('a failed re-draw reports the reason and keeps the old card', async () => {
+    POST.mockResolvedValue({ error: { detail: 'уже израсходовано' } } as never)
+    const onChanged = setup({ status: hostStatus({ event: CARD }) })
+    await userEvent.click(screen.getByRole('button', { name: 'Другое событие' }))
+    expect((await screen.findByRole('alert')).textContent).toBe('уже израсходовано')
+    expect(onChanged).not.toHaveBeenCalled()
+  })
+
   it('hides the veto once the card is replaced', () => {
     setup({ status: hostStatus({ event: { ...CARD, replaced: true } }) })
     expect(screen.getByText(/карта заменена/)).toBeTruthy()

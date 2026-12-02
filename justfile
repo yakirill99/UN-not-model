@@ -118,6 +118,14 @@ seed-demo *args:
 smoke base="http://localhost:8000" *args:
     cd backend && uv run python -m arena.smoke --base {{base}} {{args}}
 
+# The same smoke against the PROD stand (compose.prod.yaml): nginx publishes
+# 8080 (ARENA_HTTP_PORT), and api/db stay network-internal — so the smoke goes
+# through the same door the players use, cookie and all. The 2026-12-01
+# incident: `just smoke` after `docker compose up` timed out against :8000,
+# because nothing publishes :8000 in the prod stack.
+smoke-prod *args:
+    cd backend && ARENA_SMOKE_BASE="http://localhost:{{env_var_or_default('ARENA_HTTP_PORT', '8080')}}" uv run python -m arena.smoke {{args}}
+
 # --- frontend (sprint 5) ------------------------------------------------------
 # Vite dev server on http://localhost:5173 (and http://<ip>:5173 for phones); /api -> :8000
 web:

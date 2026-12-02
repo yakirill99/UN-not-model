@@ -99,6 +99,42 @@ describe('feed · what the room may learn', () => {
     expect(e.text).toContain('США')
     expect(e.text).toContain('Россия')
   })
+
+  it('spells the world event card and its effect for the projector (v2.1)', () => {
+    const reveal = line(
+      event({
+        type: 'event_card_revealed',
+        card_id: 'oil_shock',
+        emoji: '🛢️',
+        title: 'Нефтяной шок',
+      }),
+    )
+    expect(reveal.text).toBe('Событие раунда: 🛢️ «Нефтяной шок»')
+    const replaced = line(
+      event({
+        type: 'event_card_revealed',
+        card_id: 'oil_shock',
+        emoji: '🛢️',
+        title: 'Нефтяной шок',
+        replaced: true,
+      }),
+    )
+    expect(replaced.text).toContain('карта заменена')
+
+    const effect = line(
+      event({
+        type: 'event_card_effect',
+        card_id: 'oil_shock',
+        target: 'russia',
+        delta: -300,
+      }),
+    )
+    expect(effect.text).toBe('Событие «oil_shock»: Россия −300')
+    const gain = line(
+      event({ type: 'event_card_effect', card_id: 'oil_shock', target: 'usa', delta: 150 }),
+    )
+    expect(gain.text).toBe('Событие «oil_shock»: США +150')
+  })
 })
 
 describe('feed · wording', () => {

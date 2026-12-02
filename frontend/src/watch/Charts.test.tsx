@@ -73,6 +73,16 @@ describe('LifeChart', () => {
     const after = svgOf(container).querySelectorAll('.recharts-line').length
     expect(after).toBeLessThan(before)
   })
+
+  it('a second click brings the country back — toggle, not one-way hiding', async () => {
+    const series = lifeLines(playedLog())
+    const { container } = render(<LifeChart series={series} />)
+    const before = svgOf(container).querySelectorAll('.recharts-line').length
+    await userEvent.click(screen.getByText('Россия'))
+    await userEvent.click(screen.getByText('Россия'))
+    const restored = svgOf(container).querySelectorAll('.recharts-line').length
+    expect(restored).toBe(before)
+  })
 })
 
 describe('DeedsChart', () => {

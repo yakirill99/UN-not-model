@@ -1,11 +1,25 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import RulesPage from './RulesPage'
 import WhereAmI from '../test/WhereAmI'
 import rulesV1 from '../rules/rules-v1.0.json'
 import rulesV2 from '../rules/rules-v2.0.json'
+
+// vi.mock is hoisted to the top level: a later edition may add an action the
+// display order has never heard of; the leftover branch must keep it visible
+// instead of silently dropping it from the table.
+vi.mock('../rules/rules-v2.0.json', async (importOriginal) => {
+  const real = (await importOriginal()) as typeof rulesV2
+  const v2 = structuredClone(real)
+  v2.actions.teleport = {
+    title: 'Организовать телепорт',
+    cost: 100,
+    effect: { development: 5 },
+  } as typeof v2.actions.invest
+  return { default: v2 }
+})
 
 describe('RulesPage', () => {
   it('shows the rules version and the numbers the engine enforces', () => {
@@ -148,5 +162,17 @@ describe('RulesPage · v2 edition', () => {
     expect(text).toContain('до 1 на город цели') // strike per target city
     expect(text).toContain('шаг 50 $') // aid step
     expect(text).toContain('Социальная программа') // v2-only action
+  })
+  it('a future action unknown to the display order still lands in the table', () => {
+    // The vi.mock above plants `teleport` into the v2 book: an action this
+    // page's display order has never heard of. It must still show up in the
+    // actions table (after the known ones), not be silently dropped.
+    const { container } = render(
+      <MemoryRouter initialEntries={['/rules?v=2.0']}>
+        <RulesPage />
+      </MemoryRouter>,
+    )
+    expect(container.textContent).toContain('Организовать телепорт')
+    expect(container.textContent).toContain('Социальная программа')
   })
 })

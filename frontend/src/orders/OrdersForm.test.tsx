@@ -630,6 +630,66 @@ describe('OrdersForm · diminishing investment returns (v2)', () => {
     expect(screen.getAllByText(/70 % → \+15/).length).toBe(2)
   })
 
+  it('a developed city reads the second tier, a topped-out one the open tier', () => {
+    // The whole point of diminishing returns: the SAME action pays less as the
+    // city grows. The row must follow the city into the next bracket.
+    const developed = observation({
+      me: me({ cities: [ownCity({ development: 105 }), ownCity({ id: 'spb', development: 160 })] }),
+      others: [foreign()],
+    })
+    render(
+      <OrdersForm
+        gameId="g1"
+        space={actionSpace({
+          actions: {
+            ...actionSpace().actions,
+            invest: option({
+              ...actionSpace().actions.invest,
+              gain_tiers: [
+                { up_to: 100, gain: 15 },
+                { up_to: 150, gain: 10 },
+                { up_to: null, gain: 5 },
+              ],
+            }),
+          },
+        })}
+        observation={developed}
+        onSubmitted={vi.fn()}
+      />,
+    )
+    expect(screen.getByText(/105 % → \+10/)).toBeTruthy()
+    expect(screen.getByText(/160 % → \+5/)).toBeTruthy()
+  })
+
+  it('a city past every bound tier in a table without an open one shows no note', () => {
+    // A rules edition that ends its tiers without the open {up_to: null} row:
+    // invest no longer regains anything there, and the row must not promise a gain.
+    const developed = observation({
+      me: me({ cities: [ownCity({ development: 155 })] }),
+      others: [foreign()],
+    })
+    const { container } = render(
+      <OrdersForm
+        gameId="g1"
+        space={actionSpace({
+          actions: {
+            ...actionSpace().actions,
+            invest: option({
+              ...actionSpace().actions.invest,
+              gain_tiers: [
+                { up_to: 100, gain: 15 },
+                { up_to: 150, gain: 10 },
+              ],
+            }),
+          },
+        })}
+        observation={developed}
+        onSubmitted={vi.fn()}
+      />,
+    )
+    expect(/→ \+/.test(container.textContent ?? '')).toBe(false)
+  })
+
   it('shows no gain note in v1 games (no tiers)', () => {
     setup()
     expect(screen.queryByText(/→ \+/)).toBeNull()

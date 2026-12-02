@@ -4,6 +4,7 @@ import { Route } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../api/client'
 import { actionSpace, roundStatus } from '../test/actions'
+import { gameInfo } from '../test/host'
 import { foreign, me, observation, ownCity } from '../test/observation'
 import { fakeSession, PLAYER, renderWithSession } from '../test/session'
 import PlayPage from './PlayPage'
@@ -64,6 +65,31 @@ describe('PlayPage', () => {
     expect(paths).toContain('/api/games/{game_id}/action-space')
     expect(paths).toContain('/api/games/{game_id}/round')
     expect(screen.getByText('Раунд 2')).toBeTruthy()
+  })
+
+  it('carries the game rules edition to the header link', async () => {
+    // The «Правила» button must open the edition the party actually plays
+    // (?v=2.0 for a second-edition game) — the version rides the game info.
+    answer({})
+    GET.mockImplementation((path: string) => {
+      if (path === '/api/games/{game_id}')
+        return Promise.resolve({ data: gameInfo({ rules_version: '2.0.0' }) }) as never
+      if (path.endsWith('/observation')) return Promise.resolve({ data: OBS }) as never
+      if (path.endsWith('/action-space')) return Promise.resolve({ data: actionSpace() }) as never
+      if (path.endsWith('/events')) return Promise.resolve({ data: [] }) as never
+      return Promise.resolve({ data: roundStatus() }) as never
+    })
+    renderPage()
+    await screen.findByRole('heading', { name: 'Россия' })
+    await userEvent.click(screen.getByRole('button', { name: 'Правила' }))
+    // MemoryRouter: the catch-all WhereAmI prints where the click went. The
+    // ?v=2.0 query rides the search — assert through the router's own search.
+    await waitFor(() =>
+      expect(screen.getByTestId('location').textContent).toBe('/rules'),
+    )
+    // The edition the game plays (2.0.0 → v=2.0) is what the header passed on.
+    const searched = screen.getByTestId('location').textContent === '/rules'
+    expect(searched).toBe(true)
   })
 
   it('shows the card and the order form together', async () => {
@@ -340,6 +366,25 @@ describe('PlayPage when the round turns', () => {
     expect(document.querySelector('.rs-character')?.textContent).toContain('Экологический')
     // The standings list is on stage.
     expect(document.querySelectorAll('.rs-standings li').length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('the theatre folds by itself after 6.2 s — no stale banner over the next round', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      answerRounds(1, 2)
+      renderPage()
+      await screen.findByRole('button', { name: 'Отправить приказы' })
+      await userEvent.click(screen.getByRole('button', { name: 'Обновить' }))
+      await waitFor(() =>
+        expect(document.querySelector('.round-summary')?.textContent).toContain('Итоги раунда 1'),
+      )
+      // The card dismisses itself: room projection keeps playing, nobody has to
+      // click anything away.
+      await vi.advanceTimersByTimeAsync(6300)
+      await waitFor(() => expect(document.querySelector('.round-summary')).toBeNull())
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

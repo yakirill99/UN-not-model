@@ -13,11 +13,11 @@ import rulesV2 from '../rules/rules-v2.0.json'
 vi.mock('../rules/rules-v2.0.json', async (importOriginal) => {
   const real = (await importOriginal()) as typeof rulesV2
   const v2 = structuredClone(real)
-  v2.actions.teleport = {
+  ;(v2.actions as Record<string, unknown>).teleport = {
     title: 'Организовать телепорт',
     cost: 100,
     effect: { development: 5 },
-  } as typeof v2.actions.invest
+  }
   return { default: v2 }
 })
 

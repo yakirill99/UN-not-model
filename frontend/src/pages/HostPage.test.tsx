@@ -114,6 +114,7 @@ describe('HostPage', () => {
     await screen.findByRole('button', { name: 'Подвести итоги раунда 1' })
     GET.mockClear()
     await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги раунда 1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги' }))
     await waitFor(() => expect(GET).toHaveBeenCalledTimes(3))
   })
 
@@ -204,6 +205,7 @@ describe('HostPage · the round theatre', () => {
         return Promise.resolve({ data: gameInfo() }) as never
       })
       await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги раунда 1' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги' }))
       // The theatre stands for the round that just resolved.
       await screen.findByText('Итоги раунда 1', {}, { timeout: 5000 })
       // The show runs 6.2s, then the theatre unmounts itself.
@@ -231,6 +233,7 @@ describe('HostPage · the round theatre', () => {
       return Promise.resolve({ data: gameInfo() }) as never
     })
     await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги раунда 1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги' }))
     await waitFor(() => expect(GET).toHaveBeenCalledTimes(6), { timeout: 5000 })
     // The record has no state — the theatre has nothing to stand on.
     expect(screen.queryByText(/Итоги раунда/)).toBeNull()
@@ -254,6 +257,7 @@ describe('HostPage · the theatre without history', () => {
       return Promise.resolve({ data: gameInfo() }) as never
     })
     await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги раунда 1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги' }))
     await waitFor(() => expect(GET).toHaveBeenCalledTimes(6), { timeout: 5000 })
     expect(screen.queryByText(/Итоги раунда/)).toBeNull()
   })

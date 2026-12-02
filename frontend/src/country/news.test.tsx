@@ -78,9 +78,9 @@ describe('describeEvent', () => {
 })
 
 describe('News', () => {
-  it('says the round is still quiet', () => {
+  it('says the round is quiet', () => {
     render(<News news={[]} />)
-    expect(screen.getByText('Пока ничего не произошло.')).toBeTruthy()
+    expect(screen.getByText('Тихий раунд')).toBeTruthy()
   })
 
   it('lists every event', () => {

@@ -35,7 +35,11 @@ function setup(over: { game?: ReturnType<typeof gameInfo>; status?: RoundStatus 
   return onChanged
 }
 
-const resolveButton = () => screen.getByRole('button', { name: 'Подвести итоги раунда 1' })
+// D4.4: кнопка опасного действия сначала открывает подтверждение
+async function clickResolve(label: string) {
+  await userEvent.click(screen.getByRole('button', { name: label }))
+  await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги' }))
+}
 
 describe('HostPanel', () => {
   beforeEach(() => {
@@ -71,7 +75,7 @@ describe('HostPanel', () => {
 
   it('resolves the round the host sees, not the one the server may have moved to', async () => {
     setup({ game: gameInfo({ current_round: 3 }), status: hostStatus({ round: 3 }) })
-    await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги раунда 3' }))
+    await clickResolve('Подвести итоги раунда 3')
     expect(POST).toHaveBeenCalledWith('/api/games/{game_id}/rounds/{number}/resolve', {
       params: { path: { game_id: 'g1', number: 3 } },
     })
@@ -79,7 +83,7 @@ describe('HostPanel', () => {
 
   it('reports the result and the standings', async () => {
     const onChanged = setup()
-    await userEvent.click(resolveButton())
+    await clickResolve('Подвести итоги раунда 1')
     expect(await screen.findByText(/Раунд 1 завершён: событий 12/)).toBeTruthy()
     expect(screen.getByText(/Следующий раунд — 2/)).toBeTruthy()
     expect(screen.getByText('60.00 %')).toBeTruthy()
@@ -91,7 +95,7 @@ describe('HostPanel', () => {
       data: { ...RESULT, round: 6, next_round: null, finished: true },
     } as never)
     setup({ game: gameInfo({ current_round: 6 }), status: hostStatus({ round: 6 }) })
-    await userEvent.click(screen.getByRole('button', { name: 'Подвести итоги раунда 6' }))
+    await clickResolve('Подвести итоги раунда 6')
     expect(await screen.findByText(/Это был последний раунд/)).toBeTruthy()
     expect(screen.queryByText(/Следующий раунд/)).toBeNull()
   })
@@ -100,7 +104,7 @@ describe('HostPanel', () => {
     let resolve!: (v: unknown) => void
     POST.mockReturnValue(new Promise((r) => (resolve = r)) as never)
     setup()
-    await userEvent.click(resolveButton())
+    await clickResolve('Подвести итоги раунда 1')
     expect(screen.getByRole('button', { name: 'Подводим итоги…' })).toHaveProperty('disabled', true)
     resolve({ data: RESULT })
     await waitFor(() => expect(screen.getByText(/Раунд 1 завершён/)).toBeTruthy())
@@ -112,7 +116,7 @@ describe('HostPanel', () => {
       error: { detail: 'round 1 is already resolved; current round is 2' },
     } as never)
     const onChanged = setup()
-    await userEvent.click(resolveButton())
+    await clickResolve('Подвести итоги раунда 1')
     expect((await screen.findByRole('alert')).textContent).toBe(
       'round 1 is already resolved; current round is 2',
     )

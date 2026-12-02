@@ -1351,3 +1351,86 @@ label.row.inline input[type='checkbox'] {
   border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--fg) 6%, transparent);
 }
+
+/* --- D4: состояния §6 контракта ------------------------------------------ */
+/* Скелетон загрузки: линии --hairline, никакой спиннер-анимации. */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3) 0;
+}
+.skeleton-row {
+  display: block;
+  height: 1em;
+  border-radius: var(--r-1);
+  background: var(--hairline);
+  animation: skeleton-pulse 1.6s var(--ease) infinite;
+}
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-row {
+    animation: none;
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  padding: 0;
+}
+/* Пустое состояние: строка смысла + одно действие. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-3);
+  border: var(--line) solid var(--hairline);
+  border-radius: var(--r-1);
+  background: var(--paper-sunken);
+}
+.empty-title {
+  margin: 0;
+  font-family: var(--font-doc);
+  font-size: var(--t-lg);
+}
+/* Фокус с клавиатуры: единственный глобальный outline-режим (§6). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Опасное действие: подтверждение в <dialog>. */
+dialog.confirm {
+  border: var(--line) solid var(--hairline);
+  border-radius: var(--r-1);
+  padding: var(--s-6);
+  box-shadow: var(--shadow-pop); /* единственная работа этой тени (§4.3) */
+  background: var(--paper-raised);
+}
+dialog.confirm::backdrop {
+  background: rgb(22 32 43 / 0.35);
+}
+dialog.confirm h2 {
+  font-size: var(--t-lg);
+}
+dialog.confirm .row {
+  justify-content: flex-end;
+}
+/* Подтверждаемая кнопка: сургучная печать вместо «залитой» — сигнал опасности. */
+button.danger {
+  background: var(--stamp);
+  color: var(--paper);
+}

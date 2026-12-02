@@ -6,6 +6,7 @@ import HostPanel from '../host/HostPanel'
 import Dashboard from '../watch/Dashboard'
 import { averageLifeHundredths, type GameLog } from '../watch/core'
 import Header from './Header'
+import { Skeleton } from '../ui/States'
 import RoundSummary from '../world/RoundSummary'
 
 /** Host home: codes, submissions and round resolution (#60). */
@@ -98,6 +99,8 @@ export default function HostPage() {
           {error}
         </p>
       )}
+
+      {!game && !error && <Skeleton rows={4} />}
 
       {game && (
         <div className="stack">

@@ -1,3 +1,4 @@
+import { ConfirmDialog, useConfirm } from '../ui/States'
 import { useState } from 'react'
 import { api, errorMessage, type GameInfo, type RoundResult, type RoundStatus } from '../api/client'
 import { allSubmitted, phaseText, resolvableRound, submittedCount, teams, type Team } from './core'
@@ -35,6 +36,7 @@ export default function HostPanel({
 }) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const { confirming, open: askConfirm, close: cancelConfirm } = useConfirm()
   const [busy, setBusy] = useState(false)
 
   const list: Team[] = teams(game, status)
@@ -139,9 +141,22 @@ export default function HostPanel({
             : 'Итоги уже подводятся, обновите страницу.'}
         </p>
       ) : (
-        <button type="button" onClick={() => void resolve(round)} disabled={busy}>
-          {busy ? 'Подводим итоги…' : `Подвести итоги раунда ${round}`}
-        </button>
+        <>
+          <button type="button" onClick={askConfirm} disabled={busy}>
+            {busy ? 'Подводим итоги…' : `Подвести итоги раунда ${round}`}
+          </button>
+          <ConfirmDialog
+            open={confirming}
+            title={`Подвести итоги раунда ${round}?`}
+            body="Раунд завершится для всех: приказы, отправленные после, не попадут в него. Вернуть открытый раунд нельзя."
+            confirmLabel="Подвести итоги"
+            onCancel={cancelConfirm}
+            onConfirm={() => {
+              cancelConfirm()
+              void resolve(round)
+            }}
+          />
+        </>
       )}
 
       {result && (

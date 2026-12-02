@@ -9,7 +9,7 @@ money, arsenals, shields. These tests pin the v2 contracts from GAME_RULES_2.md:
 * the capital pool follows the planet: no ecology — no private money, and the
   jitter never lets the payouts exceed the pool (§5, §7);
 * the standings score is exactly the public formula of §16:
-  итоговый счёт = средний УЖ + 0.2 × устойчивость − 10 × смены власти;
+  итоговый счёт = средний УЖ + 0.2 x устойчивость - 10 x смены власти;
 * the whole round is reproducible: the same seed resolves to the same world.
 """
 
@@ -40,7 +40,7 @@ def test_v21_state_stays_valid_and_bounded(case, seed: int) -> None:
     assert RULES_V21.params.ecology.min <= new.ecology <= RULES_V21.params.ecology.max
     for c in new.countries:
         assert 0 <= c.stability <= 100, "stability is a 0-100 gauge (GAME_RULES_2.md 4)"
-        assert 0 <= c.powers_lost
+        assert c.powers_lost >= 0
         assert c.rating in "ABCDE" and c.rating_weight >= 1
         assert c.budget >= 0
     assert all(e.round == case[0].round for e in events)
@@ -72,7 +72,7 @@ def test_v21_power_change_is_counted_and_resets_stability(case, seed: int) -> No
 @given(states_with_orders_v21(), st.integers(0, 2**31))
 def test_v21_capital_follows_the_planet_and_never_overpays(case, seed: int) -> None:
     state, _ = case
-    new, events = _resolve(case, seed)
+    _new, events = _resolve(case, seed)
     invested = [e for e in events if isinstance(e, PrivateInvestmentsCredited)]
     if state.ecology == 0:
         # §7: ecological collapse — private capital disappears for everyone.

@@ -25,8 +25,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from arena.db.models import Game, Player
-from arena.engine.state import GameState, score_of
+from arena.db.models import Game
+from arena.engine.state import score_of
 from arena.services.auth import new_code
 from arena.services.errors import NotFound
 from arena.services.games import get_game, load_state, rules_of
@@ -65,9 +65,7 @@ async def hall_view(session: AsyncSession, token: str) -> HallOut:
     state = await load_state(session, game.id)
     rules = rules_of(game)
     major = int(rules.version.split(".")[0])
-    humans = [
-        p for p in sorted(game.players, key=lambda p: p.country_id) if p.kind != "bot"
-    ]
+    humans = [p for p in sorted(game.players, key=lambda p: p.country_id) if p.kind != "bot"]
     join_code = humans[0].join_code if humans else ""
     ordered = sorted(state.countries, key=lambda c: -score_of(c, major))
     return HallOut(

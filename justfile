@@ -168,11 +168,15 @@ openapi:
 # --- production (docker compose + туннель) -----------------------------------
 PROD := "-f compose.prod.yaml --env-file .env.prod"
 
-# Собрать и поднять db+api+web; nginx слушает ARENA_HTTP_PORT (8080)
+# Собрать и поднять db+api+web; nginx слушает ARENA_HTTP_PORT (8080).
+# Версию штампует scripts/prod-up.sh (v0.5.0-38-g77687c1) — она попадает в бейдж
+# UI, GET /api/version и тег образа. Прямой `docker compose up --build` без
+# APP_VERSION соберёт образ с голым semver из VERSION и тегом `manual`
+# (инцидент 2026-12-02: «версия слетела» — рецепт звал compose в обход скрипта).
 prod-up:
-    docker compose {{PROD}} up -d --build
+    bash scripts/prod-up.sh
     docker compose {{PROD}} exec api alembic upgrade head
-    @echo "готово: http://localhost:8080/readyz"
+    @echo "готово: http://localhost:8080/readyz — сборка: curl -s http://localhost:8080/api/version"
 
 # Остановить (данные остаются в томе pgdata)
 prod-down:

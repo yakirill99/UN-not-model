@@ -17,7 +17,7 @@ export default function NewGamePage() {
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [rules, setRules] = useState<'v1.0' | 'v2.0' | 'v2.1'>('v1.0')
-  const [scenario, setScenario] = useState<'smolny' | 'equal'>('smolny')
+  const [scenario, setScenario] = useState<'smolny' | 'equal' | 'world40'>('smolny')
   // v2.1 sprint 3: game length is the host's knob (PLAN_v2.1.md §6). 6 is the
   // rules' default — an evening; 20 is the tournament evening.
   const [roundsLen, setRoundsLen] = useState(6)
@@ -132,12 +132,18 @@ export default function NewGamePage() {
           Сценарий
           <select
             value={scenario}
-            onChange={(e) => setScenario(e.target.value as 'smolny' | 'equal')}
+            onChange={(e) => setScenario(e.target.value as 'smolny' | 'equal' | 'world40')}
           >
             <option value="smolny">Смольный (как в 2026 году)</option>
             <option value="equal">Равные условия</option>
+            <option value="world40">Большой мир — 40 стран</option>
           </select>
         </label>
+        <p className="muted">
+          {scenario === 'world40'
+            ? '40 стран — 40 слотов игроков с кодами входа: турнирный формат из правил 2.1.'
+            : 'Каждая страна — слот игрока со своим кодом входа.'}
+        </p>
         <label>
           Длина партии
           <select value={roundsLen} onChange={(e) => setRoundsLen(Number(e.target.value))}>

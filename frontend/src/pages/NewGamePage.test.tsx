@@ -96,6 +96,18 @@ describe('NewGamePage', () => {
     })
   })
 
+  it('offers the 40-country tournament scenario and sends it (правила 2.1)', async () => {
+    POST.mockResolvedValue({ data: CREATED } as never)
+    setup()
+    await userEvent.selectOptions(screen.getByLabelText('Сценарий'), 'world40')
+    // The hint explains what a big world means before the host commits.
+    expect(screen.getByText(/40 слотов игроков/)).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Создать' }))
+    expect(POST.mock.calls[0][1]).toMatchObject({
+      body: { scenario: 'world40', bots: expect.any(Array) },
+    })
+  })
+
   it('the tech-round select rides to the API as a rules override', async () => {
     POST.mockResolvedValue({ data: CREATED } as never)
     setup()

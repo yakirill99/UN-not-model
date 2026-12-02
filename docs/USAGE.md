@@ -40,12 +40,12 @@ just check
 
 Рецепт `check` гоняет всё, что гоняет CI: **lint** (ruff check + ruff format --check),
 **typecheck** (mypy), **test** (pytest), **web-lint** (oxlint), **web-coverage** и
-**web-build** (vitest + tsc + vite). Ожидания на момент D9:
+**web-build** (vitest + tsc + vite). Ожидания после спринта «40 стран + версия»:
 
 | Гейт | Ожидание |
 |---|---|
-| pytest | `316 passed, 1 deselected` |
-| vitest | `Test Files 50 passed (50)`, `Tests 623 passed (623)` |
+| pytest | `330 passed, 1 deselected` |
+| vitest | `Test Files 50 passed (50)`, `Tests 624 passed (624)` |
 | mypy | `Success: no issues found` |
 | ruff / oxlint / prettier | без ошибок |
 | vite build | `✓ built` |
@@ -66,12 +66,27 @@ cp -n .env.prod.example .env.prod            # один раз; переменн
 just prod-up
 ```
 
-`prod-up` делает три вещи: `docker compose -f compose.prod.yaml --env-file .env.prod
-up -d --build` (собирает `world-arena-prod-api` из `backend/Dockerfile` и
-`world-arena-prod-web` из `frontend/Dockerfile`, поднимает `postgres:17-alpine`),
-затем накатывает миграции (`alembic upgrade head`) и печатает адрес стенда:
-**http://localhost:8080**. Пересборка после мелкого коммита занимает секунды — слои
-кэшируются, пересобирается только изменившееся.
+`prod-up` делает три вещи: вызывает `scripts/prod-up.sh`, который штампует
+**git-версию сборки** — `v0.5.0-38-g77687c1` (semver + номер коммита + короткий
+хеш, плюс `-dirty` для незакоммиченных правок) — и передаёт её в compose как
+`APP_VERSION`; затем compose собирает `world-arena-prod-api` из
+`backend/Dockerfile` и `world-arena-prod-web` из `frontend/Dockerfile`,
+поднимает `postgres:17-alpine` и тегирует образы версией
+(`world-arena-prod-api:v0.5.0-…`); после этого рецепт накатывает миграции
+(`alembic upgrade head`) и печатает адрес стенда: **http://localhost:8080**.
+Пересборка после мелкого коммита занимает секунды — слои кэшируются,
+пересобирается только изменившееся.
+
+Версия сборки видна в трёх местах: бейдж в правом верхнем углу UI, ответ
+`GET /api/version` и тег docker-образа. Проверка после подъёма:
+
+```bash
+curl -s http://localhost:8080/api/version   # {"version":"v0.5.0-38-g77687c1",...}
+```
+
+Голый `v0.5.0` без хеша или тег образа `manual` означают, что сборка прошла
+мимо `scripts/prod-up.sh` (прямой `docker compose up --build` — рабочая, но
+«безымянная» запасная дорожка; см. инцидент 2026-12-02 в таблице ниже).
 
 ## 5. Проверить, что живой стек действительно жив
 
@@ -99,6 +114,7 @@ just prod-codes                                              # список па
 | Симптом | Причина | Лечение |
 |---|---|---|
 | `required variable ARENA_JWT_SECRET is missing a value` при `docker compose ps` | команда запущена **без** `--env-file .env.prod` | добавлять флаг к каждой прямой compose-команде либо пользоваться рецептами `just prod-*` — они подставляют его сами |
+| бейдж показывает голый `v0.5.0` без хеша, образ тегирован `manual` | сборка прошла мимо `scripts/prod-up.sh`: `APP_VERSION` не задан, образ откатился к semver из `VERSION` (инцидент 2026-12-02) | поднимать через `just prod-up`; проверка — `curl -s localhost:8080/api/version`; проводку охраняет тест `tests/api/test_version_pipeline.py` |
 | ruff: `RUF002 ambiguous × / −` в докстринге | в докстрингах проекта принят ASCII: `0.2 x устойчивость - 10 x смены власти` (как в `arena/engine/state.py`) | писать `x` и `-`, типографские `×`/`−` оставлять текстам правил, не коду |
 | ruff: `F401 imported but unused` после рефакторинга | импорт остался, когда код переехал | `just fmt` + следить, что `just check` гоняет lint, а не только тесты |
 | `vitest` зелёный, а `just check` красный | прогнаны не все гейты | всегда полный `just check` перед пушем |

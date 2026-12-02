@@ -16,6 +16,13 @@ class ScenarioError(ValueError):
     """Scenario file cannot be loaded or is inconsistent."""
 
 
+# The arena's seat count: one country = one player slot with its own join code.
+# world40.yaml fills it completely; a scenario with more is a balance mistake,
+# not a hosting plan — the «Мир» screen, the team table and the standings are
+# sized for this ceiling (правила 2.1, «каталог стран»).
+MAX_COUNTRIES = 40
+
+
 class Scenario(ArenaModel):
     id: str
     title: str = ""
@@ -27,6 +34,18 @@ class Scenario(ArenaModel):
         # GameState enforces the same invariants; validating here gives the error
         # the scenario's file name instead of a state dump.
         GameState(round=1, ecology=self.ecology, countries=self.countries)
+        return self
+
+    @model_validator(mode="after")
+    def _country_cap(self) -> Scenario:
+        # 40 is the arena ceiling: a bigger scenario would create more join
+        # codes than the screens can seat, so it fails at load, not at the
+        # tournament.
+        if len(self.countries) > MAX_COUNTRIES:
+            raise ValueError(
+                f"scenario has {len(self.countries)} countries; "
+                f"the arena seats at most {MAX_COUNTRIES}"
+            )
         return self
 
     @model_validator(mode="after")

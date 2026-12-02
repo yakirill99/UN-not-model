@@ -545,4 +545,153 @@ describe('OrdersForm when the action space changes under it', () => {
     expect(screen.getByText(/Потрачено 150 \$ из/)).toBeTruthy()
     expect(screen.getByText(/Бомбы 1 из 1/)).toBeTruthy()
   })
+
+  describe('OrdersForm · v2 extras', () => {
+    beforeEach(() => {
+      vi.resetAllMocks()
+      PUT.mockResolvedValue({ data: {} } as never)
+    })
+
+    const v2Space = () => {
+      const base = actionSpace()
+      return actionSpace({
+        un: true,
+        actions: {
+          ...base.actions,
+          social_program: option({
+            id: 'social_program',
+            cost: 300,
+            ui: { title: 'Запустить социальную программу', emoji: '🏠', description: '' },
+          }),
+        },
+      })
+    }
+
+    it('a v2 space with «un» renders the Security Council panel on the same form', () => {
+      setup(v2Space())
+      expect(screen.getByRole('region', { name: 'Совет Безопасности ООН' })).toBeTruthy()
+      // v1 space: no panel.
+      const { container } = render(
+        <OrdersForm gameId="g1" space={actionSpace()} observation={OBS} onSubmitted={vi.fn()} />,
+      )
+      expect(container.querySelector('.un-panel')).toBeNull()
+    })
+
+    it('the social programme is a plain checkbox and rides in the draft', async () => {
+      const onSubmitted = vi.fn()
+      setup(v2Space(), onSubmitted)
+      const box = screen.getByRole('checkbox', {
+        name: 'Запустить в этом раунде',
+      }) as HTMLInputElement
+      expect(box.checked).toBe(false)
+      await userEvent.click(box)
+      expect(box.checked).toBe(true)
+    })
+  })
+})
+
+describe('OrdersForm · UN panel patching', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    PUT.mockResolvedValue({ data: {} } as never)
+  })
+
+  it('choosing a resolution inside the panel lands in the form draft', async () => {
+    const base = actionSpace()
+    setup(actionSpace({ un: true, actions: { ...base.actions } }))
+    const menu = (await screen.findAllByRole('combobox'))[0] as HTMLSelectElement
+    await userEvent.selectOptions(menu, 'moratorium')
+    expect(menu.value).toBe('moratorium')
+    expect(
+      screen.getByText('Запрещает производить бомбы и разрабатывать технологию, 2 раунда'),
+    ).toBeTruthy()
+  })
+})
+
+describe('OrdersForm · diminishing investment returns (v2)', () => {
+  it('prints the gain each city earns right now when the rules tier it', () => {
+    setup(
+      actionSpace({
+        actions: {
+          ...actionSpace().actions,
+          invest: option({
+            ...actionSpace().actions.invest,
+            gain_tiers: [
+              { up_to: 100, gain: 15 },
+              { up_to: 150, gain: 10 },
+              { up_to: null, gain: 5 },
+            ],
+          }),
+        },
+      }),
+    )
+    // The playtest «не заметно, чтобы оно регало»: both fixture cities sit at
+    // 70 % development, the first tier applies and the row says so.
+    expect(screen.getAllByText(/70 % → \+15/).length).toBe(2)
+  })
+
+  it('a developed city reads the second tier, a topped-out one the open tier', () => {
+    // The whole point of diminishing returns: the SAME action pays less as the
+    // city grows. The row must follow the city into the next bracket.
+    const developed = observation({
+      me: me({ cities: [ownCity({ development: 105 }), ownCity({ id: 'spb', development: 160 })] }),
+      others: [foreign()],
+    })
+    render(
+      <OrdersForm
+        gameId="g1"
+        space={actionSpace({
+          actions: {
+            ...actionSpace().actions,
+            invest: option({
+              ...actionSpace().actions.invest,
+              gain_tiers: [
+                { up_to: 100, gain: 15 },
+                { up_to: 150, gain: 10 },
+                { up_to: null, gain: 5 },
+              ],
+            }),
+          },
+        })}
+        observation={developed}
+        onSubmitted={vi.fn()}
+      />,
+    )
+    expect(screen.getByText(/105 % → \+10/)).toBeTruthy()
+    expect(screen.getByText(/160 % → \+5/)).toBeTruthy()
+  })
+
+  it('a city past every bound tier in a table without an open one shows no note', () => {
+    // A rules edition that ends its tiers without the open {up_to: null} row:
+    // invest no longer regains anything there, and the row must not promise a gain.
+    const developed = observation({
+      me: me({ cities: [ownCity({ development: 155 })] }),
+      others: [foreign()],
+    })
+    const { container } = render(
+      <OrdersForm
+        gameId="g1"
+        space={actionSpace({
+          actions: {
+            ...actionSpace().actions,
+            invest: option({
+              ...actionSpace().actions.invest,
+              gain_tiers: [
+                { up_to: 100, gain: 15 },
+                { up_to: 150, gain: 10 },
+              ],
+            }),
+          },
+        })}
+        observation={developed}
+        onSubmitted={vi.fn()}
+      />,
+    )
+    expect(/→ \+/.test(container.textContent ?? '')).toBe(false)
+  })
+
+  it('shows no gain note in v1 games (no tiers)', () => {
+    setup()
+    expect(screen.queryByText(/→ \+/)).toBeNull()
+  })
 })

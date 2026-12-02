@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ThemeToggle } from './ThemeToggle'
 
 const KEY = 'arena-theme'
@@ -50,6 +50,20 @@ describe('ThemeToggle', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Включить тёмную тему' }))
     expect(document.querySelector(META)?.getAttribute('content')).toBe('#0f172a')
     await userEvent.click(screen.getByRole('button', { name: 'Включить светлую тему' }))
+    expect(document.querySelector(META)?.getAttribute('content')).toBe('#f6f7f9')
+  })
+})
+
+describe('ThemeToggle · private mode', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => vi.restoreAllMocks())
+
+  it('storage that throws still starts light', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('storage disabled')
+    })
+    render(<ThemeToggle />)
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
     expect(document.querySelector(META)?.getAttribute('content')).toBe('#f6f7f9')
   })
 })

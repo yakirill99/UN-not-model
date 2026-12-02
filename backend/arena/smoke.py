@@ -12,6 +12,7 @@ divergence. Exit code 0 = everything works.
 from __future__ import annotations
 
 import argparse
+import os
 import random
 import sys
 import time
@@ -110,6 +111,9 @@ def run(base: str, seed: int, scenario: str) -> Report:
         "seed": seed,
         "mode": "playtest",
         "title": f"smoke {seed}",
+        # Mirror the UI (NewGamePage.submit): an API that does not know this
+        # rule input (an older image behind the tunnel) 422s every create.
+        "overrides": {"params": {"tech_from_round": 2}},
         "bots": [
             {"country_id": "dprk", "bot": "aggressor"},
             {"country_id": "iran", "bot": "economist"},
@@ -217,7 +221,10 @@ def run(base: str, seed: int, scenario: str) -> Report:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="arena.smoke", description=__doc__)
-    p.add_argument("--base", default="http://localhost:8000")
+    # ARENA_SMOKE_BASE overrides the default (the prod stand publishes 8080,
+    # the dev server 8000): `just smoke` and cron jobs can point the same
+    # recipe at either without remembering the port.
+    p.add_argument("--base", default=os.environ.get("ARENA_SMOKE_BASE", "http://localhost:8000"))
     p.add_argument("--seed", type=int, default=int(time.time()) % 10_000)
     p.add_argument("--scenario", default="smolny")
     args = p.parse_args(argv)
@@ -226,6 +233,16 @@ def main(argv: list[str] | None = None) -> int:
         report = run(args.base, args.seed, args.scenario)
     except httpx.HTTPError as exc:
         print(f"cannot reach {args.base}: {exc}")
+        # A timeout over a plain port almost always means the port itself is
+        # wrong, not a slow server: the dev stack speaks on :8000, the prod
+        # stack publishes :8080 (compose.prod.yaml: ARENA_HTTP_PORT). Say it
+        # instead of making the operator wait and guess.
+        if isinstance(exc, httpx.TimeoutException):
+            print(
+                "hint: is that the right port? dev `just dev` -> http://localhost:8000, "
+                "prod `docker compose -f compose.prod.yaml --env-file .env.prod up` -> "
+                "http://localhost:8080 (ARENA_HTTP_PORT)"
+            )
         return 2
     n_ok = sum(1 for _, ok, _ in report.checks if ok)
     print(f"\n{n_ok}/{len(report.checks)} checks passed")

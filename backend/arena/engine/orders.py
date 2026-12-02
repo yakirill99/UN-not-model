@@ -36,6 +36,15 @@ class CountryOrders(ArenaModel):
     resolution_target: str | None = Field(
         default=None, description="v2: the country X the resolution targets"
     )
+    resolution2: str | None = Field(
+        default=None,
+        description="v2.1: the second resolution of the round - legal only for a country "
+        "with the diplomatic_tradition trait (GAME_RULES_2.md 9); a filled "
+        "field on a country without the trait is rejected",
+    )
+    resolution2_target: str | None = Field(
+        default=None, description="v2.1: the target of the second resolution"
+    )
     resolution_vote: Literal["for", "against", "abstain"] | None = Field(
         default=None, description="v2: this country's vote on the resolutions on the table"
     )
@@ -67,6 +76,11 @@ class HostInput(ArenaModel):
         default=None,
         description="Country id chosen by the host: the laugh prize in v1, the charisma "
         "of the round (+stability) in v2 — one host pick serves both versions",
+    )
+    event_replaced: bool = Field(
+        default=False,
+        description="v2.1: the host pressed «Другое событие» — the round's card re-draws "
+        "from its own RNG stream (GAME_RULES_2.md 8)",
     )
 
 

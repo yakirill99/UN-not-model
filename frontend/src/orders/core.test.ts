@@ -255,3 +255,36 @@ describe('pruneDraft', () => {
     expect(pruneDraft(draft({ nuclear_tech: true }), space).nuclear_tech).toBe(false)
   })
 })
+
+describe('usedCount · aid and strangers', () => {
+  it('aid counts the recipients; an unknown id falls back to the aid tally', () => {
+    const d = draft({ aid: { usa: 100, france: 50 } })
+    expect(usedCount(d, 'aid')).toBe(2)
+    expect(usedCount(d, 'mystery')).toBe(2)
+  })
+})
+
+describe('usedCount · every action id', () => {
+  it('reads each counter of the draft', () => {
+    const d = draft({
+      invest: ['moscow'],
+      eco_programs: 1,
+      nuclear_tech: true,
+      bombs: 2,
+      strikes: ['nyc'],
+      shields: ['moscow'],
+      sanctions: ['usa'],
+      social_program: true,
+      aid: { usa: 5 },
+    })
+    expect(usedCount(d, 'invest')).toBe(1)
+    expect(usedCount(d, 'eco_program')).toBe(1)
+    expect(usedCount(d, 'social_program')).toBe(1)
+    expect(usedCount(d, 'nuclear_tech')).toBe(1)
+    expect(usedCount(d, 'bomb')).toBe(2)
+    expect(usedCount(d, 'strike')).toBe(1)
+    expect(usedCount(d, 'shield')).toBe(1)
+    expect(usedCount(d, 'sanction')).toBe(1)
+    expect(usedCount(d, 'aid')).toBe(1)
+  })
+})

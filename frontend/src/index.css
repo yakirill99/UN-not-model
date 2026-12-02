@@ -254,6 +254,43 @@ button.ghost {
   display: grid;
   place-items: center;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  /* The playtest «иконка исчезает на вкладке со страной»: a transparent ghost
+     over the sticky statusbar's own card blends into it. The switch owns a
+     card of its own, so it reads as a button on any backdrop. */
+  background: var(--card);
+}
+/* Build version (DevOps): the pill left of the theme switch, same fixed corner.
+   Full form with the commit id on wide screens; below 76rem only semver + build
+   number, the commit id stays in the tooltip. */
+.build-version {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  right: calc(max(0.75rem, env(safe-area-inset-right, 0px)) + 2.5rem + 0.35rem);
+  z-index: 50;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  padding: 0 0.6rem;
+  border-radius: 9999px;
+  background: var(--card);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  font-family: ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+  user-select: all;
+  font-variant-numeric: tabular-nums;
+}
+.build-version .bv-short {
+  display: none;
+}
+@media (max-width: 76rem) {
+  .build-version .bv-full {
+    display: none;
+  }
+  .build-version .bv-short {
+    display: inline;
+  }
 }
 fieldset {
   border: 1px solid color-mix(in srgb, var(--fg) 15%, transparent);
@@ -610,6 +647,17 @@ label.row.inline input[type='checkbox'] {
   padding: 0.35rem 0.35rem 0.6rem;
   margin: -0.35rem -0.35rem 0.4rem;
   border-radius: 0 0 0.75rem 0.75rem;
+}
+
+/* While the app's edge is near the viewport's corner, the stuck bar reserves
+   the corner for the fixed theme switch and the build-version pill next to it:
+   the playtest «наложения» — the bar's card slid under the switch and both its
+   «Обновить» button and the switch fought for the same corner. Above 76rem the
+   app is centered and far from the corner, no reservation needed. */
+@media (max-width: 76rem) {
+  .playhead {
+    padding-right: 8.5rem;
+  }
 }
 .stat {
   display: flex;
@@ -1249,4 +1297,66 @@ label.row.inline input[type='checkbox'] {
   gap: 0.6rem;
   cursor: pointer;
   align-items: baseline;
+}
+
+/* v2.1 (GAME_RULES_2.md 8): the round's event card — the headline the room
+   plans under, one line under the sticky strip. Wraps on a phone, stays one
+   line on the projector. */
+.event-banner {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  background: var(--card);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  font-size: 0.92rem;
+}
+.event-banner-emoji {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.event-banner-title {
+  font-weight: 650;
+}
+.event-banner-replaced {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.event-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  margin: 0;
+}
+
+/* v2.1 (PLAN_v2.1.md, sprint 2): the block profile — the pair of traits sits
+   at the top of the own card and as chips under a foreign country. */
+.trait-block {
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+.trait-block li {
+  font-size: 0.92rem;
+}
+.trait-chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.trait-chips .chip {
+  font-size: 0.82rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
 }

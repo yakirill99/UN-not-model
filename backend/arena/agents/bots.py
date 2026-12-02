@@ -192,14 +192,19 @@ class RandomBot(SeededBot):
         own = [c.id for c in obs.me.cities if not c.destroyed]
         foreign = legal.actions["strike"].targets or []
         others = legal.actions["sanction"].targets or []
+        # One eco programme a round: the rules do not cap them, but an unlimited
+        # pick made a random bot funnel its whole budget into the one action the
+        # news broadcasts — every random bot read as «эколог» to the room.
+        eco = 0
         for _ in range(int(rng.integers(0, 8))):
             choice = rng.choice(
                 ["invest", "eco", "tech", "bomb", "shield", "strike", "sanction", "aid", "social"]
             )
             if choice == "invest" and own:
                 p.invest(str(rng.choice(own)))
-            elif choice == "eco":
-                p.eco_program()
+            elif choice == "eco" and eco < 1:
+                if p.eco_program():
+                    eco += 1
             elif choice == "tech":
                 p.nuclear_tech()
             elif choice == "bomb":
@@ -319,6 +324,19 @@ BOTS: dict[str, Callable[[int], Agent]] = {
     "avenger": AvengerBot,
     "idle": lambda _seed: IdleBot(),
 }
+
+
+def bot_seed(game_seed: int, round_number: int, index: int) -> int:
+    """The live service re-creates every bot each round, so the round must live
+    in the seed: a constant seed made a "random" bot replay the very same orders
+    every round — one frozen pattern for the whole game (the playtest «при
+    выборе ботов на рандом они все становятся экологами»: eco programmes were
+    both unlimited in the frozen pattern and the only action the public news
+    ever shows). Collision-free while round and index stay under 100.
+    Simulations are exempt: there bot instances persist and their generator
+    streams advance round by round.
+    """
+    return game_seed * 10_000 + round_number * 100 + index
 
 
 def make_bot(name: str, seed: int = 0) -> Agent:

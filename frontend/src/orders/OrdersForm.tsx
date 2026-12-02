@@ -109,6 +109,23 @@ export default function OrdersForm({
     )
   }
 
+  /**
+   * The gain one investment click earns a city RIGHT NOW (v2, GAME_RULES_2.md
+   * 13): the first tier whose `up_to` the city's development is still under.
+   * The tiers come from the rules snapshot via the action option, so the form
+   * prints «65 % → +15» and stays honest when the numbers change in yaml —
+   * the playtest never saw the diminishing returns anywhere on screen.
+   * v1 games have no tiers and show nothing, exactly as before.
+   */
+  const investGain = (cityId: string): string | null => {
+    const tiers = space.actions['invest']?.gain_tiers
+    const city = observation.me.cities.find((c) => c.id === cityId)
+    if (!city || !tiers?.length) return null
+    const tier = tiers.find((t) => t.up_to == null || city.development < t.up_to)
+    if (!tier) return null
+    return `${city.development} % → +${tier.gain}`
+  }
+
   const counters = (id: string, key: 'invest' | 'strikes') => {
     const option = space.actions[id]
     return (
@@ -118,6 +135,7 @@ export default function OrdersForm({
         picked={draft[key]}
         left={countLeft(option, usedCount(draft, id))}
         disabled={busy}
+        gain={id === 'invest' ? investGain : undefined}
         onChange={(next) => patch({ [key]: next } as Partial<Draft>)}
       />
     )

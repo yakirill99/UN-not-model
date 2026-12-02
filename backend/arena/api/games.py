@@ -112,6 +112,15 @@ async def laugh(
     await rounds.set_laugh_winner(session, game_id, country_id)
 
 
+@router.post(
+    "/{game_id}/event/replace",
+    status_code=204,
+    summary="Re-draw the round's event card «Другое событие» (host, v2.1)",
+)
+async def replace_event(game_id: uuid.UUID, _: HostPrincipal, session: SessionDep) -> None:
+    await rounds.replace_event_card(session, game_id)
+
+
 @router.post("/{game_id}/rounds/{number}/resolve", summary="Resolve round `number` (host)")
 async def resolve(
     game_id: uuid.UUID, number: int, _: HostPrincipal, session: SessionDep

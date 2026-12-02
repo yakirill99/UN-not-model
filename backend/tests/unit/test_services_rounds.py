@@ -5,10 +5,10 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from arena.db.migrate import create_all
-from arena.db.models import Event, StateSnapshot
+from arena.db.models import Event, Round, StateSnapshot
 from arena.engine.orders import CountryOrders
 from arena.services.errors import Conflict, NotFound
-from arena.services.games import BotSlot, CreateGame, create_game, load_state
+from arena.services.games import BotSlot, CreateGame, create_game, get_game, load_state
 from arena.services.rounds import (
     OrdersRejected,
     get_action_space,
@@ -134,9 +134,11 @@ async def test_full_game_matches_engine(session) -> None:  # type: ignore[no-unt
     """An all-bot game through the services equals the same game driven by the engine directly.
 
     The service re-creates bots every round (they keep no memory between requests), so
-    the reference loop does the same; a GameLog replay in #47 is the second check.
+    the reference loop does the same — with the same seed formula, bot_seed, whose
+    round term is what keeps a "random" bot from replaying one frozen pattern; a
+    GameLog replay in #47 is the second check.
     """
-    from arena.agents.bots import make_bot
+    from arena.agents.bots import bot_seed, make_bot
     from arena.engine.actions import legal_actions
     from arena.engine.observe import observe
     from arena.engine.orders import OrderBook
@@ -168,10 +170,40 @@ async def test_full_game_matches_engine(session) -> None:  # type: ignore[no-unt
     rules = load_rules("v1.0", REPO_ROOT / "rules")
     state = load_scenario(REPO_ROOT / "scenarios" / "smolny.yaml").initial_state()
     news: list = []  # type: ignore[type-arg]
-    for _ in range(rules.params.rounds):
+    for rnd in range(1, rules.params.rounds + 1):
         book = {}
         for i, (c, b) in enumerate(sorted(lineup.items())):
-            bot = make_bot(b, seed=9 * 100 + i)
+            bot = make_bot(b, seed=bot_seed(9, rnd, i))
             book[c] = bot.act(observe(state, c, news), legal_actions(state, c, rules))
         state, news = engine_resolve(state, OrderBook(orders=book), rules, 9)
     assert via_api == state
+
+
+async def test_long_game_runs_to_twenty_rounds(session) -> None:  # type: ignore[no-untyped-def]
+    """v2.1 sprint 3 (PLAN_v2.1.md §6): the length override reaches the final standings.
+
+    Idle bots keep the twenty rounds cheap; what matters is that nothing in the
+    pipeline — snapshots, the finish check, the last round's unlimited bombs —
+    assumes the rules' default length of six.
+    """
+    countries = ("dprk", "france", "iran", "russia", "usa")
+    g = await create_game(
+        session,
+        CreateGame(
+            scenario="equal",
+            seed=11,
+            bots=[BotSlot(country_id=c, bot="idle") for c in countries],
+            overrides={"params": {"rounds": 20}},
+        ),
+        SETTINGS,
+    )
+    assert g.rounds_total == 20
+    result = None
+    while not (result := await resolve_round(session, g.id)).finished:
+        assert result.next_round == result.round + 1
+    assert result is not None and result.round == 20
+    game = await get_game(session, g.id)
+    assert game.status == "finished"
+    rounds = (await session.execute(select(func.count()).select_from(Round))).scalar_one()
+    snaps = (await session.execute(select(func.count()).select_from(StateSnapshot))).scalar_one()
+    assert rounds == 20 and snaps == 21  # initial + twenty rounds

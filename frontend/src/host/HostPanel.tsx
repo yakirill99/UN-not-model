@@ -4,6 +4,17 @@ import { allSubmitted, phaseText, resolvableRound, submittedCount, teams, type T
 import Standings from './Standings'
 import TeamTable from './TeamTable'
 
+/* v2.1 sprint 3: a long party is a conscious choice — the panel says how long
+   it runs at 12–15 minutes per round (PLAN_v2.1.md §6). */
+function partyTime(rounds: number): string {
+  const hi = Math.max(1, Math.round(rounds * 0.25))
+  const lo = Math.max(1, Math.round(rounds * 0.2))
+  const last = hi % 10
+  const teen = hi % 100 >= 11 && hi % 100 <= 14
+  const unit = teen || last === 0 || last >= 5 ? 'часов' : last === 1 ? 'час' : 'часа'
+  return `≈ ${lo}–${hi} ${unit}`
+}
+
 /**
  * The host's controls for one round: who has submitted, the laugh prize, resolve.
  *
@@ -44,6 +55,19 @@ export default function HostPanel({
     onChanged()
   }
 
+  // v2.1 (GAME_RULES_2.md 8): the card that would break the party goes back
+  // into the deck — one re-draw per round, public, recorded in the journal.
+  async function replaceEvent() {
+    setBusy(true)
+    setError(null)
+    const { error: err } = await api.POST('/api/games/{game_id}/event/replace', {
+      params: { path: { game_id: gameId } },
+    })
+    setBusy(false)
+    if (err) return setError(errorMessage(err))
+    onChanged()
+  }
+
   async function resolve(number: number) {
     setBusy(true)
     setError(null)
@@ -62,7 +86,10 @@ export default function HostPanel({
         <h2>
           Раунд {game.current_round} из {game.rounds_total}
         </h2>
-        <span className="muted">{phaseText(status?.phase ?? game.phase)}</span>
+        <span className="muted">
+          {phaseText(status?.phase ?? game.phase)}
+          {game.rounds_total >= 10 && ` · ${partyTime(game.rounds_total)}`}
+        </span>
       </div>
 
       <p className={allSubmitted(list) ? 'ok' : 'muted'}>
@@ -76,6 +103,28 @@ export default function HostPanel({
         busy={busy}
         pickLabel={game.rules_version.startsWith('2.') ? 'Харизма раунда' : 'Приз за юмор'}
       />
+
+      {/* The round's event card and the host's veto over it (v2.1). The rules
+          without the deck send no card — the panel stays as before. */}
+      {status?.event && (
+        <p className="event-line">
+          <span aria-hidden="true">{status.event.emoji}</span> Событие раунда:{' '}
+          <strong>{status.event.title}</strong>
+          {status.event.description && <span className="muted"> — {status.event.description}</span>}
+          {status.event.replaced ? (
+            <span className="muted"> (карта заменена)</span>
+          ) : (
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => void replaceEvent()}
+              disabled={busy}
+            >
+              Другое событие
+            </button>
+          )}
+        </p>
+      )}
 
       {error && (
         <p className="bad" role="alert">

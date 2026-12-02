@@ -146,3 +146,17 @@ def test_tech_from_round_gate() -> None:
     state.round = 1
     a = legal_actions(state, "russia", _setup()[1]).actions
     assert a["nuclear_tech"].available
+
+
+def test_invest_carries_gain_tiers_in_v2_only() -> None:
+    """The playtest «не заметно, чтобы оно регало»: the tiers ride with the
+    option so the form can print the gain a given city earns right now."""
+    state, rules = _setup()  # v1.0: flat gain, no tiers
+    assert legal_actions(state, "russia", rules).actions["invest"].gain_tiers is None
+
+    v2 = load_rules("v2.0", REPO_ROOT / "rules")
+    tiers = legal_actions(state, "russia", v2).actions["invest"].gain_tiers
+    assert tiers is not None and len(tiers) == 3
+    # Laggards first: below 100 % the gain is 15, the open tier above 150 gives 5.
+    assert (tiers[0].up_to, tiers[0].gain) == (100, 15)
+    assert tiers[-1].up_to is None and tiers[-1].gain == 5

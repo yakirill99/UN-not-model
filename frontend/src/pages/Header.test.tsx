@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+
 import { Route } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { fakeSession, HOST, renderWithSession } from '../test/session'
@@ -26,5 +27,25 @@ describe('Header', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Выйти' }))
     expect(session.logout).toHaveBeenCalledOnce()
     await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/'))
+  })
+})
+
+describe('Header · «Правила»', () => {
+  it('leads to the rules page of the running edition', async () => {
+    renderWithSession(
+      <Route path="/host/:gameId" element={<Header title="Россия" rulesVersion="2.0.0" />} />,
+      { at: '/host/g1', session: fakeSession({ principal: HOST }) },
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Правила' }))
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/rules'))
+  })
+
+  it('without a version the link still lands on /rules', async () => {
+    renderWithSession(<Route path="/" element={<Header title="Россия" />} />, {
+      at: '/',
+      session: fakeSession({ principal: HOST }),
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Правила' }))
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/rules'))
   })
 })

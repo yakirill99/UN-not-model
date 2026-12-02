@@ -1,0 +1,84 @@
+# World Arena — rules v2.1 (GAME_RULES_2.md 8; PLAN_v2.1.md, спринт 1)
+# Вторая-одна редакция, шаг 1: колода мировых событий. Двенадцать карт раздела 8;
+# состав, веса и числа эффектов — настройки баланса (спринт 7 их подбирает),
+# механика каждой карты — в движке (arena/engine/systems/events.py).
+# Союзы, каталог стран, длина партии — следующие спринты v2.1; их систем в
+# пайплайне пока нет.
+#
+# The engine refuses unknown keys, so every number here is a real parameter, and
+# a typo cannot silently fall back to a default (ADR 0003).
+
+version: "2.1.0"
+extends: v2.0
+# events подключает колоду: карта раунда выбирается детерминированно из сида
+# партии (event_cards.pick_event_card), эффекты исполняет система events.
+modules: [core, v2_core, events]
+
+# GAME_RULES_2.md, section 15: events встаёт между sanctions и climate —
+# негативы события накладываются до климатических порогов, эффекты события
+# видны системам, исполняющим приказы (capital, resolutions, и т.д.).
+pipeline:
+  - budget
+  - aid
+  - build
+  - develop
+  - strikes
+  - sanctions
+  - events
+  - resolutions
+  - climate
+  - clamp
+  - life_level
+  - stability
+  - rating
+  - income
+  - capital
+  - charisma
+  - end_of_round
+
+params:
+  # Колода мировых событий (8): 12 карт раздела 8, веса равные — «хорошие
+  # события преобладают» уже заложено в составе (7 приятных против 5 плохих).
+  # Выбор детерминированный: rng(сид партии, номер раунда, поток "events").
+  events:
+    deck:
+      - {id: financial_crisis, emoji: "📉", title: "Финансовый кризис", weight: 1,
+         description: "Пул частного капитала в этом раунде равен 0; −5 к устойчивости всех стран"}
+      - {id: investment_boom, emoji: "📈", title: "Инвестиционный бум", weight: 1,
+         description: "Пул частного капитала в этом раунде удваивается"}
+      - {id: energy_breakthrough, emoji: "⚡", title: "Прорыв в энергетике", weight: 1,
+         description: "Экологические программы дают +45 п.п. вместо +30"}
+      - {id: oil_shock, emoji: "🛢️", title: "Нефтяной шок", weight: 1,
+         description: "Россия и Иран +150$, остальные −100$"}
+      - {id: pandemic, emoji: "🦠", title: "Пандемия", weight: 1,
+         description: "−5 к устойчивости всех стран; социальная программа стоит 100$"}
+      - {id: natural_disaster, emoji: "🌪️", title: "Стихийное бедствие", weight: 1,
+         description: "Случайный город теряет 20 п.п. развития; помощь пострадавшему даёт ему +2 к устойчивости за каждые 100$"}
+      - {id: summit_un, emoji: "🏛️", title: "Саммит ООН", weight: 1,
+         description: "В этом раунде на голосование выносятся до трёх резолюций"}
+      - {id: documents_leak, emoji: "📰", title: "Утечка документов", weight: 1,
+         description: "Раскрывается арсенал случайной страны"}
+      - {id: protest_wave, emoji: "✊", title: "Волна протестов", weight: 1,
+         description: "Страна с наименьшей устойчивостью теряет ещё 10"}
+      - {id: olympic_games, emoji: "🏅", title: "Олимпийские игры", weight: 1,
+         description: "Страна с наибольшей устойчивостью получает +10 к оценке рейтинга"}
+      - {id: climate_summit, emoji: "🌱", title: "Климатический саммит", weight: 1,
+         description: "Каждая экологическая программа даёт стране +10 к устойчивости"}
+      - {id: science_conference, emoji: "🔬", title: "Научная конференция", weight: 1,
+         description: "Исследования в этом раунде на 100$ дешевле"}
+
+    crisis_stability: -5
+    pandemic_stability: -5
+    oil_beneficiaries: [russia, iran]
+    oil_beneficiary_bonus: 150
+    oil_others_penalty: -100
+    energy_eco_bonus: 45
+    pandemic_social_cost: 100
+    disaster_development_loss: 20
+    disaster_aid_step: 100
+    disaster_aid_stability: 2
+    summit_docket: 3
+    protest_stability: -10
+    olympic_rating_bonus: 10
+    eco_summit_stability: 10
+    research_discount: 100

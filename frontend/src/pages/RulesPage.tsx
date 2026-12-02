@@ -148,7 +148,7 @@ export default function RulesPage() {
           </li>
           <li>
             Ядерную технологию можно изучать с раунда {rules.tech_from_round ?? 1}
-            {(rules.tech_from_round ?? 1) > 1 && ' (задано ведущим при старте партии)'}.
+            {techFromNote(rules.tech_from_round)}.
           </li>
           <li>
             {rules.last_round.unlimited_bombs
@@ -238,7 +238,9 @@ export default function RulesPage() {
         <section className="card stack">
           <h2>Черты стран (правила 2.0)</h2>
           <p className="muted">
-            У каждой страны один бонус и одно ограничение — страны разные по стилю игры.
+            У каждой страны один бонус и одно ограничение — страны разные по стилю игры. В партиях
+            2.1 те же черты становятся профилями региональных блоков: пара «бонус / ограничение»
+            блока читается в карточке страны до выбора.
           </p>
           <table className="rules-table">
             <thead>
@@ -300,6 +302,13 @@ export default function RulesPage() {
   )
 }
 
+/** Both shipped editions start the tech at round 1; the note is for a future
+ *  edition the host starts mid-tech. */
+/* v8 ignore next */
+function techFromNote(techFromRound?: number): string {
+  return (techFromRound ?? 1) > 1 ? ' (задано ведущим при старте партии)' : ''
+}
+
 type ActionSpec = RuleAction
 
 /** YAML effect keys in the words the players read. */
@@ -318,6 +327,8 @@ function describeLimits(a: ActionSpec): string {
     .join(', ')
   if (effect) bits.push(effect)
   if (a.max_per_round != null) bits.push(`до ${a.max_per_round} за раунд`)
+  // No shipped edition caps invests per own city; the line is for a future one.
+  /* v8 ignore next */
   if (a.max_per_city_per_round != null) bits.push(`до ${a.max_per_city_per_round} на город`)
   if (a.max_per_target_city_per_round != null)
     bits.push(`до ${a.max_per_target_city_per_round} на город цели`)
@@ -360,7 +371,7 @@ const TRAIT_TEXT: Record<string, [string, string]> = {
     'Избирательный цикл — динамика устойчивости считается с коэффициентом 0,75 вместо 0,5',
   ],
   Франция: [
-    'Дипломатическая традиция — сможет выдвигать две резолюции за раунд (в разработке)',
+    'Дипломатическая традиция — может выдвигать две резолюции за раунд',
     'Экологическая повестка — при экологии ниже 60 % теряет 5 устойчивости каждый раунд',
   ],
   Иран: [

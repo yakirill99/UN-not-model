@@ -1,16 +1,27 @@
 import type { Schemas } from '../api/client'
 import CityList from './CityList'
 import { lifeLevel, money } from './format'
+import { traitsOf } from './traits'
 
 type Me = Schemas['OwnCountryView']
 
 /**
  * The player's own country: everything is visible here, including the numbers
  * that stay secret from other teams (budget, bombs, arriving aid, sanctions).
+ * v2.1: the block profile (the pair of traits) sits at the top — the room reads
+ * it before the country choice and it stays on the card all game long.
  */
 export default function MyCountry({ me }: { me: Me }) {
+  const profile = traitsOf(me.traits)
   return (
     <section className="card stack">
+      {profile.length > 0 && (
+        <ul className="facts trait-block">
+          {profile.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
       <div className="row">
         <span className="muted">Бюджет</span>
         <strong>{money(me.budget)}</strong>

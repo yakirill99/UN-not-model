@@ -3,6 +3,7 @@ import { city, country, event, gameLog, playedLog, record, state } from '../test
 import {
   allEvents,
   averageLife,
+  averageLifeHundredths,
   deeds,
   ecologyLine,
   eventsOfRound,
@@ -46,6 +47,20 @@ describe('averageLife', () => {
 
   it('survives a country with no cities instead of dividing by zero', () => {
     expect(averageLife({ ...country({ id: 'ghost' }), cities: [] })).toBe(0)
+  })
+})
+
+describe('averageLifeHundredths', () => {
+  // HostPage feeds the standings straight into a percent formatter: the raw
+  // units must stay hundredths, no stray division hiding in the helper.
+  it('stays in the state units — no double division', () => {
+    expect(
+      averageLifeHundredths(country({ id: 'x', cities: [city({ id: 'a', life_level: 4567 })] })),
+    ).toBe(4567)
+  })
+
+  it('survives a country with no cities instead of dividing by zero', () => {
+    expect(averageLifeHundredths({ ...country({ id: 'ghost' }), cities: [] })).toBe(0)
   })
 })
 

@@ -12,8 +12,9 @@ from __future__ import annotations
 
 from pydantic import Field
 
+from arena.engine.event_cards import adjusted_cost
 from arena.engine.orders import CountryOrders
-from arena.engine.rules import RuleSet, UiSpec
+from arena.engine.rules import EventCard, InvestReturn, RuleSet, UiSpec
 from arena.engine.state import ArenaModel, GameState
 
 
@@ -28,6 +29,12 @@ class ActionOption(ArenaModel):
     max_count: int | None = Field(default=None, description="Max units this round, if limited")
     max_per_target: int | None = None
     min_amount: int | None = None
+    # v2 (GAME_RULES_2.md 13): diminishing investment returns. The tiers ride
+    # with the option so the form can print «65 % → +15» per city — the
+    # playtest «не заметно, чтобы оно регало». None in v1 games (flat gain).
+    gain_tiers: list[InvestReturn] | None = Field(
+        default=None, description="Investment gain tiers by the city's development"
+    )
 
 
 class ActionSpace(ArenaModel):
@@ -49,8 +56,18 @@ class OrderError(ArenaModel):
     reason: str
 
 
-def legal_actions(state: GameState, country_id: str, rules: RuleSet) -> ActionSpace:
+def legal_actions(
+    state: GameState,
+    country_id: str,
+    rules: RuleSet,
+    event_card: EventCard | None = None,
+) -> ActionSpace:
+    """``event_card`` (v2.1) adjusts the quoted prices: the pandemic's social
+    program and the conference's research discount (GAME_RULES_2.md 8). The
+    budget goes through the same ``adjusted_cost``, so the form and the money
+    always agree. ``None`` keeps the plain prices (v1, v2.0, engine tests)."""
     me = state.country(country_id)
+    card_id = event_card.id if event_card is not None else None
     space = ActionSpace(
         round=state.round,
         country_id=country_id,
@@ -69,11 +86,19 @@ def legal_actions(state: GameState, country_id: str, rules: RuleSet) -> ActionSp
     opts: dict[str, ActionOption] = {}
 
     for action_id, spec in rules.actions.items():
-        o = ActionOption(id=action_id, ui=spec.ui, cost=spec.cost, requires=spec.requires)
+        o = ActionOption(
+            id=action_id,
+            ui=spec.ui,
+            cost=adjusted_cost(rules, action_id, spec.cost, card_id, me),
+            requires=spec.requires,
+        )
         match action_id:
             case "invest":
                 o.targets = own_alive
                 o.max_per_target = spec.max_per_city_per_round
+                # The tiers travel with the option: the form shows the gain a
+                # given city would earn right now, laggards first (13).
+                o.gain_tiers = rules.params.invest_returns
             case "eco_program":
                 pass
             case "social_program":

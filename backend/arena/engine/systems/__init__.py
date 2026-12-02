@@ -13,6 +13,7 @@ from arena.engine.systems import (  # noqa: F401  (registration)
     climate,
     develop,
     end_of_round,
+    events,
     income,
     laugh,
     life_level,

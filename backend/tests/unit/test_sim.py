@@ -22,6 +22,15 @@ def test_specs_and_lineups() -> None:
         _lineup_for("random,random", ["a"], 0)
 
 
+def test_rounds_override_plays_a_longer_game() -> None:
+    """v2.1 sprint 3: --rounds goes through the same override path create_game uses."""
+    spec = specs_for("v1.0", "equal", [5], "idle", rounds=8)[0]
+    log = run_one(spec)
+    assert len(log.rounds) == 8 and log.rounds[-1].round == 8
+    # The override rides on the spec: a default spec still plays the rules' length.
+    assert spec.rounds == 8 and specs_for("v1.0", "equal", [5], "idle")[0].rounds is None
+
+
 def test_game_is_reproducible_from_its_spec() -> None:
     spec = specs_for("v1.0", "smolny", [3], "mixed")[0]
     a, b = run_one(spec), run_one(spec)

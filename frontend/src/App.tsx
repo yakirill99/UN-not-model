@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router'
+import { BuildVersion } from './BuildVersion'
 import HostPage from './pages/HostPage'
 import JoinPage from './pages/JoinPage'
 import NewGamePage from './pages/NewGamePage'
@@ -11,6 +12,7 @@ export default function App() {
   return (
     <>
       <ThemeToggle />
+      <BuildVersion />
       <Routes>
         <Route path="/" element={<JoinPage />} />
         <Route path="/new" element={<NewGamePage />} />

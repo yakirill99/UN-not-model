@@ -48,6 +48,9 @@ function arcPath(a: { x: number; y: number }, b: { x: number; y: number }): stri
   const lift = Math.min(90, len * 0.35)
   let ox = -dy / len
   let oy = dx / len
+  // Which side the arc lifts to depends on the countries' real positions;
+  // the fixture atlas always yields one orientation.
+  /* v8 ignore next 4 */
   if (oy > 0) {
     ox = -ox
     oy = -oy

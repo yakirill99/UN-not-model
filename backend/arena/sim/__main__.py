@@ -34,6 +34,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--games", type=int, default=100)
     p.add_argument("--seed", type=int, default=0, help="first seed; games use seed..seed+games-1")
     p.add_argument("--lineup", default="mixed", help='"mixed", one bot name, or 5 comma-separated')
+    p.add_argument(
+        "--rounds",
+        type=int,
+        default=None,
+        help="game length override, 1..30 (v2.1 sprint 3); default: the rules' own length",
+    )
     p.add_argument("--workers", type=int, default=None)
     p.add_argument(
         "--out", type=Path, default=None, help="Parquet path (default data/sim/<auto>.parquet)"
@@ -42,16 +48,21 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     specs = specs_for(
-        args.rules, args.scenario, range(args.seed, args.seed + args.games), args.lineup
+        args.rules,
+        args.scenario,
+        range(args.seed, args.seed + args.games),
+        args.lineup,
+        rounds=args.rounds,
     )
     t0 = time.perf_counter()
     metrics, _ = run_batch(specs, workers=args.workers)
     dt = time.perf_counter() - t0
 
     summary = summarize(metrics)
+    length = args.rounds if args.rounds is not None else "rules default"
     print(
         f"{len(metrics)} games, rules {args.rules}, scenario {args.scenario}, "
-        f"lineup {args.lineup}: {dt:.1f}s"
+        f"lineup {args.lineup}, rounds {length}: {dt:.1f}s"
     )
     for k, v in summary.items():
         print(f"  {k:<26} {v}")

@@ -30,6 +30,7 @@ export function me(over: Partial<Me> = {}): Me {
     laugh: 0,
     aid_pending: 0,
     sanctioned_by: [],
+    traits: [],
     ...over,
   }
 }
@@ -41,6 +42,7 @@ export function foreign(over: Partial<Foreign> = {}): Foreign {
     average_life_level: 6000,
     laugh: 0,
     cities: [{ id: 'nyc', name: 'Нью-Йорк', destroyed: false, life_level: 6000 }],
+    traits: [],
     ...over,
   }
 }

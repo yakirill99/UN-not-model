@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 
 from arena.api.deps import GamePrincipal, HostPrincipal, PlayerPrincipal, SessionDep, SettingsDep
 from arena.engine.actions import ActionSpace
@@ -22,9 +22,7 @@ async def create(req: CreateGame, session: SessionDep, settings: SettingsDep) ->
     return await games.create_game(session, req, settings)
 
 
-@router.post(
-    "/preview", summary="Propose a roster for N seats (the create-game submenu's dry run)"
-)
+@router.post("/preview", summary="Propose a roster for N seats (the create-game submenu's dry run)")
 async def preview(req: RosterRequest, settings: SettingsDep) -> RosterPreview:
     return games.preview_roster(settings, req)
 
@@ -97,6 +95,25 @@ async def state(game_id: uuid.UUID, _: HostPrincipal, session: SessionDep) -> Ga
 @router.get("/{game_id}/log", summary="Full GameLog for replay and analytics (host)")
 async def game_log(game_id: uuid.UUID, _: HostPrincipal, session: SessionDep) -> GameLog:
     return await export.export_log(session, game_id)
+
+
+@router.get(
+    "/{game_id}/export",
+    summary="Download the whole game journal as a JSON file (host)",
+    response_class=Response,
+)
+async def game_export(game_id: uuid.UUID, _: HostPrincipal, session: SessionDep) -> Response:
+    """The same GameLog as ``/log``, but as a file: the browser saves it.
+
+    Файл журнала — ответ на «если что-то ляжет»: партия уже сохранена,
+    это звено достаёт её целиком одним кликом.
+    """
+    log = await export.export_log(session, game_id)
+    return Response(
+        log.model_dump_json(indent=2),
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="game-{game_id}-log.json"'},
+    )
 
 
 @router.get("/{game_id}/replay", summary="Replay the log with the engine; [] = no divergence")

@@ -131,7 +131,9 @@ async def run_simulation(
         human_tokens: dict[str, str] = {}
         for p in game["players"]:
             if p["kind"] == "human":
-                human_tokens[p["country_id"]] = (await _join(anon, p["join_code"], counters))["token"]
+                human_tokens[p["country_id"]] = (await _join(anon, p["join_code"], counters))[
+                    "token"
+                ]
 
     per_round: list[RoundStat] = []
     standings: list[list[Any]] = []
@@ -139,9 +141,7 @@ async def run_simulation(
     async with make_client() as client:
         round_no = 1
         while True:
-            r = await client.get(
-                f"/api/games/{game_id}/round", headers=_auth(host_token)
-            )
+            r = await client.get(f"/api/games/{game_id}/round", headers=_auth(host_token))
             note(r)
             r.raise_for_status()
             status = r.json()
@@ -153,8 +153,10 @@ async def run_simulation(
             # ловим: одновременный burst наблюдений и приказов.
             t = time.perf_counter()
             results = await asyncio.gather(
-                *(_one_player(client, game_id, country, token, round_no, seed, counters, failures)
-                  for country, token in human_tokens.items())
+                *(
+                    _one_player(client, game_id, country, token, round_no, seed, counters, failures)
+                    for country, token in human_tokens.items()
+                )
             )
             orders_s = time.perf_counter() - t
             submitted = sum(1 for ok in results if ok)
@@ -211,11 +213,11 @@ async def run_simulation(
     )
 
 
-async def _join(anon: httpx.AsyncClient, code: str, counters: dict) -> Any:
+async def _join(anon: httpx.AsyncClient, code: str, counters: dict[str, Any]) -> dict[str, Any]:
     r = await anon.post("/api/auth/join", json={"code": code})
     counters["requests"] += 1
     r.raise_for_status()
-    return r.json()  # {principal, token}
+    return dict(r.json())
 
 
 def _auth(token: str) -> dict[str, str]:
@@ -229,14 +231,12 @@ async def _one_player(
     token: str,
     round_no: int,
     seed: int,
-    counters: dict,
+    counters: dict[str, Any],
     failures: list[Failure],
 ) -> bool:
     """Один раунд одного игрока: увидел → решил → отправил. ``True`` = приказ принят."""
     try:
-        r = await client.get(
-            f"/api/games/{game_id}/observation", headers=_auth(token)
-        )
+        r = await client.get(f"/api/games/{game_id}/observation", headers=_auth(token))
         note_resp(r, counters)
         r.raise_for_status()
         obs = Observation.model_validate(r.json())
@@ -279,7 +279,7 @@ async def _one_player(
         return False
 
 
-def note_resp(r: httpx.Response, counters: dict) -> None:
+def note_resp(r: httpx.Response, counters: dict[str, Any]) -> None:
     counters["requests"] += 1
     counters["slowest_ms"] = max(counters["slowest_ms"], r.elapsed.total_seconds() * 1000)
 

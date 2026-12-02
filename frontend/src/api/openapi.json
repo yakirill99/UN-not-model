@@ -5036,6 +5036,43 @@
         ]
       }
     },
+    "/api/games/{game_id}/export": {
+      "get": {
+        "description": "The same GameLog as ``/log``, but as a file: the browser saves it.\n\nФайл журнала — ответ на «если что-то ляжет»: партия уже сохранена,\nэто звено достаёт её целиком одним кликом.",
+        "operationId": "game_export_api_games__game_id__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "game_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Game Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download the whole game journal as a JSON file (host)",
+        "tags": [
+          "games"
+        ]
+      }
+    },
     "/api/games/{game_id}/log": {
       "get": {
         "operationId": "game_log_api_games__game_id__log_get",
@@ -5490,7 +5527,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "The entrance QR as SVG (join code, not the token)",
+        "summary": "The entrance QR as SVG (the site, never the token)",
         "tags": [
           "hall"
         ]

@@ -82,6 +82,31 @@ export default function HostPanel({
     onChanged()
   }
 
+  // Журнал партии целиком одним файлом (api /export): у ведущего всегда есть
+  // «партия сохранена» — и после конца, и если что-то пойдёт не так. Cookie
+  // сессии уходит вместе с fetch, ответ — attachment.
+  async function downloadLog() {
+    setBusy(true)
+    setError(null)
+    try {
+      const resp = await fetch(`/api/games/${gameId}/export`, {
+        credentials: 'include',
+        headers: { accept: 'application/json' },
+      })
+      if (!resp.ok) throw new Error(`export ${resp.status}`)
+      const blob = await resp.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `game-${gameId}-log.json`
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      setError(String(e))
+    }
+    setBusy(false)
+  }
+
   return (
     <section className="card stack">
       {/* D6.2: счёт раунда — крупное моно-число, чтобы читать вслух
@@ -163,6 +188,10 @@ export default function HostPanel({
           />
         </>
       )}
+
+      <button type="button" className="ghost" onClick={() => void downloadLog()} disabled={busy}>
+        Скачать лог партии
+      </button>
 
       {result && (
         <div className="stack">

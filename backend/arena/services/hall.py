@@ -97,11 +97,13 @@ async def issue_hall_token(session: AsyncSession, game_id: uuid.UUID) -> str:
     return game.hall_token
 
 
-def qr_svg(join_code: str, base_url: str) -> str:
-    """The entrance QR as SVG: encodes the JOIN url, never the hall token.
+def qr_svg(base_url: str) -> str:
+    """The entrance QR as SVG: the site's welcome page, never the hall token.
 
-    ``base_url`` is the site's origin (settings.hall_base_url); the code rides
-    the query, the token does not appear in the payload at all.
+    The room's ask (2026-12-02): the QR is «просто сайт» — участники
+    сканируют, попадают на страницу входа и вводят свой код. No player's
+    join code is baked into the link; the code stays on the board as text
+    (HallOut.join_code).
     Error correction Q: a projector-grade code survives dirt and glare;
     dark-on-light keeps the contract's ink-on-paper contrast (§8.8 is about
     frontend deps; this is a server-side generation, so no ADR needed).
@@ -110,7 +112,7 @@ def qr_svg(join_code: str, base_url: str) -> str:
 
     import segno
 
-    url = f"{base_url.rstrip('/')}/?code={join_code}"
+    url = base_url.rstrip("/")
     buf = io.BytesIO()
     segno.make(url, error="q").save(buf, kind="svg", scale=8, border=4, xmldecl=False)
     return buf.getvalue().decode()

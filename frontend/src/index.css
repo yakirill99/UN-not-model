@@ -1612,3 +1612,19 @@ button.danger {
 .hall-loading {
   cursor: none;
 }
+
+/* D8: the hall screen link on the host panel — styled like the ghost
+   buttons next to it (anchors lack the base button box). */
+a.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--r-1);
+  border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
+  background: transparent;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: var(--t-sm);
+}

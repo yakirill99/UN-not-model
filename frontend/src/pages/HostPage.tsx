@@ -115,6 +115,19 @@ export default function HostPage() {
               >
                 {watching ? 'Скрыть экран' : 'Экран для зала'}
               </button>
+              {/* D8: the projector screen's address. The hall token rides the
+                  query (design D7) — the host is the only one who receives it
+                  in the game info, so only they can hand out this link. */}
+              {game.hall_token && (
+                <a
+                  className="ghost"
+                  href={`/hall/${gameId}?t=${game.hall_token}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Экран зала (проектор)
+                </a>
+              )}
               <button className="ghost" onClick={() => void load(true)} disabled={busy}>
                 {busy ? 'Обновляем…' : 'Обновить'}
               </button>

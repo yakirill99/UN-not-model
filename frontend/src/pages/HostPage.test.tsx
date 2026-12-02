@@ -60,6 +60,20 @@ describe('HostPage', () => {
     expect(screen.getByRole('button', { name: 'Подвести итоги раунда 1' })).toBeTruthy()
   })
 
+  it('hands the hall screen link to the host only when the token exists (D8)', async () => {
+    answer()
+    const first = renderPage()
+    const link = await first.findByRole('link', { name: 'Экран зала (проектор)' })
+    expect(link.getAttribute('href')).toBe('/hall/g1?t=HALL-DEMO123456')
+    expect(link.getAttribute('target')).toBe('_blank')
+    // Without a token (games created before migration 0003) the link is absent.
+    first.unmount()
+    answer({ game: gameInfo({ hall_token: null }) })
+    renderPage()
+    await screen.findByRole('heading', { name: 'Демо-партия' })
+    expect(screen.queryByRole('link', { name: 'Экран зала (проектор)' })).toBeNull()
+  })
+
   it('falls back to a generic title for an untitled game', async () => {
     answer({ game: gameInfo({ title: '' }) })
     renderPage()

@@ -27,6 +27,7 @@ export function gameInfo(over: Partial<GameInfo> = {}): GameInfo {
     status: 'active',
     seed: 1,
     host_code: 'HOST-DZRS3A',
+    hall_token: 'HALL-DEMO123456',
     players: [
       player({ country_id: 'russia', name: 'Россия', join_code: 'RUS-L75WVG', joined: true }),
       player({ country_id: 'usa', name: 'США', join_code: 'USA-N4FTJ7', joined: false }),

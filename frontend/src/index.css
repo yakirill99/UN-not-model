@@ -1460,3 +1460,31 @@ button.danger {
   min-height: 2.75rem;
   flex: 1;
 }
+
+/* --- D6: ведущий — плотность по одной оси --------------------------------- */
+/* Счёт раунда для чтения вслух: главное число экрана, --t-3xl --font-num. */
+.round-callout {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.round-number {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-3xl);
+  line-height: 1;
+}
+.round-number small {
+  font-size: var(--t-lg);
+}
+.round-phase {
+  font-size: var(--t-xl);
+  font-family: var(--font-doc);
+}
+/* D6.4: служебный блок (коды, кто пришёл) отделён от сводки — вклейка. */
+.host-service {
+  background: var(--paper-sunken);
+  border-radius: var(--r-1);
+  padding: var(--s-4);
+}

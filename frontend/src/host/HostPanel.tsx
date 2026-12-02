@@ -84,14 +84,15 @@ export default function HostPanel({
 
   return (
     <section className="card stack">
-      <div className="row">
-        <h2>
-          Раунд {game.current_round} из {game.rounds_total}
-        </h2>
-        <span className="muted">
-          {phaseText(status?.phase ?? game.phase)}
-          {game.rounds_total >= 10 && ` · ${partyTime(game.rounds_total)}`}
+      {/* D6.2: счёт раунда — крупное моно-число, чтобы читать вслух
+          через стол; статус рядом, --t-xl (план §9 п.2) */}
+      <div className="round-callout">
+        <span className="round-number">
+          {game.current_round}
+          <small className="muted">/ {game.rounds_total}</small>
         </span>
+        <span className="round-phase">{phaseText(status?.phase ?? game.phase)}</span>
+        {game.rounds_total >= 10 && <span className="muted">{partyTime(game.rounds_total)}</span>}
       </div>
 
       <p className={allSubmitted(list) ? 'ok' : 'muted'}>
@@ -99,12 +100,16 @@ export default function HostPanel({
         {total > 0 && !allSubmitted(list) && ' — можно подвести итоги и без них'}
       </p>
 
-      <TeamTable
-        list={list}
-        onLaugh={(id) => void setLaugh(id)}
-        busy={busy}
-        pickLabel={game.rules_version.startsWith('2.') ? 'Харизма раунда' : 'Приз за юмор'}
-      />
+      {/* D6.4: коды и статусы прихода — служебное, не для зала:
+          вклейка --paper-sunken отделяет от сводки раунда (§9 п.4) */}
+      <div className="host-service">
+        <TeamTable
+          list={list}
+          onLaugh={(id) => void setLaugh(id)}
+          busy={busy}
+          pickLabel={game.rules_version.startsWith('2.') ? 'Харизма раунда' : 'Приз за юмор'}
+        />
+      </div>
 
       {/* The round's event card and the host's veto over it (v2.1). The rules
           without the deck send no card — the panel stays as before. */}

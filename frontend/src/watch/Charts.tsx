@@ -45,11 +45,14 @@ function rowsOf(series: Series[]): Record<string, number>[] {
   })
 }
 
+// D6.3: токенизировано — рамка hairline, размер из шкалы, числа моно
 const tooltipStyle = {
-  background: 'var(--card)', // D2.8: фолбэк убран — tokens.css всегда в сборке
-  border: '1px solid rgb(0 0 0 / 0.15)',
-  borderRadius: 8,
-  fontSize: 13,
+  background: 'var(--paper-raised)',
+  border: 'var(--line) solid var(--hairline)',
+  borderRadius: 'var(--r-1)',
+  fontSize: 'var(--t-sm)',
+  fontFamily: 'var(--font-num)',
+  fontVariantNumeric: 'tabular-nums',
 }
 
 /** Average life level of every country, one line each — the scoreboard over time. */
@@ -96,9 +99,26 @@ export function LifeChart({ series }: { series: Series[] }) {
         data={rows}
         margin={{ top: 12, right: 18, bottom: 4, left: 0 }}
       >
-        <CartesianGrid strokeDasharray="3 3" stroke="rgb(128 128 128 / 0.25)" />
-        <XAxis dataKey="round" tick={{ fontSize: 12 }} tickFormatter={(v: number) => `R${v}`} />
-        <YAxis tick={{ fontSize: 12 }} tickFormatter={(v: number) => `${Math.round(v / 100)} %`} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--hairline)" />
+        <XAxis
+          dataKey="round"
+          tick={{
+            fontSize: 'var(--t-xs)',
+            fontFamily: 'var(--font-num)',
+            fill: 'var(--ink-faint)',
+          }}
+          stroke="var(--rule)"
+          tickFormatter={(v: number) => `R${v}`}
+        />
+        <YAxis
+          tick={{
+            fontSize: 'var(--t-xs)',
+            fontFamily: 'var(--font-num)',
+            fill: 'var(--ink-faint)',
+          }}
+          stroke="var(--rule)"
+          tickFormatter={(v: number) => `${Math.round(v / 100)} %`}
+        />
         {/* recharts drives these callbacks from its own synthetic events,
             which jsdom never fires — the formatters are covered by e2e. */}
         {/* v8 ignore next 4 */}
@@ -171,14 +191,32 @@ export function EcologyChart({ points }: { points: Point[] }) {
             <stop offset="100%" stopColor={COLORS[2]} stopOpacity={0.06} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgb(128 128 128 / 0.25)" />
-        <XAxis dataKey="round" tick={{ fontSize: 12 }} tickFormatter={(v: number) => `R${v}`} />
-        <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} tickFormatter={(v: number) => `${v} %`} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--hairline)" />
+        <XAxis
+          dataKey="round"
+          tick={{
+            fontSize: 'var(--t-xs)',
+            fontFamily: 'var(--font-num)',
+            fill: 'var(--ink-faint)',
+          }}
+          stroke="var(--rule)"
+          tickFormatter={(v: number) => `R${v}`}
+        />
+        <YAxis
+          domain={[0, 100]}
+          tick={{
+            fontSize: 'var(--t-xs)',
+            fontFamily: 'var(--font-num)',
+            fill: 'var(--ink-faint)',
+          }}
+          stroke="var(--rule)"
+          tickFormatter={(v: number) => `${v} %`}
+        />
         {/* v8 ignore next 4 */}
         <Tooltip contentStyle={tooltipStyle} labelFormatter={roundLabel} formatter={ecoTooltip} />
         {/* Below 40 % the planet is in trouble: the zone stays shaded. */}
-        <ReferenceArea y1={0} y2={40} fill="rgb(200 60 60 / 0.12)" />
-        <ReferenceLine y={40} stroke="rgb(200 60 60 / 0.7)" strokeDasharray="4 3" />
+        <ReferenceArea y1={0} y2={40} fill="var(--stamp)" fillOpacity={0.12} />
+        <ReferenceLine y={40} stroke="var(--stamp)" strokeOpacity={0.7} strokeDasharray="4 3" />
         <Area
           type="monotone"
           dataKey="eco"

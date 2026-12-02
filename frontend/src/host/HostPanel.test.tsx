@@ -49,7 +49,9 @@ describe('HostPanel', () => {
 
   it('shows the round, the phase and how many teams are ready', () => {
     setup()
-    expect(screen.getByRole('heading', { name: 'Раунд 1 из 6' })).toBeTruthy()
+    expect(screen.getByText('1')).toBeTruthy()
+    expect(screen.getByText('/ 6')).toBeTruthy()
+    expect(screen.getByText('приём приказов')).toBeTruthy()
     expect(screen.getByText('приём приказов')).toBeTruthy()
     expect(screen.getByText(/Приказы отправили 0 из 2/)).toBeTruthy()
     // A short evening party needs no timing lecture.
@@ -58,7 +60,8 @@ describe('HostPanel', () => {
 
   it('a long party states how long it runs (v2.1 sprint 3)', () => {
     setup({ game: gameInfo({ rounds_total: 20, current_round: 7 }) })
-    expect(screen.getByRole('heading', { name: 'Раунд 7 из 20' })).toBeTruthy()
+    expect(screen.getByText('7')).toBeTruthy()
+    expect(screen.getByText('/ 20')).toBeTruthy()
     expect(screen.getByText(/≈ 4–5 часов/)).toBeTruthy()
   })
 

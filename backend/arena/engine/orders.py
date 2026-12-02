@@ -7,6 +7,8 @@ is decided by the engine (budget system, actions.legal_actions), which emits
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import Field, model_validator
 
 from arena.engine.state import ArenaModel
@@ -23,6 +25,20 @@ class CountryOrders(ArenaModel):
     shields: list[str] = Field(default_factory=list, description="Own city ids")
     sanctions: list[str] = Field(default_factory=list, description="Country ids")
     aid: dict[str, int] = Field(default_factory=dict, description="Country id -> amount")
+    social_program: bool = Field(
+        default=False, description="v2: support the people, once per round (GAME_RULES_2.md 4)"
+    )
+    # v2 (GAME_RULES_2.md 6): the UN Security Council vote rides WITH the
+    # orders — one proposal and one ballot per country per round.
+    resolution: str | None = Field(
+        default=None, description="v2: the UN resolution this country moves (id from the menu)"
+    )
+    resolution_target: str | None = Field(
+        default=None, description="v2: the country X the resolution targets"
+    )
+    resolution_vote: Literal["for", "against", "abstain"] | None = Field(
+        default=None, description="v2: this country's vote on the resolutions on the table"
+    )
 
     @model_validator(mode="after")
     def _positive_aid(self) -> CountryOrders:
@@ -42,11 +58,16 @@ class CountryOrders(ArenaModel):
             or self.shields
             or self.sanctions
             or self.aid
+            or self.social_program
         )
 
 
 class HostInput(ArenaModel):
-    laugh_winner: str | None = Field(default=None, description="Country id chosen by the host")
+    laugh_winner: str | None = Field(
+        default=None,
+        description="Country id chosen by the host: the laugh prize in v1, the charisma "
+        "of the round (+stability) in v2 — one host pick serves both versions",
+    )
 
 
 class OrderBook(ArenaModel):

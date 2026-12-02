@@ -26,6 +26,7 @@ export function actionSpace(over: Partial<ActionSpace> = {}): ActionSpace {
     round: 1,
     country_id: 'russia',
     budget: 1200,
+    un: false,
     actions: {
       invest: option({
         id: 'invest',

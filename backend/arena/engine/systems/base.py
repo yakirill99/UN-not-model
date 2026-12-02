@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import ClassVar, Protocol
+from typing import Any, ClassVar, Protocol
 
 from numpy.random import Generator
 
@@ -31,6 +31,11 @@ class RoundContext:
     ``resolve_round`` fills it with the raw orders of every country; the ``budget``
     system replaces each entry with what the country can actually afford. Systems
     that execute orders read ``ctx.approved``, never ``orders`` directly.
+    """
+    prev_events: list[dict[str, Any]] = field(default_factory=list)
+    """v2 (GAME_RULES_2.md 6): the PREVIOUS round's raw events, for the
+    «Расследование удара» resolution. Empty in round one and in pure engine
+    tests; the service layer owns the game's history and passes it here.
     """
 
 
@@ -58,6 +63,17 @@ class BaseSystem:
 
 
 SYSTEMS: dict[str, type[System]] = {}
+
+
+def round_half_away(num: int, den: int) -> int:
+    """Round ``num / den`` half away from zero — the rules' own convention.
+
+    GAME_RULES_2.md 18: «0,5 x (50 - 55) = -2,5 → -3», so +2,5 goes to 3 as well.
+    Integer arithmetic only: no float drift in a deterministic engine.
+    """
+    q, r = divmod(abs(num), den)
+    out = q + (1 if 2 * r >= den else 0)
+    return -out if num < 0 else out
 
 
 def register(name: str) -> Callable[[type[System]], type[System]]:

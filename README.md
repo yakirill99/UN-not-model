@@ -40,6 +40,9 @@ just check                          # lint + типы + тесты
 - [Роадмап](docs/ROADMAP.md) — стек, архитектура, тестирование, этапы 0–14
 - Правила: [v1](docs/rules/GAME_RULES.md) · [v2 (проект)](docs/rules/GAME_RULES_2.md) · [v3 (проект)](docs/rules/GAME_RULES_3.md) · [оптимизация игрового процесса](docs/rules/GAMEPLAY_OPTIMIZATION.md) · [changelog](docs/rules/CHANGELOG.md)
 - [Архитектурные решения (ADR)](docs/adr/)
+- [Политика проверок](docs/QUALITY_GATES.md) — гейты до `main`, уровни L0–L5
+- [Дизайн-контракт](docs/design/CONTRACT.md) · [поверхности](docs/design/SURFACES.md) · [эталон](docs/design/reference/reference.html)
+- Инструкции для агентов: [CLAUDE.md](CLAUDE.md) · [frontend/AGENTS.md](frontend/AGENTS.md) · [.github/copilot-instructions.md](.github/copilot-instructions.md)
 - [Как вносить изменения](CONTRIBUTING.md)
 
 ## Лицензия

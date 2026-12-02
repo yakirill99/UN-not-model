@@ -39,9 +39,14 @@
   --card: var(--paper-raised);
 
   /* --- шрифты ------------------------------------------------------------ */
-  --font-ui: 'Golos Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-doc: 'Literata', 'PT Serif', Georgia, serif;
-  --font-num: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  /* Имена ровно как регистрируют @fontsource-variable пакеты:
+     'Golos Text Variable' и т.д. Без 'Variable' имя не совпадает и стек
+     молча проваливается в системный фолбэк (находка спринта D1). */
+  --font-ui:
+    'Golos Text Variable', 'Golos Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-doc: 'Literata Variable', 'Literata', 'PT Serif', Georgia, serif;
+  --font-num:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
 
   /* --- типошкала: 8 размеров, девятый не заводим ------------------------- */
   --t-xs: 0.75rem; /* 12 — только служебные подписи */

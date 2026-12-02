@@ -423,15 +423,17 @@ label.row.inline input[type='checkbox'] {
    page, the sticky spot at the top belongs to the status numbers. */
 .tabs {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--s-2);
   background: var(--card);
   border-radius: var(--r-1);
-  padding: 0.25rem;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  padding: var(--s-1);
+  /* D5/§4: глубину даёт hairline, не тень (кроме поп-слоёв §4.3) */
+  border: var(--line) solid var(--hairline);
 }
 .tabs .tab {
   flex: 1;
-  min-height: 2.5rem;
+  /* D5.3: тап-цель 44px — зона большого пальца (§6) */
+  min-height: 2.75rem;
   padding: 0.35rem 0.4rem;
   border-radius: var(--r-1);
   background: transparent;
@@ -1433,4 +1435,28 @@ dialog.confirm .row {
 button.danger {
   background: var(--stamp);
   color: var(--paper);
+}
+
+/* D5.2: кнопка «Отправить приказы» — в зоне большого пальца. Форма приказа
+   длинная (две группы экшенов ~1300px на телефоне), submit в потоке оказался
+   на ~2000px от верха. Sticky-подвал формы держит кнопку у нижней кромки
+   экрана всегда; каноничная кнопка остаётся в потоке для скринридеров
+   (дубль скрыт aria-hidden, tab-порядок не дублируется). */
+.orders-submit {
+  position: sticky;
+  bottom: 0;
+  z-index: 9;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--hairline);
+  border-radius: var(--r-1);
+  padding: var(--s-2);
+  /* не налезает на safe-area «жеста домой» */
+  margin-bottom: env(safe-area-inset-bottom);
+}
+.orders-submit button {
+  min-height: 2.75rem;
+  flex: 1;
 }

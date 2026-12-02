@@ -156,7 +156,7 @@ export default function PlayPage() {
         <RoundSummary round={banner} events={summaryEvents} others={obs.others} me={obs.me} />
       )}
 
-      <main className="app">
+      <main className="app" data-surface="player">
         <Header
           title={obs?.me.name ?? 'Моя страна'}
           subtitle={obs ? `Раунд ${obs.round}` : undefined}

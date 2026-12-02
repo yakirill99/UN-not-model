@@ -81,7 +81,7 @@ export default function HostPage() {
   }, [summary])
 
   return (
-    <main className="app">
+    <main className="app" data-surface="host">
       <Header
         title={game?.title || 'Панель ведущего'}
         subtitle="Ведущий"

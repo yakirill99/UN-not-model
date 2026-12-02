@@ -30,7 +30,7 @@ export default function JoinPage() {
   }
 
   return (
-    <main className="app narrow">
+    <main className="app narrow" data-surface="player">
       <h1>Мировая Арена</h1>
       <p className="muted">Введите код, который выдал ведущий</p>
       <form className="card stack" onSubmit={submit}>

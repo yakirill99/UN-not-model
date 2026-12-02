@@ -12,8 +12,20 @@ const hostToken = readFileSync('/tmp/host.txt', 'utf8').trim()
 const playerToken = readFileSync('/tmp/rus.txt', 'utf8').trim()
 
 const SURFACES = [
-    { name: 'play', path: `/play/${GAME}`, surface: 'player', viewports: ['phone'], token: playerToken },
-    { name: 'host', path: `/host/${GAME}`, surface: 'host', viewports: ['laptop'], token: hostToken },
+    {
+        name: 'play',
+        path: `/play/${GAME}`,
+        surface: 'player',
+        viewports: ['phone'],
+        token: playerToken,
+    },
+    {
+        name: 'host',
+        path: `/host/${GAME}`,
+        surface: 'host',
+        viewports: ['laptop'],
+        token: hostToken,
+    },
 ]
 
 const VIEWPORTS = {

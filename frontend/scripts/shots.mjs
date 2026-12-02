@@ -15,19 +15,25 @@ const STATE = process.env.STORAGE_STATE // необязательный путь
 
 // Что снимаем. Держи список коротким: скриншот, который никто не смотрит, — это налог.
 const SURFACES = [
-  { name: 'join', path: '/', surface: 'player', viewports: ['phone'] },
-  { name: 'join-poster', path: '/', surface: 'player', viewports: ['phone'], tag: 'афиша' },
-  { name: 'new-game', path: '/new', surface: 'host', viewports: ['laptop'] },
-  { name: 'play', path: '/play/1', surface: 'player', viewports: ['phone'], auth: true },
-  { name: 'host', path: '/host/1', surface: 'host', viewports: ['laptop'], auth: true },
-  { name: 'hall', path: '/hall/1', surface: 'hall', viewports: ['hall'], auth: true },
-  { name: 'final-report', path: '/host/1/report', surface: 'host', viewports: ['laptop'], auth: true },
+    { name: 'join', path: '/', surface: 'player', viewports: ['phone'] },
+    { name: 'join-poster', path: '/', surface: 'player', viewports: ['phone'], tag: 'афиша' },
+    { name: 'new-game', path: '/new', surface: 'host', viewports: ['laptop'] },
+    { name: 'play', path: '/play/1', surface: 'player', viewports: ['phone'], auth: true },
+    { name: 'host', path: '/host/1', surface: 'host', viewports: ['laptop'], auth: true },
+    { name: 'hall', path: '/hall/1', surface: 'hall', viewports: ['hall'], auth: true },
+    {
+        name: 'final-report',
+        path: '/host/1/report',
+        surface: 'host',
+        viewports: ['laptop'],
+        auth: true,
+    },
 ]
 
 const VIEWPORTS = {
-  phone: { width: 390, height: 844, deviceScaleFactor: 2 },
-  laptop: { width: 1280, height: 900, deviceScaleFactor: 1 },
-  hall: { width: 1920, height: 1080, deviceScaleFactor: 1 }, // как на проекторе
+    phone: { width: 390, height: 844, deviceScaleFactor: 2 },
+    laptop: { width: 1280, height: 900, deviceScaleFactor: 1 },
+    hall: { width: 1920, height: 1080, deviceScaleFactor: 1 }, // как на проекторе
 }
 
 const browser = await chromium.launch()
@@ -35,24 +41,24 @@ await mkdir(OUT, { recursive: true })
 const made = []
 
 for (const s of SURFACES) {
-  for (const vp of s.viewports) {
-    const ctx = await browser.newContext({
-      viewport: { width: VIEWPORTS[vp].width, height: VIEWPORTS[vp].height },
-      deviceScaleFactor: VIEWPORTS[vp].deviceScaleFactor,
-      colorScheme: s.surface === 'hall' ? 'dark' : 'light',
-      storageState: s.auth && STATE ? STATE : undefined,
-    })
-    const page = await ctx.newPage()
-    await page.goto(BASE + s.path, { waitUntil: 'networkidle' })
-    // шрифты и first paint: иначе на скриншоте system-ui вместо Golos
-    await page.evaluate(() => document.fonts.ready)
-    await page.waitForTimeout(150)
-    if (s.surface === 'hall') await page.keyboard.press('Escape') // спрятать курсор/фокус
-    const file = `${OUT}/${s.name}-${vp}.png`
-    await page.screenshot({ path: file, fullPage: s.surface !== 'hall' })
-    made.push(file)
-    await ctx.close()
-  }
+    for (const vp of s.viewports) {
+        const ctx = await browser.newContext({
+            viewport: { width: VIEWPORTS[vp].width, height: VIEWPORTS[vp].height },
+            deviceScaleFactor: VIEWPORTS[vp].deviceScaleFactor,
+            colorScheme: s.surface === 'hall' ? 'dark' : 'light',
+            storageState: s.auth && STATE ? STATE : undefined,
+        })
+        const page = await ctx.newPage()
+        await page.goto(BASE + s.path, { waitUntil: 'networkidle' })
+        // шрифты и first paint: иначе на скриншоте system-ui вместо Golos
+        await page.evaluate(() => document.fonts.ready)
+        await page.waitForTimeout(150)
+        if (s.surface === 'hall') await page.keyboard.press('Escape') // спрятать курсор/фокус
+        const file = `${OUT}/${s.name}-${vp}.png`
+        await page.screenshot({ path: file, fullPage: s.surface !== 'hall' })
+        made.push(file)
+        await ctx.close()
+    }
 }
 
 await browser.close()

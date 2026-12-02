@@ -15,14 +15,7 @@
     "k_ecology": 150
   },
   "laugh_bonus": 20,
-  "budget_priority": [
-    "shield",
-    "invest",
-    "eco_program",
-    "nuclear_tech",
-    "bomb",
-    "aid"
-  ],
+  "budget_priority": ["shield", "invest", "eco_program", "nuclear_tech", "bomb", "aid"],
   "last_round": {
     "unlimited_bombs": false
   },

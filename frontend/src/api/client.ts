@@ -24,6 +24,8 @@ export type RoundStatus = Schemas['RoundStatus']
 export type RoundResult = Schemas['RoundResult']
 export type HallOut = Schemas['HallOut']
 export type HallCountry = Schemas['HallCountry']
+export type RosterPreview = Schemas['RosterPreview']
+export type RosterSlot = Schemas['RosterSlot']
 
 /** One item of `errors[]` in a 422 from PUT /orders (raised by the error handler, not in the schema). */
 export type OrderError = { action: string; target?: string | null; reason: string }

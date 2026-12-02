@@ -7,6 +7,52 @@
 id: world40
 title: "Большой мир — 40 стран (турнир)"
 ecology: 100
+# Регистрация стран по регионам для подменю ведущего «сколько игроков»
+# (правила 2.1): при выборе N мест система раскидывает их по регионам
+# пропорционально доле региона в каталоге. Движок это поле не читает —
+# оно нужно один раз, при сборке ростера. Турция и Казахстан — Азия
+# (трансконтинентальные, выбрана азиатская часть), как в школьном атласе.
+regions:
+  russia: europe
+  uk: europe
+  germany: europe
+  france: europe
+  italy: europe
+  spain: europe
+  poland: europe
+  ukraine: europe
+  belarus: europe
+  sweden: europe
+  norway: europe
+  finland: europe
+  greece: europe
+  netherlands: europe
+  belgium: europe
+  switzerland: europe
+  austria: europe
+  hungary: europe
+  romania: europe
+  china: asia
+  japan: asia
+  india: asia
+  iran: asia
+  dprk: asia
+  turkey: asia
+  indonesia: asia
+  pakistan: asia
+  saudi_arabia: asia
+  uae: asia
+  israel: asia
+  kazakhstan: asia
+  egypt: africa
+  nigeria: africa
+  south_africa: africa
+  usa: north_america
+  canada: north_america
+  mexico: north_america
+  brazil: south_america
+  argentina: south_america
+  australia: oceania
 countries:
   - id: russia
     traits: [resource_power, raw_dependency]

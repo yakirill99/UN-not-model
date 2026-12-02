@@ -72,6 +72,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/preview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Propose a roster for N seats (the create-game submenu's dry run) */
+    post: operations['preview_api_games_preview_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game_id}': {
     parameters: {
       query?: never
@@ -1044,6 +1061,16 @@ export interface components {
     CreateGame: {
       /** Bots */
       bots?: components['schemas']['BotSlot'][]
+      /**
+       * Country Count
+       * @description Proportional regional pick
+       */
+      country_count?: number | null
+      /**
+       * Country Ids
+       * @description Explicit roster (host-edited)
+       */
+      country_ids?: string[] | null
       /**
        * Mode
        * @default live
@@ -2259,6 +2286,51 @@ export interface components {
       type: 'resolution_moved'
     }
     /**
+     * RosterPreview
+     * @description The proposed pick plus the free pool to swap seats against.
+     */
+    RosterPreview: {
+      /** By Region */
+      by_region: {
+        [key: string]: number
+      }
+      /** Count */
+      count: number
+      /** Pool */
+      pool: components['schemas']['RosterSlot'][]
+      /** Scenario Id */
+      scenario_id: string
+      /** Slots */
+      slots: components['schemas']['RosterSlot'][]
+    }
+    /**
+     * RosterRequest
+     * @description «What would N seats look like?» — the submenu's preview call.
+     */
+    RosterRequest: {
+      /** Country Count */
+      country_count: number
+      /**
+       * Scenario
+       * @default world40
+       */
+      scenario: string
+      /**
+       * Seed
+       * @default 0
+       */
+      seed: number
+    }
+    /** RosterSlot */
+    RosterSlot: {
+      /** Country Id */
+      country_id: string
+      /** Name */
+      name: string
+      /** Region */
+      region: string
+    }
+    /**
      * RoundEnded
      * @description Per-country wrap-up: pending bombs and aid released, sanctions reset.
      */
@@ -2800,6 +2872,39 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['GameInfo']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  preview_api_games_preview_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RosterRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RosterPreview']
         }
       }
       /** @description Validation Error */

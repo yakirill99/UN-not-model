@@ -22,12 +22,20 @@ class ScenarioError(ValueError):
 # sized for this ceiling (правила 2.1, «каталог стран»).
 MAX_COUNTRIES = 40
 
+# A game needs an opponent: fewer than two seats is a solo monologue.
+MIN_COUNTRIES = 2
+
 
 class Scenario(ArenaModel):
     id: str
     title: str = ""
     ecology: int = Field(description="Starting world ecology in percent")
     countries: list[Country] = Field(min_length=1)
+    # country id -> region id, for the host's «pick N seats, spread them over
+    # the map» submenu (правила 2.1). Countries without a mapping fall into
+    # the catch-all «world» bucket; the engine never reads this — the roster
+    # is sized once, at game creation.
+    regions: dict[str, str] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _unique_ids(self) -> Scenario:
@@ -56,6 +64,19 @@ class Scenario(ArenaModel):
         if unknown:
             raise ValueError(f"unknown trait ids: {sorted(unknown)}; known: {sorted(TRAIT_IDS)}")
         return self
+
+    @model_validator(mode="after")
+    def _region_keys_exist(self) -> Scenario:
+        # A region mapping for a country that is not in the scenario is a typo
+        # in the yaml — fail at load, not as a silently empty region.
+        unknown = set(self.regions) - {c.id for c in self.countries}
+        if unknown:
+            raise ValueError(f"regions for unknown countries: {sorted(unknown)}")
+        return self
+
+    def region_of(self, country_id: str) -> str:
+        """The country's region, «world» when the scenario has no mapping."""
+        return self.regions.get(country_id, "world")
 
     def initial_state(self) -> GameState:
         return GameState(round=1, ecology=self.ecology, countries=self.countries)

@@ -12,7 +12,7 @@ from arena.engine.orders import CountryOrders
 from arena.engine.runner import Divergence, GameLog
 from arena.engine.state import GameState
 from arena.services import export, games, rounds
-from arena.services.games import CreateGame, GameInfo
+from arena.services.games import CreateGame, GameInfo, RosterPreview, RosterRequest
 
 router = APIRouter(prefix="/games", tags=["games"])
 
@@ -20,6 +20,13 @@ router = APIRouter(prefix="/games", tags=["games"])
 @router.post("", status_code=201, summary="Create a game (returns host and team codes)")
 async def create(req: CreateGame, session: SessionDep, settings: SettingsDep) -> GameInfo:
     return await games.create_game(session, req, settings)
+
+
+@router.post(
+    "/preview", summary="Propose a roster for N seats (the create-game submenu's dry run)"
+)
+async def preview(req: RosterRequest, settings: SettingsDep) -> RosterPreview:
+    return games.preview_roster(settings, req)
 
 
 @router.get("/{game_id}", summary="Game overview; codes only for the host")

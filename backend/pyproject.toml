@@ -53,6 +53,10 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["B011"]
+# The bot-game CLI prints a mixed RU/EN report (timings, paths); its strings
+# and comments quote Latin API tokens next to Russian prose, which the
+# confusable-unicode rules flag on every «а»/«с» next to a Latin word.
+"arena/sim/bot_game.py" = ["RUF001", "RUF002", "RUF003"]
 
 # --- mypy --------------------------------------------------------------------
 [tool.mypy]

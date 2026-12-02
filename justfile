@@ -40,7 +40,7 @@ typecheck:
     cd backend && uv run mypy arena
 
 # Everything CI runs
-check: lint typecheck test web-lint web-coverage web-build
+check: lint typecheck test web-lint web-coverage web-build design-lint
 
 # --- Design (docs/design/CONTRACT.md) -------------------------------------
 # NOTE: design-lint is NOT in `check` yet — it returns 81 hits on main.

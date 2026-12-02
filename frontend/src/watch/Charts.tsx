@@ -46,7 +46,7 @@ function rowsOf(series: Series[]): Record<string, number>[] {
 }
 
 const tooltipStyle = {
-  background: 'var(--card, #fff)',
+  background: 'var(--card)', // D2.8: фолбэк убран — tokens.css всегда в сборке
   border: '1px solid rgb(0 0 0 / 0.15)',
   borderRadius: 8,
   fontSize: 13,

@@ -31,9 +31,13 @@ export function useTheme() {
     } catch {
       /* storage unavailable — the choice just won't survive a reload */
     }
+    // D2.7: meta красится из computed --paper (tokens.css), чтобы значения
+    // meta и фона не разъезжались; jsdom без CSS даёт пусто — тогда дефолт
+    // бумаги кит-а. Индекс.html несёт тот же hex на первом пейнте.
+    const paper = getComputedStyle(root).getPropertyValue('--paper')
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#0f172a' : '#f6f7f9')
+      ?.setAttribute('content', paper.trim() || (theme === 'dark' ? '#10151b' : '#f4f1e8'))
   }, [theme])
 
   return { theme, toggle: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')) }

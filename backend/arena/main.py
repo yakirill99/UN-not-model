@@ -15,7 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from arena import __version__
-from arena.api import auth, games, rules
+from arena.api import auth, games, hall, rules
 from arena.api.deps import get_session
 from arena.api.errors import install_error_handlers
 from arena.build_info import build_date, build_version
@@ -64,7 +64,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse({"status": "ready"})
 
     install_error_handlers(app)
-    for r in (auth.router, games.router, rules.router):
+    for r in (auth.router, games.router, hall.router, rules.router):
         app.include_router(r, prefix="/api")
     return app
 

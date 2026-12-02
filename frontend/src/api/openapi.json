@@ -1780,6 +1780,17 @@
             "title": "Current Round",
             "type": "integer"
           },
+          "hall_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hall Token"
+          },
           "host_code": {
             "anyOf": [
               {
@@ -1952,6 +1963,87 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HallCountry": {
+        "description": "One column of the board: aggregates only, no personal data.",
+        "properties": {
+          "budget": {
+            "title": "Budget",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "life": {
+            "title": "Life",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "life",
+          "budget"
+        ],
+        "title": "HallCountry",
+        "type": "object"
+      },
+      "HallOut": {
+        "description": "The whole projector payload in one response.",
+        "properties": {
+          "countries": {
+            "items": {
+              "$ref": "#/components/schemas/HallCountry"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "ecology": {
+            "title": "Ecology",
+            "type": "integer"
+          },
+          "join_code": {
+            "title": "Join Code",
+            "type": "string"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "rounds_total": {
+            "title": "Rounds Total",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "round",
+          "rounds_total",
+          "phase",
+          "status",
+          "ecology",
+          "join_code",
+          "countries"
+        ],
+        "title": "HallOut",
         "type": "object"
       },
       "HostInput": {
@@ -5155,6 +5247,88 @@
         "summary": "Full game state (host)",
         "tags": [
           "games"
+        ]
+      }
+    },
+    "/api/hall/{token}": {
+      "get": {
+        "operationId": "board_api_hall__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The projector board: read-only aggregates",
+        "tags": [
+          "hall"
+        ]
+      }
+    },
+    "/api/hall/{token}/qr.svg": {
+      "get": {
+        "operationId": "qr_api_hall__token__qr_svg_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The entrance QR as SVG (join code, not the token)",
+        "tags": [
+          "hall"
         ]
       }
     },

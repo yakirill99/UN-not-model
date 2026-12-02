@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     rules_dir: str = Field(default="../rules", description="Relative to the backend directory")
     scenarios_dir: str = "../scenarios"
     log_sql: bool = False
+    # The site origin the hall QR encodes (design D7): the room scans and lands
+    # on the join screen; no token ever appears in the QR payload.
+    hall_base_url: str = Field(default="http://localhost:5173")
 
     @property
     def is_sqlite(self) -> bool:

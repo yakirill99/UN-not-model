@@ -1488,3 +1488,127 @@ button.danger {
   border-radius: var(--r-1);
   padding: var(--s-4);
 }
+
+/* --- D7: зал — экран проектора (SURFACES.md §3) --------------------------- */
+/* Тёмная тема на зале задаётся data-theme="dark" самим HallPage: проектор
+   читается тёмным лучше. Ничего мельче --hall-label на этом экране нет. */
+.hall {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--hall-gap);
+  padding: var(--hall-pad);
+  background: var(--paper);
+  color: var(--ink);
+}
+.hall-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--hall-gap);
+  flex-wrap: wrap;
+}
+.hall-round {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--hall-number);
+  line-height: 1;
+}
+.hall-round small {
+  font-size: var(--hall-title);
+}
+.hall-phase {
+  font-family: var(--font-doc);
+  font-size: var(--hall-title);
+}
+.hall-ecology {
+  margin-left: auto;
+  font-size: var(--hall-body);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.hall-board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--hall-gap);
+}
+.hall-country {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  border-top: var(--line) solid var(--hairline);
+  padding-top: var(--hall-gap);
+}
+.hall-country-name {
+  font-family: var(--font-doc);
+  font-size: var(--hall-body);
+}
+.hall-country-life {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--hall-title);
+}
+.hall-country-budget {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--hall-label);
+  color: var(--ink-soft);
+}
+.hall-entrance {
+  display: flex;
+  align-items: center;
+  gap: var(--hall-gap);
+}
+.hall-qr {
+  width: clamp(160px, 14vw, 320px);
+  height: auto;
+}
+.hall-code {
+  font-family: var(--font-num);
+  font-size: var(--hall-body);
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+.hall-title {
+  font-size: var(--hall-label);
+  font-family: var(--font-doc);
+  font-weight: 400;
+  margin: 0;
+}
+.hall-offline {
+  position: fixed;
+  top: var(--s-2);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--stamp);
+  color: var(--paper);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-1);
+  font-size: var(--t-base);
+  z-index: 20;
+}
+.hall-closed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-6) var(--s-4);
+  max-width: var(--sheet-tight);
+  margin: 10vh auto;
+}
+.hall-closed-title {
+  font-family: var(--font-doc);
+  font-size: var(--t-2xl);
+  margin: 0;
+}
+.hall-loading {
+  min-height: 100vh;
+}
+/* Курсор убирается: залом не управляют (SURFACES §3 шапка). */
+.hall,
+.hall-closed,
+.hall-loading {
+  cursor: none;
+}

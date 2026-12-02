@@ -41,7 +41,14 @@ export default function NewGamePage() {
         seed,
         mode: 'live',
         bots: COUNTRIES.filter((c) => bots[c]).map((c) => ({ country_id: c, bot: bots[c] })),
-        overrides: { params: { tech_from_round: techFrom, rounds: roundsLen } },
+        // Round 1 and 6 rounds are what every rules file already says, so the
+        // defaults send no override at all: RuleSet forbids extra inputs, and
+        // an older API behind the same nginx would 422 every create (the live
+        // incident of 2026-12). The override rides only when the host actually
+        // moved a select.
+        ...(techFrom === 1 && roundsLen === 6
+          ? {}
+          : { overrides: { params: { tech_from_round: techFrom, rounds: roundsLen } } }),
       },
     })
     setBusy(false)

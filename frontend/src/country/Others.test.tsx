@@ -119,6 +119,62 @@ describe('Others', () => {
     const list = container.querySelectorAll('.other strong')
     expect([...list].map((el) => el.textContent)).toEqual(['США', 'Иран'])
   })
+
+  it('places «Вы» in the same chart with a medal of its place', () => {
+    render(
+      <Others
+        me={me({ average_life_level: 6500 })}
+        others={[foreign({ average_life_level: 4500 })]}
+      />,
+    )
+    const chart = screen.getByRole('img', { name: 'Рейтинг стран по среднему уровню жизни' })
+    const mine = chart.querySelector('.bar-row.me') as HTMLElement
+    expect(mine.textContent).toContain('Вы')
+    expect(mine.textContent).toContain('1. ')
+    expect(mine.textContent).toContain('65.00 %')
+  })
+
+  it('city chips colour by the move: green up, red down, no previous — no colour', () => {
+    render(
+      <Others
+        others={[
+          foreign({
+            cities: [
+              { id: 'nyc', name: 'Нью-Йорк', destroyed: false, life_level: 6200 },
+              { id: 'la', name: 'Лос-Анджелес', destroyed: false, life_level: 5800 },
+              { id: 'sf', name: 'Сан-Франциско', destroyed: false, life_level: 5000 },
+            ],
+          }),
+        ]}
+        prevLife={
+          new Map([
+            ['nyc', 6000],
+            ['la', 6000],
+          ])
+        }
+      />,
+    )
+    const chips = document.querySelector('.city-chips') as HTMLElement
+    const items = [...chips.querySelectorAll('li')] as HTMLElement[]
+    expect(items[0].className).toContain(' up')
+    expect(items[0].textContent).toContain('▲ 2.00')
+    expect(items[1].className).toContain(' down')
+    expect(items[1].textContent).toContain('▼ 2.00')
+    expect(items[1].title).toContain('в прошлом раунде 60.00 %')
+    expect(items[2].className).toBe('chip')
+    expect(items[2].textContent).not.toContain('▲')
+  })
+
+  it('a v2 country shows its public rating next to the laugh', () => {
+    const { container } = render(<Others others={[foreign({ laugh: 3, rating: 'B' })]} />)
+    expect((container.querySelector('.other .muted') as HTMLElement).textContent).toBe(
+      'Городов целы 1 из 1, смех +3, рейтинг B',
+    )
+    const second = render(<Others others={[foreign({})]} />).container
+    expect((second.querySelector('.other .muted') as HTMLElement).textContent).toBe(
+      'Городов целы 1 из 1',
+    )
+  })
 })
 
 describe('Others · the foreign block profile (v2.1)', () => {

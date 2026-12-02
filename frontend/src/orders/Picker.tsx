@@ -141,6 +141,9 @@ export function NumberStepper({
   format?: (value: number) => string
 }) {
   const clamp = (n: number) => {
+    // The stepper only ever produces value±step, so NaN cannot reach here —
+    // the guard stays for future callers that might pass parsed input.
+    /* v8 ignore next */
     if (Number.isNaN(n)) return 0
     return max == null ? Math.max(0, n) : Math.min(Math.max(0, n), max)
   }

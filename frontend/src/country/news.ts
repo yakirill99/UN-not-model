@@ -135,7 +135,8 @@ export function describeEvent(event: AnyEvent, names: Names = {}): string {
     case 'power_changed':
       return `Смена власти в ${nameOf(names, event.target)}, бюджет урезан вдвое, устойчивость сброшена до ${event.stability_reset}`
     case 'rating_updated':
-      return `Рейтинг ${nameOf(names, event.target)} ${event.level} (${event.score} ${plural(event.score, 'балл', 'балла', 'баллов')})`
+      // plural() already carries the number: «85 баллов», «21 балл», «2 балла».
+      return `Рейтинг ${nameOf(names, event.target)} ${event.level} (${plural(event.score, 'балл', 'балла', 'баллов')})`
     case 'climate_threshold': {
       const where = nameOf(names, event.target)
       if (event.level === 'unstable')

@@ -260,3 +260,22 @@ describe('KINDS', () => {
     for (const kind of produced) expect(KINDS.map((k) => k.id)).toContain(kind)
   })
 })
+
+describe('feed · city investment runs', () => {
+  const invest = (target: string, before: number, after: number) =>
+    event({
+      type: 'city_invested',
+      actor: 'russia',
+      target,
+      development_before: before,
+      development_after: after,
+      round: 2,
+    })
+
+  it('one city twice folds into a run, different cities list side by side', () => {
+    const entries = feed([invest('russia-1', 60, 70), invest('russia-1', 70, 75)], NAMES)
+    expect(entries[0].text).toBe('Москва развитие 60 % → 75 % (×2)')
+    const multi = feed([invest('russia-1', 60, 70), invest('usa-1', 40, 55)], NAMES)
+    expect(multi[0].text).toBe('Развитие городов (2), Москва 60 % → 70 %, Вашингтон 40 % → 55 %')
+  })
+})

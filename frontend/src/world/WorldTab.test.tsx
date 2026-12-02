@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { foreign, me, observation, ownCity } from '../test/observation'
 import WorldTab from './WorldTab'
@@ -243,5 +243,112 @@ describe('WorldTab: strike arcs (#17)', () => {
     render(<WorldTab obs={observation({ me: me(), others: [foreign()] })} gameId="g9" />)
     await screen.findByRole('button', { name: 'Россия на карте (это мы)' })
     expect(document.querySelector('.world-map .strikes')).toBeNull()
+  })
+
+  describe('WorldTab · strikes and the country card', () => {
+    beforeEach(() => window.localStorage.clear())
+
+    const strike = (
+      actor: string,
+      target: string,
+      outcome: 'absorbed' | 'destroyed' | 'already_destroyed' = 'destroyed',
+    ) => ({
+      type: 'nuclear_strike' as const,
+      round: 2,
+      schema_version: 1,
+      actor,
+      target,
+      outcome,
+    })
+
+    it('strike news draw arcs; unknown targets and gossip drop out', async () => {
+      const obs = observation({
+        me: me({ cities: [ownCity()] }),
+        others: [foreign()],
+        news: [
+          strike('russia', 'nyc'), // my strike at the USA
+          strike('usa', 'moscow', 'absorbed'), // their strike at us
+          strike('usa', 'volgograd'), // a city nobody owns in this view
+          {
+            type: 'laugh_awarded',
+            round: 2,
+            schema_version: 1,
+            target: 'usa',
+            bonus: 5,
+            laugh_after: 5,
+          },
+        ],
+      })
+      render(<WorldTab obs={obs} gameId="g9" />)
+      await waitFor(() =>
+        expect(document.querySelector('g.strikes')?.getAttribute('aria-label')).toBe(
+          'Ядерные удары за раунд: 2',
+        ),
+      )
+    })
+
+    it('while the whole field is level the card says no place was played for', async () => {
+      const obs = observation({ me: me({ average_life_level: 6000 }), others: [foreign()] })
+      render(<WorldTab obs={obs} gameId="g9" />)
+      await waitFor(() => expect(screen.getByRole('button', { name: /США на карте/ })).toBeTruthy())
+      fireEvent.click(screen.getByRole('button', { name: /США на карте/ }))
+      expect(screen.getByText('место не разыграно')).toBeTruthy()
+    })
+
+    it('a ranked card shows the place and the laugh bonus', async () => {
+      const obs = observation({
+        me: me({ average_life_level: 5000 }),
+        others: [foreign({ average_life_level: 7000, laugh: 4 })],
+      })
+      render(<WorldTab obs={obs} gameId="g9" />)
+      await waitFor(() => expect(screen.getByRole('button', { name: /США на карте/ })).toBeTruthy())
+      fireEvent.click(screen.getByRole('button', { name: /США на карте/ }))
+      expect(screen.getByText('1 место')).toBeTruthy()
+      expect(screen.getByText(/смех \+4/)).toBeTruthy()
+    })
+
+    it('two countries without borders share the index strip', async () => {
+      const obs = observation({
+        others: [
+          foreign({ id: 'atl', name: 'Атлантида', average_life_level: 1000 }),
+          foreign({ id: 'lem', name: 'Лемурия' }),
+        ],
+      })
+      render(<WorldTab obs={obs} gameId="g9" />)
+      const lemuria = () => screen.getByRole('button', { name: /Лемурия на карте/ })
+      await waitFor(() => expect(lemuria()).toBeTruthy())
+      expect(screen.getByRole('button', { name: /Атлантида на карте/ })).toBeTruthy()
+      // A strip chip selects its country like a border does.
+      fireEvent.click(lemuria())
+      expect(lemuria().getAttribute('aria-pressed')).toBe('true')
+    })
+  })
+})
+
+describe('WorldTab · city selection', () => {
+  beforeEach(() => window.localStorage.clear())
+
+  it('a second click on the city clears the selection', async () => {
+    renderTab()
+    await screen.findByRole('button', { name: 'Россия на карте (это мы)' })
+    const city = () => screen.getByRole('button', { name: 'Москва, жизнь 55.00 %' })
+    fireEvent.click(city())
+    expect(city().getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(city())
+    expect(city().getAttribute('aria-pressed')).toBe('false')
+    expect(
+      screen
+        .getAllByRole('button', { name: /Москва/ })
+        .map((b) => b.closest('li'))
+        .find(Boolean)?.className,
+    ).not.toBe('on')
+    // The list entry selects and clears just like the honeycomb does.
+    const listButton = screen
+      .getAllByRole('button', { name: /Москва/ })
+      .find((b) => b.closest('li'))!
+    fireEvent.click(listButton)
+    expect(listButton.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(listButton)
+    expect(listButton.getAttribute('aria-pressed')).toBe('false')
   })
 })

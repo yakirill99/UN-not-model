@@ -200,3 +200,16 @@ describe('HostPanel · the event card (v2.1)', () => {
     expect(screen.queryByRole('button', { name: 'Другое событие' })).toBeNull()
   })
 })
+
+describe('HostPanel · v2 pick label', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    POST.mockResolvedValue({ data: RESULT } as never)
+  })
+
+  it('a v2 game calls the public vote «Харизма раунда»', () => {
+    setup({ game: gameInfo({ rules_version: '2.0.0' }) })
+    expect(screen.getAllByRole('button', { name: 'Харизма раунда' }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: 'Приз за юмор' })).toBeNull()
+  })
+})

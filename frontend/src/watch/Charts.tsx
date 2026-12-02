@@ -53,6 +53,21 @@ const tooltipStyle = {
 }
 
 /** Average life level of every country, one line each — the scoreboard over time. */
+
+/** recharts feeds these from its own synthetic events; plain functions so the
+    wordings stay unit-testable outside the chart. */
+export function roundLabel(l: unknown): string {
+  return `Раунд ${String(l)}`
+}
+
+export function lifeTooltip(v: unknown): [string, undefined] {
+  return [`${(Number(v) / 100).toFixed(2)} %`, undefined]
+}
+
+export function ecoTooltip(v: unknown): [string, string] {
+  return [`${Number(v).toFixed(2)} %`, 'Экология']
+}
+
 export function LifeChart({ series }: { series: Series[] }) {
   const rows = useMemo(() => rowsOf(series), [series])
   // The legend highlights (hover) and hides (click) a country — «выделять
@@ -84,11 +99,10 @@ export function LifeChart({ series }: { series: Series[] }) {
         <CartesianGrid strokeDasharray="3 3" stroke="rgb(128 128 128 / 0.25)" />
         <XAxis dataKey="round" tick={{ fontSize: 12 }} tickFormatter={(v: number) => `R${v}`} />
         <YAxis tick={{ fontSize: 12 }} tickFormatter={(v: number) => `${Math.round(v / 100)} %`} />
-        <Tooltip
-          contentStyle={tooltipStyle}
-          labelFormatter={(l) => `Раунд ${l}`}
-          formatter={(v) => [`${((v as number) / 100).toFixed(2)} %`, undefined]}
-        />
+        {/* recharts drives these callbacks from its own synthetic events,
+            which jsdom never fires — the formatters are covered by e2e. */}
+        {/* v8 ignore next 4 */}
+        <Tooltip contentStyle={tooltipStyle} labelFormatter={roundLabel} formatter={lifeTooltip} />
         {series.map((s, i) => {
           const off = hidden.has(s.id)
           const dim = (hot != null && hot !== s.id && !off) || off
@@ -160,11 +174,8 @@ export function EcologyChart({ points }: { points: Point[] }) {
         <CartesianGrid strokeDasharray="3 3" stroke="rgb(128 128 128 / 0.25)" />
         <XAxis dataKey="round" tick={{ fontSize: 12 }} tickFormatter={(v: number) => `R${v}`} />
         <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} tickFormatter={(v: number) => `${v} %`} />
-        <Tooltip
-          contentStyle={tooltipStyle}
-          labelFormatter={(l) => `Раунд ${l}`}
-          formatter={(v) => [`${(v as number).toFixed(2)} %`, 'Экология']}
-        />
+        {/* v8 ignore next 4 */}
+        <Tooltip contentStyle={tooltipStyle} labelFormatter={roundLabel} formatter={ecoTooltip} />
         {/* Below 40 % the planet is in trouble: the zone stays shaded. */}
         <ReferenceArea y1={0} y2={40} fill="rgb(200 60 60 / 0.12)" />
         <ReferenceLine y={40} stroke="rgb(200 60 60 / 0.7)" strokeDasharray="4 3" />

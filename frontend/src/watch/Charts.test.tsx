@@ -1,8 +1,16 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { playedLog } from '../test/log'
-import { DeedsChart, EcologyChart, LifeChart, StandingsLegend } from './Charts'
+import {
+  DeedsChart,
+  EcologyChart,
+  LifeChart,
+  StandingsLegend,
+  ecoTooltip,
+  lifeTooltip,
+  roundLabel,
+} from './Charts'
 import { COLORS, colorOf } from './colors'
 import { ecologyLine, lifeLines, standings } from './core'
 
@@ -87,5 +95,37 @@ describe('StandingsLegend', () => {
     render(<StandingsLegend series={standings(playedLog())} />)
     const items = document.querySelectorAll('.legend li')
     expect(items.length).toBeGreaterThan(0)
+  })
+})
+
+describe('LifeChart · legend hover and empty series', () => {
+  it('hovering a legend entry heats it; leaving cools it', () => {
+    const series = lifeLines(playedLog())
+    render(<LifeChart series={series} />)
+    const item = screen.getByText('Россия').closest('li') as HTMLElement
+    fireEvent.mouseEnter(item)
+    expect(item.className).toContain('hot')
+    fireEvent.mouseLeave(item)
+    expect(item.className).not.toContain('hot')
+  })
+
+  it('a country without points reads 0.00 % in the legend', () => {
+    render(<LifeChart series={[{ id: 'ghost', name: 'Призрак', points: [] }]} />)
+    expect(screen.getByText('0.00 %')).toBeTruthy()
+  })
+})
+
+describe('tooltip wordings', () => {
+  it('the life chart reads percent with two decimals', () => {
+    expect(lifeTooltip(5500)).toEqual(['55.00 %', undefined])
+    expect(lifeTooltip(0)).toEqual(['0.00 %', undefined])
+  })
+
+  it('the ecology chart names its line', () => {
+    expect(ecoTooltip(72)).toEqual(['72.00 %', 'Экология'])
+  })
+
+  it('the x axis names the round', () => {
+    expect(roundLabel(4)).toBe('Раунд 4')
   })
 })

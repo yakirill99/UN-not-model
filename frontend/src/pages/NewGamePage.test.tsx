@@ -58,9 +58,14 @@ describe('NewGamePage', () => {
           { country_id: 'iran', bot: 'economist' },
           { country_id: 'dprk', bot: 'aggressor' },
         ],
-        overrides: { params: { tech_from_round: 1, rounds: 6 } },
+        // The default body carries no overrides: an older API forbids extra
+        // rule inputs and would reject every create (see NewGamePage submit).
+        overrides: undefined,
       },
     })
+    expect(
+      (POST.mock.calls[0][1] as { body: { overrides?: unknown } }).body.overrides,
+    ).toBeUndefined()
   })
 
   it('sends every field the host changed', async () => {

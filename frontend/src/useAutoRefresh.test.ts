@@ -65,3 +65,25 @@ describe('useAutoRefresh', () => {
     expect(load).not.toHaveBeenCalled()
   })
 })
+
+describe('useAutoRefresh · hidden tab', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+  })
+  afterEach(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('a visibility ping while hidden stays silent', async () => {
+    const load = vi.fn().mockResolvedValue(undefined)
+    renderHook(() => useAutoRefresh(load, 7000))
+    await vi.advanceTimersByTimeAsync(10)
+    const afterLoad = load.mock.calls.length
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(10)
+    expect(load.mock.calls.length).toBe(afterLoad)
+  })
+})

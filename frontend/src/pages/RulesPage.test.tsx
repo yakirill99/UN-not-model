@@ -1,7 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import RulesPage from './RulesPage'
+import WhereAmI from '../test/WhereAmI'
 import rulesV1 from '../rules/rules-v1.0.json'
 import rulesV2 from '../rules/rules-v2.0.json'
 
@@ -69,5 +71,82 @@ describe('RulesPage', () => {
     expect(text).toContain('Мобилизационная экономика')
     // v1-only facts do not appear under v2.
     expect(text).not.toContain('Приз за юмор +')
+  })
+})
+
+describe('RulesPage · back', () => {
+  function mount(initial: string[]) {
+    return render(
+      <MemoryRouter initialEntries={initial} initialIndex={initial.length - 1}>
+        <Routes>
+          <Route path="/rules" element={<RulesPage />} />
+          <Route path="*" element={<WhereAmI />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+  }
+
+  it('goes back in history when there is one', async () => {
+    const realHistory = window.history
+    Object.defineProperty(window, 'history', { value: { length: 2 }, configurable: true })
+    try {
+      mount(['/play/g1', '/rules'])
+      await userEvent.click(screen.getByRole('button', { name: '← Назад' }))
+      await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/play/g1'))
+    } finally {
+      Object.defineProperty(window, 'history', { value: realHistory, configurable: true })
+    }
+  })
+
+  it('a frozen history (a fresh tab) leads to the front door', async () => {
+    const realHistory = window.history
+    Object.defineProperty(window, 'history', { value: { length: 1 }, configurable: true })
+    try {
+      mount(['/rules'])
+      await userEvent.click(screen.getByRole('button', { name: '← Назад' }))
+      await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/'))
+    } finally {
+      Object.defineProperty(window, 'history', { value: realHistory, configurable: true })
+    }
+  })
+})
+
+describe('RulesPage · v2 edition', () => {
+  function mountV2() {
+    return render(
+      <MemoryRouter initialEntries={['/rules?v=2.0']}>
+        <Routes>
+          <Route path="/rules" element={<RulesPage />} />
+          <Route path="*" element={<WhereAmI />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+  }
+
+  it('the ?v=2.0 page shows the second edition: traits, stability, rating', () => {
+    const { container } = mountV2()
+    const text = container.textContent ?? ''
+    expect(text).toContain('Правила 2.0')
+    expect(text).toContain(`Версия ${rulesV2.version}`)
+    // v1-only fact stays out; v2 blocks come in.
+    expect(text).not.toContain('вторая редакция доступна')
+    expect(text).toContain('Устойчивость')
+    expect(text).toContain('Инвестиционный рейтинг')
+    // The traits table lists every delegation.
+    expect(text).toContain('Черты стран')
+    expect(text).toContain('Ресурсная держава')
+    expect(text).toContain('Мобилизационная экономика')
+  })
+
+  it('v2 action limits read in one line each', () => {
+    const { container } = mountV2()
+    const text = container.textContent ?? ''
+    expect(text).toContain('нужна Разработать ядерную технологию') // bomb requires
+    expect(text).toContain('до 3 за раунд') // bomb cap
+    expect(text).toContain('вступает в дело со следующего раунда') // usable
+    expect(text).toContain('один раз за игру') // nuclear_tech
+    expect(text).toContain('до 1 на город цели') // strike per target city
+    expect(text).toContain('шаг 50 $') // aid step
+    expect(text).toContain('Социальная программа') // v2-only action
   })
 })

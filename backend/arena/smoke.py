@@ -110,6 +110,9 @@ def run(base: str, seed: int, scenario: str) -> Report:
         "seed": seed,
         "mode": "playtest",
         "title": f"smoke {seed}",
+        # Mirror the UI (NewGamePage.submit): an API that does not know this
+        # rule input (an older image behind the tunnel) 422s every create.
+        "overrides": {"params": {"tech_from_round": 2}},
         "bots": [
             {"country_id": "dprk", "bot": "aggressor"},
             {"country_id": "iran", "bot": "economist"},

@@ -342,3 +342,18 @@ describe('PlayPage when the round turns', () => {
     expect(document.querySelectorAll('.rs-standings li').length).toBeGreaterThanOrEqual(2)
   })
 })
+
+describe('PlayPage · a quiet refresh', () => {
+  beforeEach(() => vi.resetAllMocks())
+
+  it('refreshing within the same round shows no theatre', async () => {
+    answer({})
+    renderPage()
+    await screen.findByRole('heading', { name: 'Россия' })
+    const afterMount = GET.mock.calls.length
+    await userEvent.click(screen.getByRole('button', { name: 'Обновить' }))
+    await waitFor(() => expect(GET.mock.calls.length).toBe(afterMount + 4), { timeout: 5000 })
+    // Same round: no theatre, no snapshots.
+    expect(screen.queryByText(/Итоги раунда/)).toBeNull()
+  })
+})

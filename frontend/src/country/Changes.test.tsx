@@ -81,3 +81,56 @@ describe('Changes', () => {
     expect(screen.getByText('Что изменилось за раунд')).toBeTruthy()
   })
 })
+
+describe('Changes · toneless bookkeeping', () => {
+  it('a budget line carries no tone class at all', () => {
+    render(
+      <Changes
+        news={[
+          {
+            round: 2,
+            schema_version: 1,
+            actor: 'russia',
+            target: null,
+            type: 'budget_spent',
+            action: 'invest',
+            amount: 150,
+            budget_after: 1050,
+          },
+        ]}
+      />,
+    )
+    const items = screen.getAllByRole('listitem')
+    expect(items).toHaveLength(1)
+    expect(items[0].className).toBe('')
+  })
+
+  it('same-kind stories keep their order: the tie sorts by first mention', () => {
+    render(
+      <Changes
+        news={[
+          {
+            round: 2,
+            schema_version: 1,
+            actor: 'usa',
+            target: null,
+            type: 'tech_developed',
+            tech: 'nuclear',
+          },
+          {
+            round: 2,
+            schema_version: 1,
+            actor: 'iran',
+            target: null,
+            type: 'tech_developed',
+            tech: 'nuclear',
+          },
+        ]}
+      />,
+    )
+    const items = screen.getAllByRole('listitem')
+    expect(items).toHaveLength(2)
+    expect(items[0].textContent).toContain('Освоена')
+    expect(items[1].textContent).toContain('Освоена')
+  })
+})

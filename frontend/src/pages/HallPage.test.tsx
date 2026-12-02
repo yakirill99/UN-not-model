@@ -30,7 +30,11 @@ const hallView = {
 }
 
 function mockGet(payload: unknown, status = 200) {
-  vi.mocked(api.GET).mockResolvedValue({ data: payload, error: undefined, response: { status } as never })
+  vi.mocked(api.GET).mockResolvedValue({
+    data: payload,
+    error: undefined,
+    response: { status } as never,
+  })
 }
 
 function setup(at: string) {
@@ -55,7 +59,9 @@ describe('HallPage', () => {
   it('shows the closed state on an unknown token (404), not a login redirect', async () => {
     mockGet(null, 404)
     setup('/hall/abc?t=HALL-NOPE')
-    expect(await screen.findByText('Ссылка недействительна — попросите ведущего выдать новую.')).toBeTruthy()
+    expect(
+      await screen.findByText('Ссылка недействительна — попросите ведущего выдать новую.'),
+    ).toBeTruthy()
   })
 
   it('renders the board: round, phase, five columns, QR and the join code', async () => {

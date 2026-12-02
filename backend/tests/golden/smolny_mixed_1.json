@@ -1,0 +1,320 @@
+{
+ "digest": {
+  "lineup": {
+   "dprk": "ecologist",
+   "france": "avenger",
+   "iran": "economist",
+   "russia": "random",
+   "usa": "aggressor"
+  },
+  "winner": "iran",
+  "final_life": {
+   "iran": 7383,
+   "usa": 6022,
+   "russia": 3877,
+   "france": 2475,
+   "dprk": 2351
+  },
+  "final_ecology": 85,
+  "cities_destroyed": 8,
+  "strikes": 12
+ },
+ "final_state": {
+  "round": 7,
+  "ecology": 85,
+  "countries": [
+   {
+    "id": "russia",
+    "name": "Россия",
+    "budget": 3426,
+    "cities": [
+     {
+      "id": "moscow",
+      "name": "Москва",
+      "development": 0,
+      "shield": false,
+      "destroyed": true,
+      "life_level": 0
+     },
+     {
+      "id": "spb",
+      "name": "Санкт-Петербург",
+      "development": 95,
+      "shield": false,
+      "destroyed": false,
+      "life_level": 5940
+     },
+     {
+      "id": "ekaterinburg",
+      "name": "Екатеринбург",
+      "development": 205,
+      "shield": false,
+      "destroyed": false,
+      "life_level": 9570
+     },
+     {
+      "id": "rostov",
+      "name": "Ростов-на-Дону",
+      "development": 0,
+      "shield": false,
+      "destroyed": true,
+      "life_level": 0
+     }
+    ],
+    "nuclear_tech": true,
+    "bombs": 0,
+    "bombs_pending": 0,
+    "laugh": 0,
+    "aid_pending": 0,
+    "sanctioned_by": [],
+    "stability": 60,
+    "average_life_prev": null,
+    "rating_score": 0,
+    "rating": "C",
+    "rating_weight": 3,
+    "cities_lost": 2,
+    "cities_lost_this_round": 0,
+    "powers_lost": 0,
+    "in_transition": false,
+    "traits": [
+     "resource_power",
+     "raw_dependency"
+    ]
+   },
+   {
+    "id": "usa",
+    "name": "США",
+    "budget": 1027,
+    "cities": [
+     {
+      "id": "washington",
+      "name": "Вашингтон",
+      "development": 100,
+      "shield": true,
+      "destroyed": false,
+      "life_level": 6105
+     },
+     {
+      "id": "new_york",
+      "name": "Нью-Йорк",
+      "development": 110,
+      "shield": true,
+      "destroyed": false,
+      "life_level": 6435
+     },
+     {
+      "id": "los_angeles",
+      "name": "Лос-Анджелес",
+      "development": 80,
+      "shield": true,
+      "destroyed": false,
+      "life_level": 5445
+     },
+     {
+      "id": "chicago",
+      "name": "Чикаго",
+      "development": 100,
+      "shield": true,
+      "destroyed": false,
+      "life_level": 6105
+     }
+    ],
+    "nuclear_tech": true,
+    "bombs": 3,
+    "bombs_pending": 0,
+    "laugh": 0,
+    "aid_pending": 0,
+    "sanctioned_by": [],
+    "stability": 60,
+    "average_life_prev": null,
+    "rating_score": 0,
+    "rating": "C",
+    "rating_weight": 3,
+    "cities_lost": 0,
+    "cities_lost_this_round": 0,
+    "powers_lost": 0,
+    "in_transition": false,
+    "traits": [
+     "financial_center",
+     "electoral_cycle"
+    ]
+   },
+   {
+    "id": "france",
+    "name": "Франция",
+    "budget": 412,
+    "cities": [
+     {
+      "id": "paris",
+      "name": "Париж",
+      "development": 215,
+      "shield": true,
+      "destroyed": false,
+      "life_level": 9900
+     },
+     {
+      "id": "marseille",
+      "name": "Марсель",
+      "development": 0,
+      "shield": false,
+      "destroyed": true,
+      "life_level": 0
+     },
+     {
+      "id": "nice",
+      "name": "Ницца",
+      "development": 0,
+      "shield": false,
+      "destroyed": true,
+      "life_level": 0
+     },
+     {
+      "id": "toulouse",
+      "name": "Тулуза",
+      "development": 0,
+      "shield": false,
+      "destroyed": true,
+      "life_level": 0
+     }
+    ],
+    "nuclear_tech": true,
+    "bombs": 2,
+    "bombs_pending": 0,
+    "laugh": 0,
+    "aid_pending": 0,
+    "sanctioned_by": [],
+    "stability": 60,
+    "average_life_prev": null,
+    "rating_score": 0,
+    "rating": "C",
+    "rating_weight": 3,
+    "cities_lost": 3,
+    "cities_lost_this_round": 0,
+    "powers_lost": 0,
+    "in_transition": false,
+    "traits": [
+     "diplomatic_tradition",
+     "eco_agenda"
+    ]
+   },
+   {
+    "id": "iran",
+    "name": "Иран",
+    "budget": 1127,
+    "cities": [
+     {
+      "id": "tehran",
+      "name": "Тегеран",
+      "development": 160,
+      "shield": true,
+      "destroyed": false,
+      "life_level": 8085
+     },
+     {
+      "id": "shiraz",
+      "name": "Шираз",
+      "development": 120,
+      "shield": true,
+      "destroyed": false,
+      "life_level": 6765
+     },
+     {
+      "id": "isfahan",
+      "name": "Исфахан",
+      "development": 130,
+      "shield": true,
+      "destroyed": false,
+      "life_level": 7095
+     },
+     {
+      "id": "yazd",
+      "name": "Йезд",
+      "development": 145,
+      "shield": false,
+      "destroyed": false,
+      "life_level": 7590
+     }
+    ],
+    "nuclear_tech": false,
+    "bombs": 0,
+    "bombs_pending": 0,
+    "laugh": 0,
+    "aid_pending": 0,
+    "sanctioned_by": [],
+    "stability": 60,
+    "average_life_prev": null,
+    "rating_score": 0,
+    "rating": "C",
+    "rating_weight": 3,
+    "cities_lost": 0,
+    "cities_lost_this_round": 0,
+    "powers_lost": 0,
+    "in_transition": false,
+    "traits": [
+     "sanctions_experience",
+     "capital_limits"
+    ]
+   },
+   {
+    "id": "dprk",
+    "name": "КНДР",
+    "budget": 426,
+    "cities": [
+     {
+      "id": "pyongyang",
+      "name": "Пхеньян",
+      "development": 0,
+      "shield": false,
+      "destroyed": true,
+      "life_level": 0
+     },
+     {
+      "id": "chongjin",
+      "name": "Чхонджин",
+      "development": 0,
+      "shield": false,
+      "destroyed": true,
+      "life_level": 0
+     },
+     {
+      "id": "nampo",
+      "name": "Нампхо",
+      "development": 200,
+      "shield": false,
+      "destroyed": false,
+      "life_level": 9405
+     },
+     {
+      "id": "kaesong",
+      "name": "Кэсон",
+      "development": 0,
+      "shield": false,
+      "destroyed": true,
+      "life_level": 0
+     }
+    ],
+    "nuclear_tech": true,
+    "bombs": 0,
+    "bombs_pending": 0,
+    "laugh": 0,
+    "aid_pending": 0,
+    "sanctioned_by": [],
+    "stability": 70,
+    "average_life_prev": null,
+    "rating_score": 0,
+    "rating": "C",
+    "rating_weight": 3,
+    "cities_lost": 3,
+    "cities_lost_this_round": 0,
+    "powers_lost": 0,
+    "in_transition": false,
+    "traits": [
+     "mobilization_economy",
+     "isolation"
+    ]
+   }
+  ],
+  "modules": {},
+  "state_schema_version": 2
+ }
+}

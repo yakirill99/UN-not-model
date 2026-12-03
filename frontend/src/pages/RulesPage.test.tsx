@@ -9,7 +9,8 @@ import rulesV2 from '../rules/rules-v2.0.json'
 
 // vi.mock is hoisted to the top level: a later edition may add an action the
 // display order has never heard of; the leftover branch must keep it visible
-// instead of silently dropping it from the table.
+// instead of silently dropping it from the table. The second injected action
+// carries every limit field at once — the human line must spell them all out.
 vi.mock('../rules/rules-v2.0.json', async (importOriginal) => {
   const real = (await importOriginal()) as typeof rulesV2
   const v2 = structuredClone(real)
@@ -17,6 +18,19 @@ vi.mock('../rules/rules-v2.0.json', async (importOriginal) => {
     title: 'Организовать телепорт',
     cost: 100,
     effect: { development: 5 },
+  }
+  ;(v2.actions as Record<string, unknown>).civil_drill = {
+    title: 'Учения гражданской обороны',
+    cost: 0,
+    max_per_round: 2,
+    max_per_city_per_round: 1,
+    max_per_target_city_per_round: 1,
+    min_amount: 50,
+    once_per_game: true,
+    target: 'own_city',
+    usable: 'next_round',
+    active: 'same_round',
+    duration_rounds: 3,
   }
   return { default: v2 }
 })
@@ -85,6 +99,26 @@ describe('RulesPage', () => {
     expect(text).toContain('Мобилизационная экономика')
     // v1-only facts do not appear under v2.
     expect(text).not.toContain('Приз за юмор +')
+  })
+
+  it('spells every limit of an action in one human line (D9)', () => {
+    render(
+      <MemoryRouter initialEntries={['/rules?v=2.0']}>
+        <RulesPage />
+      </MemoryRouter>,
+    )
+    const row = screen.getByText('Учения гражданской обороны').closest('tr')
+    const line = row?.textContent ?? ''
+    // cost 0 reads as «бесплатно», each limit gets its own clause.
+    expect(line).toContain('бесплатно')
+    expect(line).toContain('до 2 за раунд')
+    expect(line).toContain('до 1 на город')
+    expect(line).toContain('шаг 50 $')
+    expect(line).toContain('один раз за игру')
+    expect(line).toContain('на свои города')
+    expect(line).toContain('вступает в дело со следующего раунда')
+    expect(line).toContain('работает уже в этом раунде')
+    expect(line).toContain('держится 3 раунд(а)')
   })
 })
 

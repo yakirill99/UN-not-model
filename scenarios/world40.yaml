@@ -1,0 +1,376 @@
+# Большой мир — 40 стран: турнирный формат «Мировой Арены» (правила 2.1,
+# «каталог стран»). Столько же игроков: слот игрока = страна, код входа выдаётся
+# на каждую страну. Имена обязаны совпадать с ключами
+# frontend/src/world/countries.json — по ним «Мир» находит форму страны в
+# world-atlas и флаг в public/flags (без своего файла — генерик-вымпел).
+# Старт равный, как в equal.yaml: 3 города × 60% = 240% развития, $1000.
+id: world40
+title: "Большой мир — 40 стран (турнир)"
+ecology: 100
+# Регистрация стран по регионам для подменю ведущего «сколько игроков»
+# (правила 2.1): при выборе N мест система раскидывает их по регионам
+# пропорционально доле региона в каталоге. Движок это поле не читает —
+# оно нужно один раз, при сборке ростера. Турция и Казахстан — Азия
+# (трансконтинентальные, выбрана азиатская часть), как в школьном атласе.
+regions:
+  russia: europe
+  uk: europe
+  germany: europe
+  france: europe
+  italy: europe
+  spain: europe
+  poland: europe
+  ukraine: europe
+  belarus: europe
+  sweden: europe
+  norway: europe
+  finland: europe
+  greece: europe
+  netherlands: europe
+  belgium: europe
+  switzerland: europe
+  austria: europe
+  hungary: europe
+  romania: europe
+  china: asia
+  japan: asia
+  india: asia
+  iran: asia
+  dprk: asia
+  turkey: asia
+  indonesia: asia
+  pakistan: asia
+  saudi_arabia: asia
+  uae: asia
+  israel: asia
+  kazakhstan: asia
+  egypt: africa
+  nigeria: africa
+  south_africa: africa
+  usa: north_america
+  canada: north_america
+  mexico: north_america
+  brazil: south_america
+  argentina: south_america
+  australia: oceania
+countries:
+  - id: russia
+    traits: [resource_power, raw_dependency]
+    name: Россия
+    budget: 1000
+    cities:
+      - {id: moscow, name: Москва, development: 60}
+      - {id: spb, name: Санкт-Петербург, development: 60}
+      - {id: novosibirsk, name: Новосибирск, development: 60}
+  - id: usa
+    traits: [financial_center, electoral_cycle]
+    name: США
+    budget: 1000
+    cities:
+      - {id: washington, name: Вашингтон, development: 60}
+      - {id: new_york, name: Нью-Йорк, development: 60}
+      - {id: los_angeles, name: Лос-Анджелес, development: 60}
+  - id: france
+    traits: [diplomatic_tradition, electoral_cycle]
+    name: Франция
+    budget: 1000
+    cities:
+      - {id: paris, name: Париж, development: 60}
+      - {id: marseille, name: Марсель, development: 60}
+      - {id: lyon, name: Лион, development: 60}
+  - id: iran
+    traits: [sanctions_experience, resource_power]
+    name: Иран
+    budget: 1000
+    cities:
+      - {id: tehran, name: Тегеран, development: 60}
+      - {id: isfahan, name: Исфахан, development: 60}
+      - {id: mashhad, name: Мешхед, development: 60}
+  - id: dprk
+    traits: [isolation, mobilization_economy]
+    name: КНДР
+    budget: 1000
+    cities:
+      - {id: pyongyang, name: Пхеньян, development: 60}
+      - {id: hamhung, name: Хамхын, development: 60}
+      - {id: chongjin, name: Чхонджин, development: 60}
+  - id: uk
+    traits: [financial_center, diplomatic_tradition]
+    name: Великобритания
+    budget: 1000
+    cities:
+      - {id: london, name: Лондон, development: 60}
+      - {id: manchester, name: Манчестер, development: 60}
+      - {id: edinburgh, name: Эдинбург, development: 60}
+  - id: germany
+    traits: [eco_agenda, financial_center]
+    name: Германия
+    budget: 1000
+    cities:
+      - {id: berlin, name: Берлин, development: 60}
+      - {id: hamburg, name: Гамбург, development: 60}
+      - {id: munich, name: Мюнхен, development: 60}
+  - id: china
+    traits: [resource_power, young_economy]
+    name: Китай
+    budget: 1000
+    cities:
+      - {id: beijing, name: Пекин, development: 60}
+      - {id: shanghai, name: Шанхай, development: 60}
+      - {id: guangzhou, name: Гуанчжоу, development: 60}
+  - id: japan
+    traits: [eco_tradition, capital_limits]
+    name: Япония
+    budget: 1000
+    cities:
+      - {id: tokyo, name: Токио, development: 60}
+      - {id: osaka, name: Осака, development: 60}
+      - {id: nagoya, name: Нагоя, development: 60}
+  - id: india
+    traits: [young_economy, agri_export]
+    name: Индия
+    budget: 1000
+    cities:
+      - {id: delhi, name: Дели, development: 60}
+      - {id: mumbai, name: Мумбаи, development: 60}
+      - {id: bangalore, name: Бангалор, development: 60}
+  - id: brazil
+    traits: [agri_export, resource_power]
+    name: Бразилия
+    budget: 1000
+    cities:
+      - {id: brasilia, name: Бразилиа, development: 60}
+      - {id: sao_paulo, name: Сан-Паулу, development: 60}
+      - {id: rio, name: Рио-де-Жанейро, development: 60}
+  - id: canada
+    traits: [resource_power, eco_agenda]
+    name: Канада
+    budget: 1000
+    cities:
+      - {id: ottawa, name: Оттава, development: 60}
+      - {id: toronto, name: Торонто, development: 60}
+      - {id: vancouver, name: Ванкувер, development: 60}
+  - id: australia
+    traits: [agri_export, eco_tradition]
+    name: Австралия
+    budget: 1000
+    cities:
+      - {id: canberra, name: Канберра, development: 60}
+      - {id: sydney, name: Сидней, development: 60}
+      - {id: melbourne, name: Мельбурн, development: 60}
+  - id: turkey
+    traits: [price_dependence, young_economy]
+    name: Турция
+    budget: 1000
+    cities:
+      - {id: ankara, name: Анкара, development: 60}
+      - {id: istanbul, name: Стамбул, development: 60}
+      - {id: izmir, name: Измир, development: 60}
+  - id: egypt
+    traits: [price_dependence, raw_dependency]
+    name: Египет
+    budget: 1000
+    cities:
+      - {id: cairo, name: Каир, development: 60}
+      - {id: alexandria, name: Александрия, development: 60}
+      - {id: luxor, name: Луксор, development: 60}
+  - id: south_africa
+    traits: [resource_power, small_market]
+    name: ЮАР
+    budget: 1000
+    cities:
+      - {id: pretoria, name: Претория, development: 60}
+      - {id: johannesburg, name: Йоханнесбург, development: 60}
+      - {id: cape_town, name: Кейптаун, development: 60}
+  - id: argentina
+    traits: [electoral_cycle, agri_export]
+    name: Аргентина
+    budget: 1000
+    cities:
+      - {id: buenos_aires, name: Буэнос-Айрес, development: 60}
+      - {id: cordoba, name: Кордова, development: 60}
+      - {id: rosario, name: Росарио, development: 60}
+  - id: mexico
+    traits: [electoral_cycle, price_dependence]
+    name: Мексика
+    budget: 1000
+    cities:
+      - {id: mexico_city, name: Мехико, development: 60}
+      - {id: guadalajara, name: Гвадалахара, development: 60}
+      - {id: monterrey, name: Монтеррей, development: 60}
+  - id: indonesia
+    traits: [agri_export, young_economy]
+    name: Индонезия
+    budget: 1000
+    cities:
+      - {id: jakarta, name: Джакарта, development: 60}
+      - {id: surabaya, name: Сурабая, development: 60}
+      - {id: bandung, name: Бандунг, development: 60}
+  - id: pakistan
+    traits: [price_dependence, raw_dependency]
+    name: Пакистан
+    budget: 1000
+    cities:
+      - {id: islamabad, name: Исламабад, development: 60}
+      - {id: karachi, name: Карачи, development: 60}
+      - {id: lahore, name: Лахор, development: 60}
+  - id: nigeria
+    traits: [raw_dependency, young_economy]
+    name: Нигерия
+    budget: 1000
+    cities:
+      - {id: abuja, name: Абуджа, development: 60}
+      - {id: lagos, name: Лагос, development: 60}
+      - {id: kano, name: Кано, development: 60}
+  - id: saudi_arabia
+    traits: [resource_power, capital_limits]
+    name: Саудовская Аравия
+    budget: 1000
+    cities:
+      - {id: riyadh, name: Рияд, development: 60}
+      - {id: jeddah, name: Джидда, development: 60}
+      - {id: dammam, name: Даммам, development: 60}
+  - id: uae
+    traits: [financial_center, small_market]
+    name: ОАЭ
+    budget: 1000
+    cities:
+      - {id: abu_dhabi, name: Абу-Даби, development: 60}
+      - {id: dubai, name: Дубай, development: 60}
+      - {id: sharjah, name: Шарджа, development: 60}
+  - id: israel
+    traits: [small_market, eco_tradition]
+    name: Израиль
+    budget: 1000
+    cities:
+      - {id: jerusalem, name: Иерусалим, development: 60}
+      - {id: tel_aviv, name: Тель-Авив, development: 60}
+      - {id: haifa, name: Хайфа, development: 60}
+  - id: ukraine
+    traits: [agri_export, sanctions_experience]
+    name: Украина
+    budget: 1000
+    cities:
+      - {id: kyiv, name: Киев, development: 60}
+      - {id: lviv, name: Львов, development: 60}
+      - {id: odesa, name: Одесса, development: 60}
+  - id: belarus
+    traits: [raw_dependency, capital_limits]
+    name: Беларусь
+    budget: 1000
+    cities:
+      - {id: minsk, name: Минск, development: 60}
+      - {id: gomel, name: Гомель, development: 60}
+      - {id: brest, name: Брест, development: 60}
+  - id: kazakhstan
+    traits: [resource_power, raw_dependency]
+    name: Казахстан
+    budget: 1000
+    cities:
+      - {id: astana, name: Астана, development: 60}
+      - {id: almaty, name: Алматы, development: 60}
+      - {id: shymkent, name: Шымкент, development: 60}
+  - id: poland
+    traits: [electoral_cycle, young_economy]
+    name: Польша
+    budget: 1000
+    cities:
+      - {id: warsaw, name: Варшава, development: 60}
+      - {id: krakow, name: Краков, development: 60}
+      - {id: gdansk, name: Гданьск, development: 60}
+  - id: sweden
+    traits: [eco_agenda, eco_tradition]
+    name: Швеция
+    budget: 1000
+    cities:
+      - {id: stockholm, name: Стокгольм, development: 60}
+      - {id: gothenburg, name: Гётеборг, development: 60}
+      - {id: malmo, name: Мальмё, development: 60}
+  - id: norway
+    traits: [resource_power, eco_agenda]
+    name: Норвегия
+    budget: 1000
+    cities:
+      - {id: oslo, name: Осло, development: 60}
+      - {id: bergen, name: Берген, development: 60}
+      - {id: trondheim, name: Тронхейм, development: 60}
+  - id: finland
+    traits: [eco_tradition, small_market]
+    name: Финляндия
+    budget: 1000
+    cities:
+      - {id: helsinki, name: Хельсинки, development: 60}
+      - {id: tampere, name: Тампере, development: 60}
+      - {id: turku, name: Турку, development: 60}
+  - id: italy
+    traits: [diplomatic_tradition, electoral_cycle]
+    name: Италия
+    budget: 1000
+    cities:
+      - {id: rome, name: Рим, development: 60}
+      - {id: milan, name: Милан, development: 60}
+      - {id: naples, name: Неаполь, development: 60}
+  - id: spain
+    traits: [diplomatic_tradition, price_dependence]
+    name: Испания
+    budget: 1000
+    cities:
+      - {id: madrid, name: Мадрид, development: 60}
+      - {id: barcelona, name: Барселона, development: 60}
+      - {id: valencia, name: Валенсия, development: 60}
+  - id: greece
+    traits: [small_market, price_dependence]
+    name: Греция
+    budget: 1000
+    cities:
+      - {id: athens, name: Афины, development: 60}
+      - {id: thessaloniki, name: Салоники, development: 60}
+      - {id: patras, name: Патры, development: 60}
+  - id: netherlands
+    traits: [financial_center, agri_export]
+    name: Нидерланды
+    budget: 1000
+    cities:
+      - {id: amsterdam, name: Амстердам, development: 60}
+      - {id: rotterdam, name: Роттердам, development: 60}
+      - {id: the_hague, name: Гаага, development: 60}
+  - id: belgium
+    traits: [diplomatic_tradition, small_market]
+    name: Бельгия
+    budget: 1000
+    cities:
+      - {id: brussels, name: Брюссель, development: 60}
+      - {id: antwerp, name: Антверпен, development: 60}
+      - {id: ghent, name: Гент, development: 60}
+  - id: switzerland
+    traits: [financial_center, diplomatic_tradition]
+    name: Швейцария
+    budget: 1000
+    cities:
+      - {id: bern, name: Берн, development: 60}
+      - {id: zurich, name: Цюрих, development: 60}
+      - {id: geneva, name: Женева, development: 60}
+  - id: austria
+    traits: [diplomatic_tradition, eco_tradition]
+    name: Австрия
+    budget: 1000
+    cities:
+      - {id: vienna, name: Вена, development: 60}
+      - {id: graz, name: Грац, development: 60}
+      - {id: salzburg, name: Зальцбург, development: 60}
+  - id: hungary
+    traits: [capital_limits, price_dependence]
+    name: Венгрия
+    budget: 1000
+    cities:
+      - {id: budapest, name: Будапешт, development: 60}
+      - {id: debrecen, name: Дебрецен, development: 60}
+      - {id: szeged, name: Сегед, development: 60}
+  - id: romania
+    traits: [capital_limits, young_economy]
+    name: Румыния
+    budget: 1000
+    cities:
+      - {id: bucharest, name: Бухарест, development: 60}
+      - {id: cluj, name: Клуж, development: 60}
+      - {id: constanta, name: Констанца, development: 60}

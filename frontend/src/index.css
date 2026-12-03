@@ -1628,3 +1628,65 @@ a.ghost {
   text-decoration: none;
   font-size: var(--t-sm);
 }
+
+/* --- v2.1 п.8: вкладка на команду — QR с готовой ссылкой -------------------- */
+/* Сетка карточек команд на странице ведущего: на телефоне — в один столбец,
+   от планшета — сколько влезет. Карточка = ссылка на вкладку команды. */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.6rem;
+}
+.team-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-1);
+  background: var(--paper-raised);
+  color: var(--fg);
+  text-decoration: none;
+}
+.team-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--rule));
+}
+.team-card-name {
+  font-family: var(--font-doc);
+  font-size: var(--t-base);
+}
+.team-card-open {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+
+/* Вкладка команды: имя крупно, код ещё крупнее моноширинным, QR — белая
+   плитка (QR сам рисует белый фон, но рамка задаёт границу на проекторе). */
+.team-page {
+  text-align: center;
+}
+.team-name {
+  font-family: var(--font-doc);
+  font-size: clamp(1.8rem, 6vw, 3.2rem);
+  margin: 0.6rem 0 0;
+}
+.team-code {
+  font-family: var(--font-mono);
+  font-size: clamp(1.4rem, 5vw, 2.4rem);
+  letter-spacing: 0.12em;
+  margin: 0.2rem 0 0.6rem;
+  color: var(--fg);
+}
+.team-qr img {
+  max-width: min(320px, 78vw);
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-1);
+  background: #ffffff;
+  padding: 0.4rem;
+}
+.team-url {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  word-break: break-all;
+}

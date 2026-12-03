@@ -20,7 +20,12 @@ const SURFACES = [
     { name: 'new-game', path: '/new', surface: 'host', viewports: ['laptop'] },
     { name: 'play', path: '/play/1', surface: 'player', viewports: ['phone'], auth: true },
     { name: 'host', path: '/host/1', surface: 'host', viewports: ['laptop'], auth: true },
-    { name: 'hall', path: `/hall/1?t=${process.env.HALL_TOKEN ?? ''}`, surface: 'hall', viewports: ['hall'] },
+    {
+        name: 'hall',
+        path: `/hall/1?t=${process.env.HALL_TOKEN ?? ''}`,
+        surface: 'hall',
+        viewports: ['hall'],
+    },
     {
         name: 'final-report',
         path: '/host/1/report',

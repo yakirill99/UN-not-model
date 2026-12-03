@@ -23,8 +23,10 @@ class Settings(BaseSettings):
     scenarios_dir: str = "../scenarios"
     log_sql: bool = False
     # The site origin the hall QR encodes (design D7): the room scans and lands
-    # on the join screen; no token ever appears in the QR payload.
-    hall_base_url: str = Field(default="http://localhost:5173")
+    # on the join screen; no token ever appears in the QR payload. The default
+    # is the customer's static tunnel domain — a stand started from
+    # .env.prod without this key still hands out a scannable QR.
+    hall_base_url: str = Field(default="https://world-arena.a.2na.am")
 
     @property
     def is_sqlite(self) -> bool:

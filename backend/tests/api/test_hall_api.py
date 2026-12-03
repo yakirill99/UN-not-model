@@ -85,7 +85,8 @@ async def test_unknown_token_is_a_404_not_an_error(client: AsyncClient) -> None:
     assert r.status_code == 404
 
 
-async def test_qr_is_svg_riding_the_join_code_not_the_token(client: AsyncClient) -> None:
+async def test_qr_is_svg_pointing_at_the_site_not_the_token(client: AsyncClient) -> None:
+    """QR = «просто сайт, велком»: участник сканирует и вводит свой код."""
     g = await _create(client)
     token = g["hall_token"]
 
@@ -93,7 +94,14 @@ async def test_qr_is_svg_riding_the_join_code_not_the_token(client: AsyncClient)
     assert r.status_code == 200, r.text
     assert r.headers["content-type"].startswith("image/svg+xml")
     assert "immutable" in r.headers["cache-control"]
-    # The payload must not embed the hall token — only the entrance code.
+    # The payload must not embed the hall token — and no one else's join code.
     body = r.text
     assert "HALL" not in body and token not in body
     assert g["hall_token"] not in body
+
+
+def test_default_hall_base_url_is_the_customers_domain() -> None:
+    """Дефолт — домен стенда заказчика: QR работает без правки .env.prod."""
+    from arena.settings import Settings
+
+    assert Settings().hall_base_url == "https://world-arena.a.2na.am"

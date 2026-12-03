@@ -53,6 +53,17 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["B011"]
+# The bot-game CLI prints a mixed RU/EN report (timings, paths); its strings
+# and comments quote Latin API tokens next to Russian prose, which the
+# confusable-unicode rules flag on every «а»/«с» next to a Latin word.
+"arena/sim/bot_game.py" = ["RUF001", "RUF002", "RUF003"]
+# Same story for the export CLI: Russian report text around file paths.
+"arena/export_game.py" = ["RUF001", "RUF002", "RUF003"]
+# …and its tests quote the same mixed vocabulary.
+"tests/api/test_bot_game.py" = ["RUF001", "RUF002", "RUF003"]
+# The crash-recovery test narrates the same story: Russian prose around
+# Latin API paths and status codes.
+"tests/api/test_recovery.py" = ["RUF001", "RUF002", "RUF003"]
 
 # --- mypy --------------------------------------------------------------------
 [tool.mypy]

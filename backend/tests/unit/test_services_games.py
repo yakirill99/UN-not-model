@@ -88,7 +88,7 @@ async def test_create_game_rejects_an_absurd_length(session) -> None:  # type: i
 async def test_create_game_validates_input(session) -> None:  # type: ignore[no-untyped-def]
     with pytest.raises(InvalidInput, match="not found"):
         await create_game(session, CreateGame(rules="v9.9"), SETTINGS)
-    with pytest.raises(InvalidInput, match="unknown countries"):
+    with pytest.raises(InvalidInput, match="outside the roster"):
         await create_game(
             session, CreateGame(bots=[BotSlot(country_id="mars", bot="idle")]), SETTINGS
         )

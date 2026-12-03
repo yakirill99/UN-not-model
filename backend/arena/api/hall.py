@@ -36,11 +36,11 @@ async def board(token: str, session: SessionDep) -> Response:
     )
 
 
-@router.get("/{token}/qr.svg", summary="The entrance QR as SVG (join code, not the token)")
+@router.get("/{token}/qr.svg", summary="The entrance QR as SVG (the site, never the token)")
 async def qr(token: str, session: SessionDep, settings: SettingsDep) -> Response:
-    view = await hall.hall_view(session, token)
-    # Content rides the join code only; the QR never embeds the hall token.
-    svg = hall.qr_svg(view.join_code, settings.hall_base_url)
+    await hall.hall_view(session, token)  # 404 on unknown tokens, same as the board
+    # The QR leads to the site's welcome page; the token never appears in it.
+    svg = hall.qr_svg(settings.hall_base_url)
     return Response(
         svg,
         media_type="image/svg+xml",

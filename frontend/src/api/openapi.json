@@ -1194,6 +1194,36 @@
             "title": "Bots",
             "type": "array"
           },
+          "country_count": {
+            "anyOf": [
+              {
+                "maximum": 40.0,
+                "minimum": 2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Proportional regional pick",
+            "title": "Country Count"
+          },
+          "country_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Explicit roster (host-edited)",
+            "title": "Country Ids"
+          },
           "mode": {
             "default": "live",
             "pattern": "^(live|playtest)$",
@@ -3590,6 +3620,99 @@
         "title": "ResolutionMoved",
         "type": "object"
       },
+      "RosterPreview": {
+        "description": "The proposed pick plus the free pool to swap seats against.",
+        "properties": {
+          "by_region": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Region",
+            "type": "object"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "pool": {
+            "items": {
+              "$ref": "#/components/schemas/RosterSlot"
+            },
+            "title": "Pool",
+            "type": "array"
+          },
+          "scenario_id": {
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/RosterSlot"
+            },
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "count",
+          "slots",
+          "by_region",
+          "pool"
+        ],
+        "title": "RosterPreview",
+        "type": "object"
+      },
+      "RosterRequest": {
+        "description": "«What would N seats look like?» — the submenu's preview call.",
+        "properties": {
+          "country_count": {
+            "maximum": 40.0,
+            "minimum": 2.0,
+            "title": "Country Count",
+            "type": "integer"
+          },
+          "scenario": {
+            "default": "world40",
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "country_count"
+        ],
+        "title": "RosterRequest",
+        "type": "object"
+      },
+      "RosterSlot": {
+        "properties": {
+          "country_id": {
+            "title": "Country Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          }
+        },
+        "required": [
+          "country_id",
+          "name",
+          "region"
+        ],
+        "title": "RosterSlot",
+        "type": "object"
+      },
       "RoundEnded": {
         "additionalProperties": false,
         "description": "Per-country wrap-up: pending bombs and aid released, sanctions reset.",
@@ -4579,6 +4702,47 @@
         ]
       }
     },
+    "/api/games/preview": {
+      "post": {
+        "operationId": "preview_api_games_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RosterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose a roster for N seats (the create-game submenu's dry run)",
+        "tags": [
+          "games"
+        ]
+      }
+    },
     "/api/games/{game_id}": {
       "get": {
         "operationId": "info_api_games__game_id__get",
@@ -4867,6 +5031,43 @@
           }
         },
         "summary": "Events of a round, filtered by what I may see",
+        "tags": [
+          "games"
+        ]
+      }
+    },
+    "/api/games/{game_id}/export": {
+      "get": {
+        "description": "The same GameLog as ``/log``, but as a file: the browser saves it.\n\nФайл журнала — ответ на «если что-то ляжет»: партия уже сохранена,\nэто звено достаёт её целиком одним кликом.",
+        "operationId": "game_export_api_games__game_id__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "game_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Game Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download the whole game journal as a JSON file (host)",
         "tags": [
           "games"
         ]
@@ -5250,6 +5451,52 @@
         ]
       }
     },
+    "/api/games/{game_id}/teams/{country_id}/qr.svg": {
+      "get": {
+        "description": "The card the host opens per team (the room's ask, 2026-12-02): scan and\nyou land on the welcome page with THIS team's code already typed.",
+        "operationId": "team_qr_api_games__game_id__teams__country_id__qr_svg_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "game_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Game Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "country_id",
+            "required": true,
+            "schema": {
+              "title": "Country Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The team's entrance QR as SVG (host): deep link with the code prefilled",
+        "tags": [
+          "games"
+        ]
+      }
+    },
     "/api/hall/{token}": {
       "get": {
         "operationId": "board_api_hall__token__get",
@@ -5326,7 +5573,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "The entrance QR as SVG (join code, not the token)",
+        "summary": "The entrance QR as SVG (the site, never the token)",
         "tags": [
           "hall"
         ]

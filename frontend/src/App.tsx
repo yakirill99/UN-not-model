@@ -5,6 +5,7 @@ import JoinPage from './pages/JoinPage'
 import NewGamePage from './pages/NewGamePage'
 import PlayPage from './pages/PlayPage'
 import RequireRole from './pages/RequireRole'
+import TeamPage from './pages/TeamPage'
 import HallPage from './pages/HallPage'
 import RulesPage from './pages/RulesPage'
 import { ThemeToggle } from './ThemeToggle'
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/hall/:gameId" element={<HallPage />} />
         <Route element={<RequireRole role="host" />}>
           <Route path="/host/:gameId" element={<HostPage />} />
+          <Route path="/host/:gameId/team/:countryId" element={<TeamPage />} />
         </Route>
         <Route element={<RequireRole role="player" />}>
           <Route path="/play/:gameId" element={<PlayPage />} />

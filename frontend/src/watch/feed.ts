@@ -8,6 +8,7 @@
  * `describeEvent` in country/news.ts does the same job for one player's own news.
  */
 import { mergeNews, plural, times, type Group } from '../country/merge'
+import { CARD_WORDS } from '../country/news'
 import type { AnyEvent } from './core'
 import { money, percent } from '../country/format'
 
@@ -211,12 +212,27 @@ function describe(group: Group, name: Name): Line {
         icon: 'event',
         text: `Событие раунда: ${e.emoji} «${e.title}»${e.replaced ? ' — карта заменена' : ''}`,
       }
-    case 'event_card_effect':
-      return {
-        kind: 'deal',
-        icon: 'event',
-        text: `Событие «${e.card_id}»: ${name(e.target)} ${e.delta >= 0 ? '+' : '−'}${Math.abs(e.delta)}`,
-      }
+    case 'event_card_effect': {
+      // Репорт 2026-12-03 («в событиях насрано»): сырой card_id + строка на
+      // каждую страну. Теперь карточка называется по-человечески (CARD_WORDS),
+      // а merge сваливает страны, задетые одним эффектом одной карты, в одну
+      // группу — экран показывает один заголовок со списком, не 11 строк.
+      const card = CARD_WORDS[e.card_id] ?? e.card_id
+      const uniq = [...new Set(group.events.map((x) => name(x.target)))]
+      const list = uniq.slice(0, 4).join(', ')
+      const more = uniq.length > 4 ? ` и ещё ${uniq.length - 4}` : ''
+      const what =
+        e.effect === 'budget'
+          ? `бюджет ${e.delta >= 0 ? '+' : '−'}${Math.abs(e.delta)} $`
+          : e.effect === 'development'
+            ? `развитие ${e.delta >= 0 ? '+' : '−'}${Math.abs(e.delta)} п.п.`
+            : `${e.delta >= 0 ? '+' : '−'}${Math.abs(e.delta)}`
+      const text =
+        uniq.length === 1
+          ? `«${card}»: ${uniq[0]} ${e.delta >= 0 ? '+' : '−'}${Math.abs(e.delta)}`
+          : `«${card}»: ${what} — ${list}${more}`
+      return { kind: 'deal', icon: 'event', text }
+    }
     default:
       return null
   }

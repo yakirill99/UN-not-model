@@ -25,8 +25,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from arena.db.models import Game, Player
-from arena.engine.state import GameState, score_of
+from arena.db.models import Game
+from arena.engine.state import score_of
 from arena.services.auth import new_code
 from arena.services.errors import NotFound
 from arena.services.games import get_game, load_state, rules_of
@@ -65,9 +65,7 @@ async def hall_view(session: AsyncSession, token: str) -> HallOut:
     state = await load_state(session, game.id)
     rules = rules_of(game)
     major = int(rules.version.split(".")[0])
-    humans = [
-        p for p in sorted(game.players, key=lambda p: p.country_id) if p.kind != "bot"
-    ]
+    humans = [p for p in sorted(game.players, key=lambda p: p.country_id) if p.kind != "bot"]
     join_code = humans[0].join_code if humans else ""
     ordered = sorted(state.countries, key=lambda c: -score_of(c, major))
     return HallOut(
@@ -99,23 +97,32 @@ async def issue_hall_token(session: AsyncSession, game_id: uuid.UUID) -> str:
     return game.hall_token
 
 
-def qr_svg(join_code: str, base_url: str) -> str:
-    """The entrance QR as SVG: encodes the JOIN url, never the hall token.
+def qr_svg(payload: str) -> str:
+    """A QR as SVG on a white tile: the payload URL, never the hall token.
 
-    ``base_url`` is the site's origin (settings.hall_base_url); the code rides
-    the query, the token does not appear in the payload at all.
-    Error correction Q: a projector-grade code survives dirt and glare;
-    dark-on-light keeps the contract's ink-on-paper contrast (§8.8 is about
+    The room's ask (2026-12-02): the hall QR is «просто сайт» — участники
+    сканируют, попадают на страницу входа и вводят свой код. Team QRs (the
+    host's per-team cards) carry the deep link with the team's own code.
+    The WHITE background is not styling but the fix for the «чёрные
+    квадраты» report: segno's default SVG has a transparent back, and dark
+    modules on the hall's dark theme read as a solid black square. Ink stays
+    near-black; error correction Q survives dirt and glare (§8.8 is about
     frontend deps; this is a server-side generation, so no ADR needed).
     """
     import io
 
     import segno
 
-    url = f"{base_url.rstrip('/')}/?code={join_code}"
     buf = io.BytesIO()
-    segno.make(url, error="q").save(buf, kind="svg", scale=8, border=4, xmldecl=False)
+    segno.make(payload, error="q").save(
+        buf, kind="svg", scale=8, border=4, xmldecl=False, dark="#101519", light="#ffffff"
+    )
     return buf.getvalue().decode()
+
+
+def team_qr_payload(base_url: str, join_code: str) -> str:
+    """The deep link a team's QR encodes: welcome page with the code prefilled."""
+    return f"{base_url.rstrip('/')}/?code={join_code}"
 
 
 __all__ = ["HallCountry", "HallOut", "hall_view", "issue_hall_token", "qr_svg"]

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 
 from arena.api.deps import GamePrincipal, HostPrincipal, PlayerPrincipal, SessionDep, SettingsDep
 from arena.engine.actions import ActionSpace
@@ -11,8 +11,8 @@ from arena.engine.observe import Observation, visible_events
 from arena.engine.orders import CountryOrders
 from arena.engine.runner import Divergence, GameLog
 from arena.engine.state import GameState
-from arena.services import export, games, rounds
-from arena.services.games import CreateGame, GameInfo
+from arena.services import export, games, hall, rounds
+from arena.services.games import CreateGame, GameInfo, RosterPreview, RosterRequest
 
 router = APIRouter(prefix="/games", tags=["games"])
 
@@ -20,6 +20,11 @@ router = APIRouter(prefix="/games", tags=["games"])
 @router.post("", status_code=201, summary="Create a game (returns host and team codes)")
 async def create(req: CreateGame, session: SessionDep, settings: SettingsDep) -> GameInfo:
     return await games.create_game(session, req, settings)
+
+
+@router.post("/preview", summary="Propose a roster for N seats (the create-game submenu's dry run)")
+async def preview(req: RosterRequest, settings: SettingsDep) -> RosterPreview:
+    return games.preview_roster(settings, req)
 
 
 @router.get("/{game_id}", summary="Game overview; codes only for the host")
@@ -82,6 +87,32 @@ async def events(
 # --- host ---------------------------------------------------------------------
 
 
+@router.get(
+    "/{game_id}/teams/{country_id}/qr.svg",
+    summary="The team's entrance QR as SVG (host): deep link with the code prefilled",
+    response_class=Response,
+)
+async def team_qr(
+    game_id: uuid.UUID,
+    country_id: str,
+    _: HostPrincipal,
+    session: SessionDep,
+    settings: SettingsDep,
+) -> Response:
+    """The card the host opens per team (the room's ask, 2026-12-02): scan and
+    you land on the welcome page with THIS team's code already typed."""
+    game = await games.get_game(session, game_id)
+    player = next((p for p in game.players if p.country_id == country_id), None)
+    if player is None or player.join_code is None:
+        raise games.NotFound(f"no seat {country_id} in game {game_id}")
+    payload = hall.team_qr_payload(settings.hall_base_url, player.join_code)
+    return Response(
+        hall.qr_svg(payload),
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=86400, immutable"},
+    )
+
+
 @router.get("/{game_id}/state", summary="Full game state (host)")
 async def state(game_id: uuid.UUID, _: HostPrincipal, session: SessionDep) -> GameState:
     return await games.load_state(session, game_id)
@@ -90,6 +121,25 @@ async def state(game_id: uuid.UUID, _: HostPrincipal, session: SessionDep) -> Ga
 @router.get("/{game_id}/log", summary="Full GameLog for replay and analytics (host)")
 async def game_log(game_id: uuid.UUID, _: HostPrincipal, session: SessionDep) -> GameLog:
     return await export.export_log(session, game_id)
+
+
+@router.get(
+    "/{game_id}/export",
+    summary="Download the whole game journal as a JSON file (host)",
+    response_class=Response,
+)
+async def game_export(game_id: uuid.UUID, _: HostPrincipal, session: SessionDep) -> Response:
+    """The same GameLog as ``/log``, but as a file: the browser saves it.
+
+    Файл журнала — ответ на «если что-то ляжет»: партия уже сохранена,
+    это звено достаёт её целиком одним кликом.
+    """
+    log = await export.export_log(session, game_id)
+    return Response(
+        log.model_dump_json(indent=2),
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="game-{game_id}-log.json"'},
+    )
 
 
 @router.get("/{game_id}/replay", summary="Replay the log with the engine; [] = no divergence")

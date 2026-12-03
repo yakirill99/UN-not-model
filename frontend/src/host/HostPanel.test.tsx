@@ -216,6 +216,47 @@ describe('HostPanel · the event card (v2.1)', () => {
   })
 })
 
+describe('HostPanel · журнал партии', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    POST.mockResolvedValue({ data: RESULT } as never)
+  })
+
+  it('the host can download the whole game log as a file', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      blob: () => Promise.resolve(new Blob(['{}'])),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const click = vi.fn()
+    const realCreate = document.createElement.bind(document)
+    const createSpy = vi
+      .spyOn(document, 'createElement')
+      .mockImplementation((tag: string) =>
+        tag === 'a' ? ({ click } as unknown as HTMLElement) : realCreate(tag),
+      )
+    const url = URL as { createObjectURL?: unknown; revokeObjectURL?: unknown }
+    url.createObjectURL = vi.fn().mockReturnValue('blob:log')
+    url.revokeObjectURL = vi.fn()
+    try {
+      setup()
+      await userEvent.click(screen.getByRole('button', { name: 'Скачать лог партии' }))
+      await waitFor(() =>
+        expect(fetchMock).toHaveBeenCalledWith('/api/games/g1/export', {
+          credentials: 'include',
+          headers: { accept: 'application/json' },
+        }),
+      )
+      expect(click).toHaveBeenCalled()
+    } finally {
+      createSpy.mockRestore()
+      vi.unstubAllGlobals()
+      delete url.createObjectURL
+      delete url.revokeObjectURL
+    }
+  })
+})
+
 describe('HostPanel · v2 pick label', () => {
   beforeEach(() => {
     vi.resetAllMocks()

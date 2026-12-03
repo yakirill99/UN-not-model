@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type GameInfo } from '../api/client'
+import { api, type GameInfo, type RosterPreview } from '../api/client'
 import { fakeSession, HOST, renderWithSession } from '../test/session'
 import NewGamePage from './NewGamePage'
 
@@ -11,6 +11,39 @@ vi.mock('../api/client', () => ({
   errorMessage: (e: { detail?: string } | undefined) => e?.detail ?? 'Ошибка запроса',
 }))
 const POST = vi.mocked(api.POST)
+
+/** 40 стран в трёх регионах: пропорции, как в world40.yaml. */
+const WORLD: { country_id: string; name: string; region: string }[] = [
+  ...Array.from({ length: 8 }, (_, i) => ({
+    country_id: `eu${i}`,
+    name: `Европа${i}`,
+    region: 'europe',
+  })),
+  ...Array.from({ length: 4 }, (_, i) => ({
+    country_id: `as${i}`,
+    name: `Азия${i}`,
+    region: 'asia',
+  })),
+  ...Array.from({ length: 3 }, (_, i) => ({
+    country_id: `af${i}`,
+    name: `Африка${i}`,
+    region: 'africa',
+  })),
+  ...Array.from({ length: 25 }, (_, i) => ({
+    country_id: `x${i}`,
+    name: `Прочая${i}`,
+    region: 'world',
+  })),
+]
+
+/** Превью на N мест: пропорциональный срез каталога сверху. */
+const previewOf = (count: number): RosterPreview => ({
+  scenario_id: 'world40',
+  count,
+  slots: WORLD.slice(0, count),
+  by_region: {},
+  pool: WORLD.slice(count),
+})
 
 const CREATED: GameInfo = {
   id: 'g1',
@@ -93,6 +126,18 @@ describe('NewGamePage', () => {
           { country_id: 'dprk', bot: 'aggressor' },
         ],
       },
+    })
+  })
+
+  it('offers the 40-country tournament scenario and sends it (правила 2.1)', async () => {
+    POST.mockResolvedValue({ data: CREATED } as never)
+    setup()
+    await userEvent.selectOptions(screen.getByLabelText('Сценарий'), 'world40')
+    // The hint explains what a big world means before the host commits.
+    expect(screen.getByText(/40 слотов игроков/)).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Создать' }))
+    expect(POST.mock.calls.at(-1)?.[1]).toMatchObject({
+      body: { scenario: 'world40', bots: expect.any(Array) },
     })
   })
 
@@ -182,5 +227,96 @@ describe('NewGamePage', () => {
     expect(screen.getByRole('link', { name: 'Назад ко входу по коду' }).getAttribute('href')).toBe(
       '/',
     )
+  })
+
+  /** Превью отвечает за /preview (по country_count), создание — за /games. */
+  function mockWorldApi(created: GameInfo = CREATED) {
+    POST.mockImplementation(((path: string, { body }: { body: { country_count?: number } }) =>
+      path === '/api/games/preview'
+        ? Promise.resolve({ data: previewOf(body.country_count ?? 40) })
+        : Promise.resolve({ data: created })) as never)
+  }
+
+  describe('подменю «сколько игроков» (правила 2.1)', () => {
+    it('loads the 40-seat preview when the host picks the big world', async () => {
+      mockWorldApi()
+      setup()
+      await userEvent.selectOptions(screen.getByLabelText('Сценарий'), 'world40')
+      expect(POST).toHaveBeenCalledWith('/api/games/preview', {
+        body: { scenario: 'world40', country_count: 40, seed: 1 },
+      })
+      expect(await screen.findByText('Состав — 40')).toBeTruthy()
+    })
+
+    it('picking 10 seats re-previews and submits the edited roster', async () => {
+      mockWorldApi()
+      setup()
+      await userEvent.selectOptions(screen.getByLabelText('Сценарий'), 'world40')
+      await screen.findByText('Состав — 40')
+      await userEvent.click(screen.getByRole('button', { name: '10' }))
+      expect(POST).toHaveBeenCalledWith('/api/games/preview', {
+        body: { scenario: 'world40', country_count: 10, seed: 1 },
+      })
+      expect(await screen.findByText('Состав — 10')).toBeTruthy()
+      // Пропорция по регионам подписана под кнопками.
+      expect(screen.getByText(/Европа 8 · Азия 2/)).toBeTruthy()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Создать' }))
+      expect(POST.mock.calls.at(-1)?.[1]).toMatchObject({
+        body: {
+          scenario: 'world40',
+          country_ids: WORLD.slice(0, 10).map((c) => c.country_id),
+          bots: [],
+        },
+      })
+    })
+
+    it('the host can swap a country, set a bot, remove and add seats', async () => {
+      mockWorldApi()
+      setup()
+      await userEvent.selectOptions(screen.getByLabelText('Сценарий'), 'world40')
+      await screen.findByText('Состав — 40')
+      await userEvent.click(screen.getByRole('button', { name: '10' }))
+      await screen.findByText('Состав — 10')
+
+      // Смена страны: первую строку (Европа0) меняем на свободную из пула.
+      await userEvent.selectOptions(screen.getByLabelText('Страна участника 1'), 'Прочая0')
+      // Тип участника: вторую строку отдаём боту.
+      await userEvent.selectOptions(screen.getByLabelText('Тип участника 2'), 'бот: aggressor')
+      // Удаляем третью.
+      await userEvent.click(screen.getByRole('button', { name: 'Удалить участника 3' }))
+      expect(await screen.findByText('Состав — 9')).toBeTruthy()
+      // Добавляем новую страну из пула.
+      await userEvent.click(screen.getByRole('button', { name: '+ добавить страну' }))
+      expect(await screen.findByText('Состав — 10')).toBeTruthy()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Создать' }))
+      expect(POST.mock.calls.at(-1)?.[1]).toMatchObject({
+        body: {
+          country_ids: expect.arrayContaining(['x0', 'eu1']),
+          bots: [{ country_id: 'eu1', bot: 'aggressor' }],
+        },
+      })
+      const ids = (POST.mock.calls.at(-1)?.[1] as unknown as { body: { country_ids: string[] } })
+        .body.country_ids
+      expect(ids).toHaveLength(10)
+      // Страны в ростере не повторяются.
+      expect(new Set(ids).size).toBe(10)
+    })
+
+    it('shows the preview failure without breaking the create', async () => {
+      POST.mockImplementation(((path: string) =>
+        path === '/api/games/preview'
+          ? Promise.resolve({ data: undefined, error: { detail: 'нет такого сценария' } })
+          : Promise.resolve({ data: CREATED })) as never)
+      setup()
+      await userEvent.selectOptions(screen.getByLabelText('Сценарий'), 'world40')
+      expect(await screen.findByText('нет такого сценария')).toBeTruthy()
+      // Без превью создание не прикладывает country_ids.
+      await userEvent.click(screen.getByRole('button', { name: 'Создать' }))
+      const body = (POST.mock.calls.at(-1)?.[1] as unknown as { body: Record<string, unknown> })
+        .body
+      expect(body).not.toHaveProperty('country_ids')
+    })
   })
 })

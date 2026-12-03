@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { api, errorMessage, type GameInfo, type RoundStatus } from '../api/client'
 import { useAutoRefresh } from '../useAutoRefresh'
 import HostPanel from '../host/HostPanel'
@@ -136,6 +136,27 @@ export default function HostPage() {
 
           {/* The projector view: anonymised events and the charts of the whole game. */}
           {watching && log && <Dashboard log={log} />}
+
+          {/* Одна вкладка на команду (репорт 2026-12-03, п.8): ведущий
+              открывает карточку команды на отдельной странице — крупный QR
+              с готовой ссылкой, код и «назад». Показываем только живые
+              места: у ботов кода нет и QR для них не построить. */}
+          <section className="card stack">
+            <div className="row">
+              <h3>Команды — вкладка на каждую</h3>
+              <span className="muted">открыть → QR с готовой ссылкой + код</span>
+            </div>
+            <div className="team-grid">
+              {game.players
+                .filter((p) => p.kind === 'human' && p.join_code)
+                .map((p) => (
+                  <Link key={p.country_id} className="team-card" to={`/host/${gameId}/team/${p.country_id}`}>
+                    <span className="team-card-name">{p.name}</span>
+                    <span className="team-card-open">QR и код →</span>
+                  </Link>
+                ))}
+            </div>
+          </section>
 
           <HostPanel gameId={gameId!} game={game} status={status} onChanged={() => void load()} />
         </div>

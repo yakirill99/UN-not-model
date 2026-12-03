@@ -30,7 +30,7 @@ afterEach(() => {
 describe('ThemeToggle', () => {
   it('starts light and switches to dark on click', async () => {
     render(<ThemeToggle />)
-    expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light')
     await userEvent.click(screen.getByRole('button', { name: 'Включить тёмную тему' }))
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
     expect(localStorage.getItem(KEY)).toBe('dark')
@@ -41,7 +41,7 @@ describe('ThemeToggle', () => {
     render(<ThemeToggle />)
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
     await userEvent.click(screen.getByRole('button', { name: 'Включить светлую тему' }))
-    expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light')
     expect(localStorage.getItem(KEY)).toBe('light')
   })
 
@@ -66,7 +66,7 @@ describe('ThemeToggle · private mode', () => {
       throw new Error('storage disabled')
     })
     render(<ThemeToggle />)
-    expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light')
     expect(document.querySelector(META)?.getAttribute('content')).toBe('#f4f1e8')
   })
 })

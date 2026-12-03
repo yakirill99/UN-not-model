@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { homeOf, JoinError, useSession } from '../session-core'
 
 const MESSAGES: Record<number, string> = {
@@ -10,9 +10,29 @@ const MESSAGES: Record<number, string> = {
 export default function JoinPage() {
   const { principal, join } = useSession()
   const navigate = useNavigate()
-  const [code, setCode] = useState('')
+  // The per-team QR leads here with ?code=… (the room's ask, 2026-12-02):
+  // the field comes prefilled and the join fires once, automatically —
+  // в аудитории никто не набирает код руками после скана.
+  const [params] = useSearchParams()
+  const qrCode = (params.get('code') ?? '').trim()
+  const [code, setCode] = useState(qrCode)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const autoTried = useRef(false)
+
+  useEffect(() => {
+    if (!qrCode || autoTried.current) return
+    autoTried.current = true
+    setBusy(true)
+    join(qrCode)
+      .then((p) => navigate(homeOf(p)))
+      .catch((err) =>
+        setError(
+          err instanceof JoinError ? (MESSAGES[err.status] ?? err.message) : 'Сервер недоступен',
+        ),
+      )
+      .finally(() => setBusy(false))
+  }, [qrCode, join, navigate])
 
   async function submit(e: FormEvent) {
     e.preventDefault()

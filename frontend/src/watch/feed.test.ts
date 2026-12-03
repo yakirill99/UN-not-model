@@ -129,11 +129,26 @@ describe('feed · what the room may learn', () => {
         delta: -300,
       }),
     )
-    expect(effect.text).toBe('Событие «oil_shock»: Россия −300')
+    expect(effect.text).toBe('«Нефтяной шок»: Россия −300')
     const gain = line(
       event({ type: 'event_card_effect', card_id: 'oil_shock', target: 'usa', delta: 150 }),
     )
-    expect(gain.text).toBe('Событие «oil_shock»: США +150')
+    expect(gain.text).toBe('«Нефтяной шок»: США +150')
+  })
+
+  it('folds one card effect over many countries into ONE headline (репорт 2026-12-03)', () => {
+    // financial_crisis бьёт по 11 странам: было 11 строк
+    // «Событие «financial_crisis»: Румыния −5», стала одна.
+    const effects = ['rou', 'hun', 'aut', 'che', 'bel', 'ned', 'gre', 'esp', 'ita', 'fin', 'nor'].map(
+      (target) => event({ type: 'event_card_effect', card_id: 'financial_crisis', target, delta: -5 }),
+    )
+    const out = feed(effects, { rou: 'Румыния', hun: 'Венгрия', aut: 'Австрия', che: 'Швейцария' })
+    const card = out.filter((e) => e.text.includes('Финансовый кризис'))
+    expect(card).toHaveLength(1)
+    expect(card[0].text).toContain('−5')
+    expect(card[0].text).toContain('Румыния, Венгрия, Австрия, Швейцария')
+    expect(card[0].text).toContain('и ещё 7')
+    expect(out.every((e) => !e.text.includes('financial_crisis'))).toBe(true)
   })
 })
 

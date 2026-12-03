@@ -51,6 +51,15 @@ describe('OrdersForm', () => {
     expect(submitButton()).toHaveProperty('disabled', true)
   })
 
+  it('renders exactly ONE submit button (репорт 2026-12-03: команды видели две)', () => {
+    const { container } = render(
+      <OrdersForm gameId="g1" space={actionSpace()} observation={OBS} onSubmitted={vi.fn()} />,
+    )
+    // Проверка на уровне DOM, не a11y-дерева: прошлый дубль прятался
+    // aria-hidden и потому тестами не ловился, хотя на экране висел.
+    expect(container.querySelectorAll('button[type="submit"]')).toHaveLength(1)
+  })
+
   it('names every action with its price from the rules', () => {
     setup()
     expect(screen.getByText(/Инвестировать в развитие города/)).toBeTruthy()

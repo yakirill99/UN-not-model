@@ -24,8 +24,12 @@ export function useTheme() {
 
   useEffect(() => {
     const root = document.documentElement
-    if (theme === 'dark') root.setAttribute('data-theme', 'dark')
-    else root.removeAttribute('data-theme')
+    // Light is set EXPLICITLY, not by removing the attribute: tokens.css also
+    // paints dark under `@media (prefers-color-scheme: dark) :
+    // :root:not([data-theme='light'])`, so a removed attribute left every
+    // system-dark phone/PC dark no matter what the toggle chose (the live bug
+    // of 2026-12: the icon flipped, the page stayed dark).
+    root.setAttribute('data-theme', theme)
     try {
       localStorage.setItem(KEY, theme)
     } catch {

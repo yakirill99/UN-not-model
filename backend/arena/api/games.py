@@ -11,7 +11,7 @@ from arena.engine.observe import Observation, visible_events
 from arena.engine.orders import CountryOrders
 from arena.engine.runner import Divergence, GameLog
 from arena.engine.state import GameState
-from arena.services import export, games, rounds
+from arena.services import export, games, hall, rounds
 from arena.services.games import CreateGame, GameInfo, RosterPreview, RosterRequest
 
 router = APIRouter(prefix="/games", tags=["games"])
@@ -85,6 +85,32 @@ async def events(
 
 
 # --- host ---------------------------------------------------------------------
+
+
+@router.get(
+    "/{game_id}/teams/{country_id}/qr.svg",
+    summary="The team's entrance QR as SVG (host): deep link with the code prefilled",
+    response_class=Response,
+)
+async def team_qr(
+    game_id: uuid.UUID,
+    country_id: str,
+    _: HostPrincipal,
+    session: SessionDep,
+    settings: SettingsDep,
+) -> Response:
+    """The card the host opens per team (the room's ask, 2026-12-02): scan and
+    you land on the welcome page with THIS team's code already typed."""
+    game = await games.get_game(session, game_id)
+    player = next((p for p in game.players if p.country_id == country_id), None)
+    if player is None or player.join_code is None:
+        raise games.NotFound(f"no seat {country_id} in game {game_id}")
+    payload = hall.team_qr_payload(settings.hall_base_url, player.join_code)
+    return Response(
+        hall.qr_svg(payload),
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=86400, immutable"},
+    )
 
 
 @router.get("/{game_id}/state", summary="Full game state (host)")

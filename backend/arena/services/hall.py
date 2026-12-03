@@ -97,25 +97,32 @@ async def issue_hall_token(session: AsyncSession, game_id: uuid.UUID) -> str:
     return game.hall_token
 
 
-def qr_svg(base_url: str) -> str:
-    """The entrance QR as SVG: the site's welcome page, never the hall token.
+def qr_svg(payload: str) -> str:
+    """A QR as SVG on a white tile: the payload URL, never the hall token.
 
-    The room's ask (2026-12-02): the QR is «просто сайт» — участники
-    сканируют, попадают на страницу входа и вводят свой код. No player's
-    join code is baked into the link; the code stays on the board as text
-    (HallOut.join_code).
-    Error correction Q: a projector-grade code survives dirt and glare;
-    dark-on-light keeps the contract's ink-on-paper contrast (§8.8 is about
+    The room's ask (2026-12-02): the hall QR is «просто сайт» — участники
+    сканируют, попадают на страницу входа и вводят свой код. Team QRs (the
+    host's per-team cards) carry the deep link with the team's own code.
+    The WHITE background is not styling but the fix for the «чёрные
+    квадраты» report: segno's default SVG has a transparent back, and dark
+    modules on the hall's dark theme read as a solid black square. Ink stays
+    near-black; error correction Q survives dirt and glare (§8.8 is about
     frontend deps; this is a server-side generation, so no ADR needed).
     """
     import io
 
     import segno
 
-    url = base_url.rstrip("/")
     buf = io.BytesIO()
-    segno.make(url, error="q").save(buf, kind="svg", scale=8, border=4, xmldecl=False)
+    segno.make(payload, error="q").save(
+        buf, kind="svg", scale=8, border=4, xmldecl=False, dark="#101519", light="#ffffff"
+    )
     return buf.getvalue().decode()
+
+
+def team_qr_payload(base_url: str, join_code: str) -> str:
+    """The deep link a team's QR encodes: welcome page with the code prefilled."""
+    return f"{base_url.rstrip('/')}/?code={join_code}"
 
 
 __all__ = ["HallCountry", "HallOut", "hall_view", "issue_hall_token", "qr_svg"]

@@ -56,7 +56,7 @@ const RESOLUTION_WORDS: Record<string, string> = {
  * The reveal carries its title in the payload; the effects only carry the id —
  * this dictionary spells it out. An unknown id still shows as is.
  */
-const CARD_WORDS: Record<string, string> = {
+export const CARD_WORDS: Record<string, string> = {
   financial_crisis: 'Финансовый кризис',
   investment_boom: 'Инвестиционный бум',
   energy_breakthrough: 'Прорыв в энергетике',
@@ -278,6 +278,25 @@ export function describeGroup(group: Group, names: Names = {}): string {
         group.events[group.events.length - 1] as Extract<AnyEvent, { type: 'ecology_changed' }>
       ).ecology_after
       return `Экология ${delta >= 0 ? '+' : ''}${delta} → ${percent(after)} (${word(CAUSE_WORDS, first.cause)}, ${plural(group.events.length, 'событие', 'события', 'событий')})`
+    }
+    case 'event_card_effect': {
+      // Все страны, задетые ОДНИМ эффектом одной карты, — один заголовок:
+      // «Финансовый кризис: устойчивость −5 — Румыния, Венгрия…» (репорт
+      // 2026-12-03: одиннадцать строк «Событие «financial_crisis»: … −5»).
+      const card = CARD_WORDS[first.card_id] ?? first.card_id
+      const uniq = [...new Set(group.events.map((e) => nameOf(names, e.target)))]
+      const list = uniq.slice(0, 4).join(', ')
+      const more = uniq.length > 4 ? ` и ещё ${plural(uniq.length - 4, 'страна', 'страны', 'стран')}` : ''
+      const byEffect: Record<string, string> = {
+        stability: `устойчивость ${signed(first.delta)}`,
+        budget: `бюджет ${signed(first.delta)} $`,
+        development: `${Math.abs(first.delta)} п.п. развития`,
+        rating: `${signed(first.delta)} к оценке рейтинга`,
+        arsenal: 'раскрыт арсенал',
+        aid_stability: `помощь ${money(first.amount ?? 0)}`,
+      }
+      const what = byEffect[first.effect] ?? first.effect
+      return `«${card}»: ${what} — ${list}${more}`
     }
     case 'budget_spent': {
       // Six investments are six payments of one story: the total spent, the

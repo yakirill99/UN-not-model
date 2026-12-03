@@ -280,18 +280,16 @@ export default function OrdersForm({
       )}
       {done && <p className="ok">Принято — ждём остальных. Можно переотправить до конца раунда.</p>}
 
-      {/* D5.2: sticky-подвал — submit всегда у нижней кромки экрана, в зоне
-          большого пальца, пока длинная форма открыта. aria-hidden: каноничная
-          кнопка ниже остаётся в tab-порядке, дубль не читается дважды. */}
-      <div className="orders-submit" aria-hidden="true">
-        <button type="submit" disabled={busy || left < 0 || isEmpty(draft)} tabIndex={-1}>
+      {/* Один submit: sticky-подвал в зоне большого пальца (D5.2). Раньше под
+          ним дублировалась каноничная кнопка — обе были видны одновременно,
+          и команды видели две планки «Отправить приказы» (репорт 2026-12-03).
+          Оставлена одна — sticky; она и есть настоящая кнопка формы. */}
+      <div className="orders-submit">
+        <button type="submit" disabled={busy || left < 0 || isEmpty(draft)}>
           {busy ? 'Отправляем…' : 'Отправить приказы'}
         </button>
       </div>
 
-      <button type="submit" disabled={busy || left < 0 || isEmpty(draft)}>
-        {busy ? 'Отправляем…' : 'Отправить приказы'}
-      </button>
       {left < 0 && <p className="muted">Расходы превышают бюджет на {money(-left)}.</p>}
     </form>
   )

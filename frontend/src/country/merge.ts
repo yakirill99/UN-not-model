@@ -50,6 +50,11 @@ function groupKey(e: AnyEvent): string | null {
     // headline with the count, not five separate warnings.
     case 'climate_threshold':
       return `climate|${e.level}`
+    // v2.1 cards: everyone hit by the SAME effect of the SAME card is one
+    // headline («Финансовый кризис: −5 у 11 стран»), not eleven identical
+    // lines with a raw card id (репорт 2026-12-03: «в событиях насрано»).
+    case 'event_card_effect':
+      return `card|${e.card_id}|${e.effect}|${e.delta}`
     default:
       return null
   }

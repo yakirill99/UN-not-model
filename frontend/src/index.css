@@ -181,6 +181,7 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  flex-wrap: wrap;
 }
 .header h1 {
   margin: 0;
@@ -655,6 +656,13 @@ label.row.inline input[type='checkbox'] {
 .stat {
   display: flex;
   flex-direction: column;
+  /* Репорт 2026-12-08 (п.4): на телефоне чипы не сжимаются и не ломаются
+     посреди слова — полоса скроллится вбок, каждое значение читается целиком. */
+  flex: none;
+}
+.stat > span,
+.stat > strong {
+  white-space: nowrap;
 }
 .stat > span {
   font-size: var(--t-xs);
@@ -1560,10 +1568,13 @@ button.danger {
 .hall-entrance {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--hall-gap);
 }
+/* Репорт 2026-12-08 (п.3): зал входит ТОЛЬКО по QR — код убран, сам QR
+   вытянут на весь зал: камера дотягивается из дальнего ряда. */
 .hall-qr {
-  width: clamp(160px, 14vw, 320px);
+  width: clamp(220px, 24vw, 430px);
   height: auto;
 }
 .hall-code {
@@ -1630,34 +1641,98 @@ a.ghost {
 }
 
 /* --- v2.1 п.8: вкладка на команду — QR с готовой ссылкой -------------------- */
-/* Сетка карточек команд на странице ведущего: на телефоне — в один столбец,
-   от планшета — сколько влезет. Карточка = ссылка на вкладку команды. */
+/* ЭКРАН ВЕДУЩЕГО КАК ВХОД (репорт 2026-12-08, п.5): большой QR зала сверху,
+   под ним типизированная сетка карточек с QR каждой команды. Размер карточки,
+   QR и шрифта подбирается числом команд (data-teams): 5 стран — крупные
+   карточки, «Большой мир» на 40 — компактные, но всё на одном экране. */
+.host-entrance {
+  align-items: center;
+}
+.host-hall-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+.host-hall-qr img {
+  width: clamp(220px, 26vw, 440px);
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-1);
+  background: #ffffff;
+  padding: 0.4rem;
+}
+.host-hall-qr p {
+  margin: 0;
+}
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min, 11rem), 1fr));
   gap: 0.6rem;
+  width: 100%;
+}
+/* Автоскейл по числу команд: чем их больше, тем компактнее карточка и QR. */
+.team-grid[data-size='few'] {
+  --card-min: 13rem;
+  --qr-size: 9rem;
+  --name-size: clamp(0.95rem, 1.5vw, 1.25rem);
+}
+/* 7–16 команд — средний ряд */
+.team-grid[data-size='many'] {
+  --card-min: 9.5rem;
+  --qr-size: 6.5rem;
+  --name-size: clamp(0.8rem, 1.1vw, 1rem);
+}
+/* 17+ — вплоть до «Большого мира» на 40: мелкие QR остаются сканируемыми с
+   проектора, а близкий план всегда есть по клику (вкладка команды). */
+.team-grid[data-size='horde'] {
+  --card-min: 7.4rem;
+  --qr-size: 4.6rem;
+  --name-size: clamp(0.68rem, 0.9vw, 0.85rem);
 }
 .team-card {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.7rem 0.85rem;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.55rem 0.5rem;
   border: 1px solid var(--rule);
   border-radius: var(--r-1);
   background: var(--paper-raised);
   color: var(--fg);
   text-decoration: none;
+  text-align: center;
+  min-width: 0; /* длинные имена подрезаются, сетку не распирает */
 }
 .team-card:hover {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--rule));
 }
+.team-card-qr {
+  width: var(--qr-size, 6.5rem);
+  height: auto;
+  background: #ffffff;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-1);
+  padding: 0.25rem;
+}
 .team-card-name {
   font-family: var(--font-doc);
-  font-size: var(--t-base);
+  font-size: var(--name-size, var(--t-base));
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.team-card-open {
+.team-card-code {
+  font-family: var(--font-mono);
   font-size: var(--t-sm);
+  letter-spacing: 0.06em;
   color: var(--muted);
+  user-select: all;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Вкладка команды: имя крупно, код ещё крупнее моноширинным, QR — белая
@@ -1689,4 +1764,147 @@ a.ghost {
   font-family: var(--font-mono);
   font-size: var(--t-xs);
   word-break: break-all;
+}
+
+/* --- репорт 2026-12-08: пикинг зала, пикер события, повтор партии ----------- */
+/* /pick/:token — зал отсканировал QR и тапает свою страну. Крупные тапы:
+   карточка во всю ширину, имя крупно, всё читается одной рукой. */
+.pick-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+@media (min-width: 40rem) {
+  .pick-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.pick-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-1);
+  background: var(--paper-raised);
+  color: var(--fg);
+  text-decoration: none;
+}
+.pick-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--rule));
+}
+.pick-name {
+  font-family: var(--font-doc);
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick-go {
+  font-size: var(--t-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* «Событие вручную» на панели ведущего: селект колоды рядом с картой раунда. */
+.event-line p {
+  margin: 0;
+}
+.event-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: var(--t-sm);
+}
+.event-picker select {
+  max-width: 24rem;
+}
+
+/* Повтор партии (/replay): лента навигации, чипсы команд, факты, лог. */
+.replay-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.replay-head h1 {
+  margin: 0;
+}
+.replay-teams {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.replay-teams select {
+  max-width: 100%;
+}
+.replay-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--paper);
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.replay-round {
+  font-family: var(--font-doc);
+  font-size: var(--t-lg);
+}
+.replay-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: var(--t-sm);
+}
+.replay-facts span {
+  background: var(--paper-sunken);
+  border-radius: var(--r-1);
+  padding: 0.15rem 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.replay-cities {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  font-size: var(--t-sm);
+  columns: 2;
+  column-gap: 1.4rem;
+}
+@media (max-width: 40rem) {
+  .replay-cities {
+    columns: 1;
+  }
+}
+.replay-clicks ul,
+.replay-log ul,
+.replay-final ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.replay-log ul {
+  max-height: 16rem;
+  overflow-y: auto;
+}
+.replay-drop {
+  border: 2px dashed var(--rule);
+  border-radius: var(--r-2);
+  padding: 2.2rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  background: var(--paper-raised);
+}
+.replay-drop:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--rule));
+}
+.replay-drop p {
+  margin: 0.2rem 0;
 }

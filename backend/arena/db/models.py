@@ -94,6 +94,10 @@ class Round(Base):
     # card re-draws from its own RNG stream; the flag rides into the engine with
     # the host input, and the journal's reveal records the replacement.
     event_replaced: Mapped[bool] = mapped_column(Boolean, default=False)
+    # v2.1 (репорт 2026-12-08): the host picked a SPECIFIC card («Событие
+    # вручную») — the deck id that overrides both RNG streams; NULL keeps the
+    # automatic draw. Rides into the engine with the host input like the flag.
+    event_choice: Mapped[str | None] = mapped_column(String(64), nullable=True)
     opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

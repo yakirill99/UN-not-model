@@ -182,13 +182,13 @@ describe('HostPanel · the event card (v2.1)', () => {
   it('shows the card with the veto button while it is fresh', () => {
     setup({ status: hostStatus({ event: CARD }) })
     expect(screen.getByText(/Событие раунда:/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Другое событие' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Другое событие (случайно)' })).toBeTruthy()
   })
 
   it('re-draws the card from its own stream', async () => {
     POST.mockResolvedValue({ data: undefined } as never)
     const onChanged = setup({ status: hostStatus({ event: CARD }) })
-    await userEvent.click(screen.getByRole('button', { name: 'Другое событие' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Другое событие (случайно)' }))
     expect(POST).toHaveBeenCalledWith('/api/games/{game_id}/event/replace', {
       params: { path: { game_id: 'g1' } },
     })
@@ -198,7 +198,7 @@ describe('HostPanel · the event card (v2.1)', () => {
   it('a failed re-draw reports the reason and keeps the old card', async () => {
     POST.mockResolvedValue({ error: { detail: 'уже израсходовано' } } as never)
     const onChanged = setup({ status: hostStatus({ event: CARD }) })
-    await userEvent.click(screen.getByRole('button', { name: 'Другое событие' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Другое событие (случайно)' }))
     expect((await screen.findByRole('alert')).textContent).toBe('уже израсходовано')
     expect(onChanged).not.toHaveBeenCalled()
   })
@@ -206,13 +206,66 @@ describe('HostPanel · the event card (v2.1)', () => {
   it('hides the veto once the card is replaced', () => {
     setup({ status: hostStatus({ event: { ...CARD, replaced: true } }) })
     expect(screen.getByText(/карта заменена/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Другое событие' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Другое событие (случайно)' })).toBeNull()
   })
 
   it('no card, no veto: the panel stays as in v2.0', () => {
     setup({ status: hostStatus({ event: null }) })
     expect(screen.queryByText(/Событие раунда:/)).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Другое событие' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Другое событие (случайно)' })).toBeNull()
+  })
+
+  it('no deck in the status, no manual picker (v1/v2.0 games)', () => {
+    setup({ status: hostStatus({ event: CARD, deck: [] }) })
+    expect(screen.queryByLabelText(/Событие вручную/)).toBeNull()
+  })
+
+  it('the host puts ANY deck card on the table (репорт 2026-12-08, п.6)', async () => {
+    POST.mockResolvedValue({ data: undefined } as never)
+    const onChanged = setup({
+      status: hostStatus({
+        event: CARD,
+        deck: [CARD, { ...CARD, id: 'pandemic', emoji: '🦠', title: 'Пандемия' }],
+      }),
+    })
+    const select = screen.getByLabelText(/Событие вручную/) as HTMLSelectElement
+    await userEvent.selectOptions(select, 'pandemic')
+    expect(POST).toHaveBeenCalledWith('/api/games/{game_id}/event/choose', {
+      params: { path: { game_id: 'g1' } },
+      body: { card_id: 'pandemic' },
+    })
+    await waitFor(() => expect(onChanged).toHaveBeenCalledOnce())
+  })
+
+  it('clearing the picker returns the round to the automatic draw', async () => {
+    POST.mockResolvedValue({ data: undefined } as never)
+    setup({
+      status: hostStatus({
+        event: CARD,
+        event_choice: 'pandemic',
+        deck: [CARD, { ...CARD, id: 'pandemic', title: 'Пандемия' }],
+      }),
+    })
+    const select = screen.getByLabelText(/Событие вручную/) as HTMLSelectElement
+    expect(select.value).toBe('pandemic')
+    await userEvent.selectOptions(select, '')
+    expect(POST).toHaveBeenCalledWith('/api/games/{game_id}/event/choose', {
+      params: { path: { game_id: 'g1' } },
+      body: { card_id: null },
+    })
+  })
+
+  it('a failed pick reports the reason and keeps the selection', async () => {
+    POST.mockResolvedValue({ error: { detail: 'карта не из колоды' } } as never)
+    const onChanged = setup({
+      status: hostStatus({
+        event: CARD,
+        deck: [CARD, { ...CARD, id: 'pandemic', title: 'Пандемия' }],
+      }),
+    })
+    await userEvent.selectOptions(screen.getByLabelText(/Событие вручную/), 'pandemic')
+    expect((await screen.findByRole('alert')).textContent).toBe('карта не из колоды')
+    expect(onChanged).not.toHaveBeenCalled()
   })
 })
 

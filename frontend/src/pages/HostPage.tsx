@@ -26,6 +26,11 @@ export default function HostPage() {
     events: NonNullable<GameLog['rounds']>[number]['events']
   } | null>(null)
   const seenRound = useRef<number | null>(null)
+  // Число живых команд-людей и «тир» сетки карточек: размер карточек и QR
+  // подбирается под число команд (репорт 2026-12-08, п.5 — «автоматически
+  // скейлилось по к-ву команд»). few ≤ 6, many ≤ 16, horde — «Большой мир».
+  const teamCount = game?.players.filter((p) => p.kind === 'human' && p.join_code).length ?? 0
+  const teamSize = teamCount <= 6 ? 'few' : teamCount <= 16 ? 'many' : 'horde'
 
   /**
    * `manual` distinguishes the host's own «Обновить» click from the quiet
@@ -82,11 +87,10 @@ export default function HostPage() {
 
   return (
     <main className="app" data-surface="host">
-      <Header
-        title={game?.title || 'Панель ведущего'}
-        subtitle="Ведущий"
-        rulesVersion={game?.rules_version}
-      />
+      {/* Без подписей «Большой мир — 40 стран» и сценарных строк (репорт
+          2026-12-08, п.5): на экране ведущего работают команды и QR, служебные
+          надписи только мешают. */}
+      <Header title="Панель ведущего" subtitle="Ведущий" rulesVersion={game?.rules_version} />
 
       {/* The staged round summary (#5): the same standings theatre the
           players see — from the resolved round's record in the log. */}
@@ -105,9 +109,6 @@ export default function HostPage() {
       {game && (
         <div className="stack">
           <div className="row">
-            <span className="muted">
-              {game.scenario_id}, правила {game.rules_version}
-            </span>
             <span className="row">
               <button
                 className={watching ? 'chip on' : 'chip'}
@@ -137,22 +138,40 @@ export default function HostPage() {
           {/* The projector view: anonymised events and the charts of the whole game. */}
           {watching && log && <Dashboard log={log} />}
 
-          {/* Одна вкладка на команду (репорт 2026-12-03, п.8): ведущий
-              открывает карточку команды на отдельной странице — крупный QR
-              с готовой ссылкой, код и «назад». Показываем только живые
-              места: у ботов кода нет и QR для них не построить. */}
-          <section className="card stack">
-            <div className="row">
-              <h3>Команды — вкладка на каждую</h3>
-              <span className="muted">открыть → QR с готовой ссылкой + код</span>
-            </div>
-            <div className="team-grid">
+          {/* ЭКРАН ВЕДУЩЕГО КАК ВХОД В ИГРУ (репорт 2026-12-08, п.5): большой
+              QR зала сверху (в камеру из дальнего ряда), под ним — все команды,
+              у каждой свой QR на карточке. Сетка сама подбирает размер под
+              число команд (`--teams`), длинные имена подрезаются и ужимаются,
+              ничего не наезжает и не выезжает. Клик по карточке — крупная
+              вкладка команды на весь экран. */}
+          <section className="card host-entrance stack" data-teams={teamCount}>
+            {game.hall_token && (
+              <div className="host-hall-qr">
+                <img
+                  src={`/api/hall/${game.hall_token}/qr.svg`}
+                  alt="QR-код зала: сканируй и выбери свою страну"
+                />
+                <p className="muted">Один QR на зал — сканируй, выбери свою страну, ты в игре</p>
+              </div>
+            )}
+            <div className="team-grid" data-size={teamSize}>
               {game.players
                 .filter((p) => p.kind === 'human' && p.join_code)
                 .map((p) => (
-                  <Link key={p.country_id} className="team-card" to={`/host/${gameId}/team/${p.country_id}`}>
+                  <Link
+                    key={p.country_id}
+                    className="team-card"
+                    to={`/host/${gameId}/team/${p.country_id}`}
+                    title={p.name}
+                  >
+                    <img
+                      className="team-card-qr"
+                      src={`/api/games/${gameId}/teams/${p.country_id}/qr.svg`}
+                      alt=""
+                      loading="lazy"
+                    />
                     <span className="team-card-name">{p.name}</span>
-                    <span className="team-card-open">QR и код →</span>
+                    <span className="team-card-code">{p.join_code}</span>
                   </Link>
                 ))}
             </div>

@@ -210,7 +210,7 @@ function describe(group: Group, name: Name): Line {
       return {
         kind: 'deal',
         icon: 'event',
-        text: `Событие раунда: ${e.emoji} «${e.title}»${e.replaced ? ' — карта заменена' : ''}`,
+        text: `Событие раунда: «${e.title}»${e.replaced ? ' — карта заменена' : ''}`,
       }
     case 'event_card_effect': {
       // Репорт 2026-12-03 («в событиях насрано»): сырой card_id + строка на

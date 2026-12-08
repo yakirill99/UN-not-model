@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from .test_hall_api import _create, _join  # noqa: F401  (fixtures reuse)
+from .test_hall_api import _create, _join
 
 _BEARER = {"Authorization": ""}
 

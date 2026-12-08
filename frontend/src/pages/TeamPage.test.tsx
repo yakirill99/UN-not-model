@@ -14,9 +14,7 @@ vi.mock('../api/client', () => ({
 const GET = vi.mocked(api.GET)
 
 function answer(game: unknown = gameInfo(), error?: unknown) {
-  GET.mockImplementation(() =>
-    Promise.resolve({ data: error ? undefined : game, error }) as never,
-  )
+  GET.mockImplementation(() => Promise.resolve({ data: error ? undefined : game, error }) as never)
 }
 
 describe('TeamPage (п.8: вкладка на команду)', () => {
@@ -36,7 +34,9 @@ describe('TeamPage (п.8: вкладка на команду)', () => {
     renderTeam()
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Россия' })).toBeTruthy())
     expect(screen.getByText('RUS-L75WVG')).toBeTruthy()
-    const qr = screen.getByRole('img', { name: /QR-код для входа команды Россия/ }) as HTMLImageElement
+    const qr = screen.getByRole('img', {
+      name: /QR-код для входа команды Россия/,
+    }) as HTMLImageElement
     expect(qr.getAttribute('src')).toBe('/api/games/g1/teams/russia/qr.svg')
   })
 
@@ -55,8 +55,10 @@ describe('HostPage · вкладки команд (п.8)', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     GET.mockImplementation((path: string) => {
-      if (path.endsWith('/round')) return Promise.resolve({ data: undefined, error: undefined }) as never
-      if (path.endsWith('/log')) return Promise.resolve({ data: undefined, error: undefined }) as never
+      if (path.endsWith('/round'))
+        return Promise.resolve({ data: undefined, error: undefined }) as never
+      if (path.endsWith('/log'))
+        return Promise.resolve({ data: undefined, error: undefined }) as never
       return Promise.resolve({ data: gameInfo(), error: undefined }) as never
     })
   })
@@ -66,9 +68,7 @@ describe('HostPage · вкладки команд (п.8)', () => {
       at: '/host/g1',
       session: fakeSession({ principal: HOST }),
     })
-    await waitFor(() =>
-      expect(screen.getByRole('link', { name: /Россия/ })).toBeTruthy(),
-    )
+    await waitFor(() => expect(screen.getByRole('link', { name: /Россия/ })).toBeTruthy())
     const russia = screen.getByRole('link', { name: /Россия/ }) as HTMLAnchorElement
     expect(russia.getAttribute('href')).toBe('/host/g1/team/russia')
     // Бот сидит в таблице кодов, но карточки-вкладки у него нет.

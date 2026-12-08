@@ -88,6 +88,35 @@ async def hall_view(session: AsyncSession, token: str) -> HallOut:
     )
 
 
+class HallTeam(BaseModel):
+    """One joinable team on the picker page: the room reads its own codes.
+
+    Join codes are a room credential, not a secret from the room (SURFACES §7
+    already puts one on the projector) — the hall QR now leads to a page that
+    lists them all, so a player scans once and taps their own country.
+    """
+
+    id: str
+    name: str
+    code: str
+
+
+async def hall_teams(session: AsyncSession, token: str) -> list[HallTeam]:
+    """The human teams of the token's game, for the /pick/:token page."""
+    game = (
+        await session.execute(
+            select(Game).where(Game.hall_token == token).options(selectinload(Game.players))
+        )
+    ).scalar_one_or_none()
+    if game is None:
+        raise NotFound(f"hall {token[:8]}… not found")
+    return [
+        HallTeam(id=p.country_id, name=p.display_name or p.country_id, code=p.join_code)
+        for p in sorted(game.players, key=lambda p: p.country_id)
+        if p.kind != "bot" and p.join_code
+    ]
+
+
 async def issue_hall_token(session: AsyncSession, game_id: uuid.UUID) -> str:
     """Give the game its projector token if it has none yet; return it either way."""
     game = await get_game(session, game_id)
@@ -97,12 +126,18 @@ async def issue_hall_token(session: AsyncSession, game_id: uuid.UUID) -> str:
     return game.hall_token
 
 
-def qr_svg(payload: str) -> str:
-    """A QR as SVG on a white tile: the payload URL, never the hall token.
+def hall_qr_payload(base_url: str, token: str) -> str:
+    """The link the hall's ONE QR encodes (репорт 2026-12-08, п.3): the hall's
+    own picker page — scan, tap your country, you are in. The token rides the
+    path by design now: the QR is displayed on the token-gated screen itself,
+    and the token opens only the read-only board plus the room's join codes.
+    """
+    return f"{base_url.rstrip('/')}/pick/{token}"
 
-    The room's ask (2026-12-02): the hall QR is «просто сайт» — участники
-    сканируют, попадают на страницу входа и вводят свой код. Team QRs (the
-    host's per-team cards) carry the deep link with the team's own code.
+
+def qr_svg(payload: str) -> str:
+    """A QR as SVG on a white tile.
+
     The WHITE background is not styling but the fix for the «чёрные
     квадраты» report: segno's default SVG has a transparent back, and dark
     modules on the hall's dark theme read as a solid black square. Ink stays
@@ -125,4 +160,13 @@ def team_qr_payload(base_url: str, join_code: str) -> str:
     return f"{base_url.rstrip('/')}/?code={join_code}"
 
 
-__all__ = ["HallCountry", "HallOut", "hall_view", "issue_hall_token", "qr_svg"]
+__all__ = [
+    "HallCountry",
+    "HallOut",
+    "HallTeam",
+    "hall_qr_payload",
+    "hall_teams",
+    "hall_view",
+    "issue_hall_token",
+    "qr_svg",
+]

@@ -55,7 +55,7 @@ export default function MyCountry({ me }: { me: Me }) {
 
       <ul className="facts">
         <li>
-          Ядерная технология
+          Ядерная технология{' '}
           {me.nuclear_tech ? <span className="ok">есть</span> : <span className="muted">нет</span>}
         </li>
         <li>{bombsLine(me)}</li>

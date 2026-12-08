@@ -82,6 +82,11 @@ class HostInput(ArenaModel):
         description="v2.1: the host pressed «Другое событие» — the round's card re-draws "
         "from its own RNG stream (GAME_RULES_2.md 8)",
     )
+    event_choice: str | None = Field(
+        default=None,
+        description="v2.1: the host picked a SPECIFIC card («Событие вручную») — its deck id "
+        "overrides both streams; None keeps the automatic draw (репорт 2026-12-08)",
+    )
 
 
 class OrderBook(ArenaModel):

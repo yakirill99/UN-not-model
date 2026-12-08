@@ -51,7 +51,9 @@ def resolve_round(
     # the budget (first) must price the pandemic's social program exactly like
     # the events system (between sanctions and climate) applies its effects.
     # ``None`` in games without the deck: v1 and v2.0 behave exactly as before.
-    event_card = pick_event_card(rules, seed, state.round, orders.host.event_replaced)
+    event_card = pick_event_card(
+        rules, seed, state.round, orders.host.event_replaced, chosen=orders.host.event_choice
+    )
     ctx = RoundContext(
         rules=rules,
         rng=RngFactory(seed, state.round),

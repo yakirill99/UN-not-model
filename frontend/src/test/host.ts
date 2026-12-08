@@ -44,6 +44,7 @@ export function hostStatus(over: Partial<RoundStatus> = {}): RoundStatus {
     status: 'active',
     submitted: { russia: false, usa: false, dprk: true },
     laugh_winner: null,
+    deck: [],
     ...over,
   }
 }

@@ -45,7 +45,7 @@ describe('HostPage', () => {
   it('loads the game and the round status together', async () => {
     answer()
     renderPage()
-    expect(await screen.findByRole('heading', { name: 'Демо-партия' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Панель ведущего' })).toBeTruthy()
     const paths = GET.mock.calls.map((c) => c[0])
     expect(paths).toContain('/api/games/{game_id}')
     expect(paths).toContain('/api/games/{game_id}/round')
@@ -55,8 +55,9 @@ describe('HostPage', () => {
   it('shows the scenario, the codes and the resolve button on one screen', async () => {
     answer()
     renderPage()
-    expect(await screen.findByText(/smolny, правила 1.0.0/)).toBeTruthy()
-    expect(screen.getByText('RUS-L75WVG')).toBeTruthy()
+    // Репорт 2026-12-08 (п.5): никаких «smolny, правила …» на экране.
+    expect(screen.queryByText(/smolny, правила/)).toBeNull()
+    expect((await screen.findAllByText('RUS-L75WVG')).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: 'Подвести итоги раунда 1' })).toBeTruthy()
   })
 
@@ -70,7 +71,7 @@ describe('HostPage', () => {
     first.unmount()
     answer({ game: gameInfo({ hall_token: null }) })
     renderPage()
-    await screen.findByRole('heading', { name: 'Демо-партия' })
+    await screen.findByRole('heading', { name: 'Панель ведущего' })
     expect(screen.queryByRole('link', { name: 'Экран зала (проектор)' })).toBeNull()
   })
 
@@ -88,14 +89,14 @@ describe('HostPage', () => {
       return Promise.resolve({ data: gameInfo() }) as never
     })
     renderPage()
-    expect(await screen.findByText('RUS-L75WVG')).toBeTruthy()
+    expect((await screen.findAllByText('RUS-L75WVG')).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: /Подвести итоги/ })).toBeNull()
   })
 
   it('reloads both requests on demand', async () => {
     answer()
     renderPage()
-    await screen.findByRole('heading', { name: 'Демо-партия' })
+    await screen.findByRole('heading', { name: 'Панель ведущего' })
     GET.mockClear()
     await userEvent.click(screen.getByRole('button', { name: 'Обновить' }))
     await waitFor(() => expect(GET).toHaveBeenCalledTimes(3))
@@ -104,7 +105,7 @@ describe('HostPage', () => {
   it('disables the refresh button while a reload is in flight', async () => {
     answer()
     renderPage()
-    await screen.findByRole('heading', { name: 'Демо-партия' })
+    await screen.findByRole('heading', { name: 'Панель ведущего' })
 
     let resolve!: (v: unknown) => void
     GET.mockImplementation((path: string) => {
@@ -148,7 +149,7 @@ describe('HostPage', () => {
     unmount()
     answer()
     renderPage()
-    await screen.findByRole('heading', { name: 'Демо-партия' })
+    await screen.findByRole('heading', { name: 'Панель ведущего' })
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
@@ -191,7 +192,7 @@ describe('HostPage · the screen for the room', () => {
       return Promise.resolve({ data: gameInfo() }) as never
     })
     renderPage()
-    expect(await screen.findByText('RUS-L75WVG')).toBeTruthy()
+    expect((await screen.findAllByText('RUS-L75WVG')).length).toBeGreaterThan(0)
     await userEvent.click(screen.getByRole('button', { name: 'Экран для зала' }))
     expect(screen.queryByRole('heading', { name: 'Уровень жизни стран' })).toBeNull()
   })

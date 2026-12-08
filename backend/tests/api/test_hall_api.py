@@ -85,8 +85,9 @@ async def test_unknown_token_is_a_404_not_an_error(client: AsyncClient) -> None:
     assert r.status_code == 404
 
 
-async def test_qr_is_svg_pointing_at_the_site_not_the_token(client: AsyncClient) -> None:
-    """QR = «просто сайт, велком»: участник сканирует и вводит свой код."""
+async def test_qr_is_svg_pointing_at_the_picker(client: AsyncClient) -> None:
+    """Репорт 2026-12-08 (п.3): зал входит ТОЛЬКО по QR зала — он ведёт на
+    страницу пикинга этого зала, где каждый тапает свою страну."""
     g = await _create(client)
     token = g["hall_token"]
 
@@ -94,10 +95,31 @@ async def test_qr_is_svg_pointing_at_the_site_not_the_token(client: AsyncClient)
     assert r.status_code == 200, r.text
     assert r.headers["content-type"].startswith("image/svg+xml")
     assert "immutable" in r.headers["cache-control"]
-    # The payload must not embed the hall token — and no one else's join code.
-    body = r.text
-    assert "HALL" not in body and token not in body
-    assert g["hall_token"] not in body
+    # The payload is built by the one function; the SVG itself carries only
+    # modules, but the unit contract of the payload is pinned next to it.
+    from arena.services.hall import hall_qr_payload
+
+    assert hall_qr_payload("https://world-arena.a.2na.am", token).endswith(f"/pick/{token}")
+
+
+async def test_teams_endpoint_lists_the_joinable_seats(client: AsyncClient) -> None:
+    g = await _create(client)
+    token = g["hall_token"]
+
+    r = await client.get(f"/api/hall/{token}/teams")
+    assert r.status_code == 200, r.text
+    teams = r.json()
+    humans = [p for p in g["players"] if p["kind"] != "bot"]
+    assert len(teams) == len(humans)
+    by_id = {t["id"]: t for t in teams}
+    for p in humans:
+        assert by_id[p["country_id"]]["code"] == p["join_code"]
+        assert by_id[p["country_id"]]["name"]
+    # bots carry no join code and are not on the picker
+    assert {t["id"] for t in teams}.isdisjoint({"iran", "dprk"})
+
+    r = await client.get("/api/hall/HALL-UNKNOWN1A2B3C/teams")
+    assert r.status_code == 404
 
 
 def test_default_hall_base_url_is_the_customers_domain() -> None:

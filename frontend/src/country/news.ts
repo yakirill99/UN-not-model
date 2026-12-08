@@ -162,7 +162,9 @@ export function describeEvent(event: AnyEvent, names: Names = {}): string {
     case 'resolution_effects':
       return `Резолюция «${RESOLUTION_WORDS[event.resolution] ?? event.resolution}» исполнена${event.target ? `, ${nameOf(names, event.target)}` : ''}${event.amount ? `, собрано ${money(event.amount)}` : ''}`
     case 'event_card_revealed':
-      return `Событие раунда: ${event.emoji} «${event.title}»${event.replaced ? ' — ведущий заменил карту' : ''}`
+      // Репорт 2026-12-08 (п.7): эмодзи карты в тексте рендерится «чёрным
+      // квадратом» на машинах без эмодзи-шрифта — карточку читают по названию.
+      return `Событие раунда: «${event.title}»${event.replaced ? ' — ведущий заменил карту' : ''}`
     case 'event_card_effect': {
       // The card's numbers are common knowledge (the whole room read the same
       // card), so the effect line names the country/city and the move.
@@ -286,7 +288,8 @@ export function describeGroup(group: Group, names: Names = {}): string {
       const card = CARD_WORDS[first.card_id] ?? first.card_id
       const uniq = [...new Set(group.events.map((e) => nameOf(names, e.target)))]
       const list = uniq.slice(0, 4).join(', ')
-      const more = uniq.length > 4 ? ` и ещё ${plural(uniq.length - 4, 'страна', 'страны', 'стран')}` : ''
+      const more =
+        uniq.length > 4 ? ` и ещё ${plural(uniq.length - 4, 'страна', 'страны', 'стран')}` : ''
       const byEffect: Record<string, string> = {
         stability: `устойчивость ${signed(first.delta)}`,
         budget: `бюджет ${signed(first.delta)} $`,

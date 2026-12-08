@@ -159,7 +159,7 @@ describe('describeEvent · the world event card (v2.1)', () => {
   it('the reveal names the card and marks the veto', () => {
     expect(
       say(ev('event_card_revealed', { card_id: 'oil_shock', emoji: '🛢️', title: 'Нефтяной шок' })),
-    ).toBe('Событие раунда: 🛢️ «Нефтяной шок»')
+    ).toBe('Событие раунда: «Нефтяной шок»')
     expect(
       say(
         ev('event_card_revealed', {
@@ -169,7 +169,7 @@ describe('describeEvent · the world event card (v2.1)', () => {
           replaced: true,
         }),
       ),
-    ).toBe('Событие раунда: 🛢️ «Нефтяной шок» — ведущий заменил карту')
+    ).toBe('Событие раунда: «Нефтяной шок» — ведущий заменил карту')
   })
 
   it('every effect kind reads as news, not as code', () => {

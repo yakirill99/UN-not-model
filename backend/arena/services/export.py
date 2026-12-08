@@ -56,7 +56,11 @@ async def export_log(session: AsyncSession, game_id: uuid.UUID) -> GameLog:
                 round=n,
                 orders=OrderBook(
                     orders=orders_by_round.get(n, {}),
-                    host=HostInput(laugh_winner=rnd.laugh_winner if rnd else None),
+                    host=HostInput(
+                        laugh_winner=rnd.laugh_winner if rnd else None,
+                        event_replaced=rnd.event_replaced if rnd else False,
+                        event_choice=rnd.event_choice if rnd else None,
+                    ),
                 ),
                 events=await load_round_events(session, game_id, n),
                 state_after=snaps[n],

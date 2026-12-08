@@ -114,14 +114,14 @@ export default function HallPage() {
         ))}
       </ol>
 
-      {/* The live entrance (SURFACES §7): the whole screen's QR + the short
-          code. The QR rides the join code; the hall token never appears. */}
+      {/* The live entrance (репорт 2026-12-08, п.3): ONLY the QR — «все по
+          нему буду заходить». The QR encodes this hall's picker page (scan →
+          tap your country → in), so the textual code next to it is noise and
+          is gone; the game-title caption is gone with it (п.5 — «не надо эту
+          надпись и подобную выводить»). */}
       <div className="hall-entrance">
         <img src={`/api/hall/${token}/qr.svg`} alt="QR-код для входа в игру" className="hall-qr" />
-        <span className="hall-code">{board.join_code}</span>
       </div>
-
-      <h1 className="hall-title">{board.title}</h1>
     </main>
   )
 }

@@ -12,6 +12,7 @@ from arena.engine.orders import CountryOrders
 from arena.engine.runner import Divergence, GameLog
 from arena.engine.state import GameState
 from arena.services import export, games, hall, rounds
+from arena.services.errors import NotFound
 from arena.services.games import CreateGame, GameInfo, RosterPreview, RosterRequest
 
 router = APIRouter(prefix="/games", tags=["games"])
@@ -104,7 +105,7 @@ async def team_qr(
     game = await games.get_game(session, game_id)
     player = next((p for p in game.players if p.country_id == country_id), None)
     if player is None or player.join_code is None:
-        raise games.NotFound(f"no seat {country_id} in game {game_id}")
+        raise NotFound(f"no seat {country_id} in game {game_id}")
     payload = hall.team_qr_payload(settings.hall_base_url, player.join_code)
     return Response(
         hall.qr_svg(payload),
@@ -169,6 +170,20 @@ async def laugh(
 )
 async def replace_event(game_id: uuid.UUID, _: HostPrincipal, session: SessionDep) -> None:
     await rounds.replace_event_card(session, game_id)
+
+
+@router.post(
+    "/{game_id}/event/choose",
+    status_code=204,
+    summary="Put a SPECIFIC event card on the table (host, v2.1; null = back to the draw)",
+)
+async def choose_event(
+    game_id: uuid.UUID,
+    _: HostPrincipal,
+    session: SessionDep,
+    body: rounds.EventChoice,
+) -> None:
+    await rounds.choose_event_card(session, game_id, body.card_id)
 
 
 @router.post("/{game_id}/rounds/{number}/resolve", summary="Resolve round `number` (host)")

@@ -123,6 +123,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game_id}/event/choose': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Put a SPECIFIC event card on the table (host, v2.1; null = back to the draw) */
+    post: operations['choose_event_api_games__game_id__event_choose_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/games/{game_id}/event/replace': {
     parameters: {
       query?: never
@@ -149,6 +166,29 @@ export interface paths {
     }
     /** Events of a round, filtered by what I may see */
     get: operations['events_api_games__game_id__events_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/games/{game_id}/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Download the whole game journal as a JSON file (host)
+     * @description The same GameLog as ``/log``, but as a file: the browser saves it.
+     *
+     *     Файл журнала — ответ на «если что-то ляжет»: партия уже сохранена,
+     *     это звено достаёт её целиком одним кликом.
+     */
+    get: operations['game_export_api_games__game_id__export_get']
     put?: never
     post?: never
     delete?: never
@@ -293,6 +333,27 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/games/{game_id}/teams/{country_id}/qr.svg': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * The team's entrance QR as SVG (host): deep link with the code prefilled
+     * @description The card the host opens per team (the room's ask, 2026-12-02): scan and
+     *     you land on the welcome page with THIS team's code already typed.
+     */
+    get: operations['team_qr_api_games__game_id__teams__country_id__qr_svg_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/hall/{token}': {
     parameters: {
       query?: never
@@ -317,8 +378,25 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** The entrance QR as SVG (join code, not the token) */
+    /** The entrance QR as SVG (the picker page of this hall) */
     get: operations['qr_api_hall__token__qr_svg_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/hall/{token}/teams': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Joinable teams for the picker */
+    get: operations['teams_api_hall__token__teams_get']
     put?: never
     post?: never
     delete?: never
@@ -1299,6 +1377,14 @@ export interface components {
       title: string
     }
     /**
+     * EventChoice
+     * @description The body of «Событие вручную»: a deck id, or null for the automatic draw.
+     */
+    EventChoice: {
+      /** Card Id */
+      card_id?: string | null
+    }
+    /**
      * EventsParams
      * @description The world events deck (GAME_RULES_2.md 8, v2.1 sprint 1). ``None`` in the
      *     rules: no deck, no card is picked, the systems keep the plain behaviour.
@@ -1549,8 +1635,29 @@ export interface components {
       /** Title */
       title: string
     }
+    /**
+     * HallTeam
+     * @description One joinable team on the picker page: the room reads its own codes.
+     *
+     *     Join codes are a room credential, not a secret from the room (SURFACES §7
+     *     already puts one on the projector) — the hall QR now leads to a page that
+     *     lists them all, so a player scans once and taps their own country.
+     */
+    HallTeam: {
+      /** Code */
+      code: string
+      /** Id */
+      id: string
+      /** Name */
+      name: string
+    }
     /** HostInput */
     HostInput: {
+      /**
+       * Event Choice
+       * @description v2.1: the host picked a SPECIFIC card («Событие вручную») — its deck id overrides both streams; None keeps the automatic draw (репорт 2026-12-08)
+       */
+      event_choice?: string | null
       /**
        * Event Replaced
        * @description v2.1: the host pressed «Другое событие» — the round's card re-draws from its own RNG stream (GAME_RULES_2.md 8)
@@ -2418,7 +2525,14 @@ export interface components {
     }
     /** RoundStatus */
     RoundStatus: {
+      /**
+       * Deck
+       * @default []
+       */
+      deck: components['schemas']['EventCardView'][]
       event?: components['schemas']['EventCardView'] | null
+      /** Event Choice */
+      event_choice?: string | null
       /** Laugh Winner */
       laugh_winner: string | null
       /** Phase */
@@ -2980,6 +3094,39 @@ export interface operations {
       }
     }
   }
+  choose_event_api_games__game_id__event_choose_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EventChoice']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   replace_event_api_games__game_id__event_replace_post: {
     parameters: {
       query?: never
@@ -3058,6 +3205,35 @@ export interface operations {
             | components['schemas']['RoundEnded']
           )[]
         }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  game_export_api_games__game_id__export_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
       /** @description Validation Error */
       422: {
@@ -3322,6 +3498,36 @@ export interface operations {
       }
     }
   }
+  team_qr_api_games__game_id__teams__country_id__qr_svg_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        game_id: string
+        country_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   board_api_hall__token__get: {
     parameters: {
       query?: never
@@ -3371,6 +3577,37 @@ export interface operations {
         }
         content: {
           'application/json': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  teams_api_hall__token__teams_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HallTeam'][]
         }
       }
       /** @description Validation Error */

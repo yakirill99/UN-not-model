@@ -14,8 +14,10 @@ export default function EventBanner({ event }: { event: EventCard | null }) {
   if (!event) return null
   return (
     <div className="event-banner" role="status" aria-label="Событие раунда">
+      {/* Репорт 2026-12-08 (п.7): эмодзи карты на машинах без шрифта рендерится
+          «чёрным квадратом» — рисуем SVG-иконку, эмодзи остаётся fallback'ом. */}
       <span className="event-banner-emoji" aria-hidden="true">
-        {event.emoji}
+        <Icon name="event" size={20} fallback={event.emoji} />
       </span>
       <span className="event-banner-title">Событие раунда: {event.title}</span>
       {event.description && <span className="muted">{event.description}</span>}

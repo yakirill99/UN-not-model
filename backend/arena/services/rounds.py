@@ -46,6 +46,12 @@ class RoundStatus(BaseModel):
     # v2.1 (GAME_RULES_2.md 8): the round's card, public to the whole room —
     # the host panel shows it with the «Другое событие» button next to it.
     event: EventCardView | None = None
+    # v2.1 (репорт 2026-12-08): the whole deck for the host's manual picker —
+    # the panel builds a «Событие вручную» menu from it. Games without the
+    # deck (v1, v2.0) send an empty list and no picker.
+    deck: list[EventCardView] = []
+    # The host's current manual pick (None = automatic draw): the select shows it.
+    event_choice: str | None = None
 
 
 class RoundResult(BaseModel):
@@ -54,6 +60,12 @@ class RoundResult(BaseModel):
     next_round: int | None
     finished: bool
     standings: list[tuple[str, int]]
+
+
+class EventChoice(BaseModel):
+    """The body of «Событие вручную»: a deck id, or null for the automatic draw."""
+
+    card_id: str | None = None
 
 
 # --- reads --------------------------------------------------------------------
@@ -117,7 +129,8 @@ async def get_round_status(session: AsyncSession, game_id: uuid.UUID) -> RoundSt
             )
         ).scalars()
     }
-    card, replaced = await _round_card(session, game, rules_of(game), rnd)
+    rules = rules_of(game)
+    card, replaced = await _round_card(session, game, rules, rnd)
     return RoundStatus(
         round=game.current_round,
         phase=game.phase,
@@ -127,6 +140,11 @@ async def get_round_status(session: AsyncSession, game_id: uuid.UUID) -> RoundSt
         },
         laugh_winner=rnd.laugh_winner,
         event=_card_view(card, replaced),
+        deck=[
+            EventCardView(id=c.id, emoji=c.emoji, title=c.title, description=c.description)
+            for c in (rules.params.events.deck if rules.params.events else [])
+        ],
+        event_choice=rnd.event_choice,
     )
 
 
@@ -209,6 +227,28 @@ async def replace_event_card(session: AsyncSession, game_id: uuid.UUID) -> None:
     await session.commit()
 
 
+async def choose_event_card(session: AsyncSession, game_id: uuid.UUID, card_id: str | None) -> None:
+    """The host picked a SPECIFIC card («Событие вручную», репорт 2026-12-08).
+
+    ``card_id`` must be in the deck; ``None`` returns the round to the automatic
+    draw. Unlike the one-way re-draw this is freely changeable until the round
+    resolves — the room just re-plans under the card now on the table.
+    """
+    game = await get_game(session, game_id)
+    if game.phase != "orders":
+        raise Conflict(f"the card is fixed: game is in phase {game.phase!r}")
+    rules = rules_of(game)
+    if rules.params.events is None:
+        raise InvalidInput(f"rules {rules.version} have no event deck")
+    if card_id is not None and card_id not in {c.id for c in rules.params.events.deck}:
+        raise NotFound(f"card {card_id!r} is not in the deck of rules {rules.version}")
+    rnd = await _current_round(session, game)
+    if rnd.status != "open":
+        raise Conflict(f"round {rnd.number} is not open")
+    rnd.event_choice = card_id
+    await session.commit()
+
+
 async def resolve_round(
     session: AsyncSession, game_id: uuid.UUID, expected_round: int | None = None
 ) -> RoundResult:
@@ -245,6 +285,7 @@ async def resolve_round(
             "host": HostInput(
                 laugh_winner=rnd.laugh_winner,
                 event_replaced=rnd.event_replaced,
+                event_choice=rnd.event_choice,
             )
         }
     )
@@ -390,17 +431,21 @@ async def _round_card(
 ) -> tuple[EventCard | None, bool]:
     """The round's card as the room sees it right now, with the replacement flag.
 
-    The pick is deterministic in (seed, round) — the same function the engine
-    runs at resolution time; the flag comes from the round row (fetched when the
-    caller does not already hold it). ``None`` when the rules have no deck: v1
-    and v2.0 games.
+    The host's manual pick («Событие вручную», репорт 2026-12-08) overrides both
+    RNG streams; then the replacement re-draw; then the base draw. The pick is
+    deterministic in (seed, round) — the same function the engine runs at
+    resolution time; the flag comes from the round row (fetched when the caller
+    does not already hold it). ``None`` when the rules have no deck: v1 and v2.0
+    games.
     """
     if rules.params.events is None:
         return None, False
     if rnd is None:
         rnd = await _current_round(session, game)
-    card = pick_event_card(rules, game.seed, game.current_round, replaced=rnd.event_replaced)
-    return card, rnd.event_replaced
+    card = pick_event_card(
+        rules, game.seed, game.current_round, replaced=rnd.event_replaced, chosen=rnd.event_choice
+    )
+    return card, rnd.event_replaced or rnd.event_choice is not None
 
 
 def _card_view(card: EventCard | None, replaced: bool) -> EventCardView | None:

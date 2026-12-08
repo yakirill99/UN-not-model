@@ -36,17 +36,28 @@ EFFECTS_STREAM = "events_effects"
 
 
 def pick_event_card(
-    rules: RuleSet, seed: int, round_no: int, replaced: bool = False
+    rules: RuleSet,
+    seed: int,
+    round_no: int,
+    replaced: bool = False,
+    chosen: str | None = None,
 ) -> EventCard | None:
     """The card of round ``round_no``: weighted choice, deterministic in (seed, round).
 
     ``None`` when the rules have no deck (v1, v2.0): the mechanic is off and the
     round has no event. ``replaced`` re-draws from the host's own stream — the
-    plan's wording: the same deck, a fresh RNG branch.
+    plan's wording: the same deck, a fresh RNG branch. ``chosen`` (репорт
+    2026-12-08) is the host's manual pick: a deck id that overrides BOTH streams,
+    so the room plans under exactly the card the host put on the table.
     """
     p = rules.params.events
     if p is None:
         return None
+    if chosen is not None:
+        for card in p.deck:
+            if card.id == chosen:
+                return card
+        raise ValueError(f"event_choice {chosen!r} is not in the deck")
     rng = RngFactory(seed, round_no).for_system(REPLACE_STREAM if replaced else EVENT_STREAM)
     total = sum(card.weight for card in p.deck)
     roll = int(rng.integers(total))

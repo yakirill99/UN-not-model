@@ -2,6 +2,7 @@ import { ConfirmDialog, useConfirm } from '../ui/States'
 import { useState } from 'react'
 import { api, errorMessage, type GameInfo, type RoundResult, type RoundStatus } from '../api/client'
 import { allSubmitted, phaseText, resolvableRound, submittedCount, teams, type Team } from './core'
+import { Icon } from '../ui/Icon'
 import Standings from './Standings'
 import TeamTable from './TeamTable'
 
@@ -64,6 +65,21 @@ export default function HostPanel({
     setError(null)
     const { error: err } = await api.POST('/api/games/{game_id}/event/replace', {
       params: { path: { game_id: gameId } },
+    })
+    setBusy(false)
+    if (err) return setError(errorMessage(err))
+    onChanged()
+  }
+
+  // Репорт 2026-12-08 (п.6): ведущий ставит на стол ЛЮБУЮ карту колоды, а не
+  // только «на одну дальше». null возвращает автоматический розыгрыш; менять
+  // можно до конца раунда — зал просто перепланируется под новую карту.
+  async function chooseEvent(cardId: string | null) {
+    setBusy(true)
+    setError(null)
+    const { error: err } = await api.POST('/api/games/{game_id}/event/choose', {
+      params: { path: { game_id: gameId } },
+      body: { card_id: cardId },
     })
     setBusy(false)
     if (err) return setError(errorMessage(err))
@@ -139,23 +155,47 @@ export default function HostPanel({
       {/* The round's event card and the host's veto over it (v2.1). The rules
           without the deck send no card — the panel stays as before. */}
       {status?.event && (
-        <p className="event-line">
-          <span aria-hidden="true">{status.event.emoji}</span> Событие раунда:{' '}
-          <strong>{status.event.title}</strong>
-          {status.event.description && <span className="muted"> — {status.event.description}</span>}
-          {status.event.replaced ? (
-            <span className="muted"> (карта заменена)</span>
-          ) : (
-            <button
-              type="button"
-              className="ghost"
-              onClick={() => void replaceEvent()}
-              disabled={busy}
-            >
-              Другое событие
-            </button>
+        <div className="event-line stack">
+          <p>
+            {/* SVG-иконка вместо эмодзи: на машинах без шрифта эмодзи — «чёрный
+                квадрат» (репорт 2026-12-08, п.7); эмодзи остаётся fallback'ом. */}
+            <Icon name="event" size={18} fallback={status.event.emoji} /> Событие раунда:{' '}
+            <strong>{status.event.title}</strong>
+            {status.event.description && (
+              <span className="muted"> — {status.event.description}</span>
+            )}
+            {status.event.replaced && <span className="muted"> (карта заменена)</span>}
+          </p>
+          {status.deck.length > 0 && (
+            <label className="event-picker">
+              Событие вручную:{' '}
+              <select
+                value={status.event_choice ?? ''}
+                disabled={busy}
+                onChange={(e) => void chooseEvent(e.target.value === '' ? null : e.target.value)}
+              >
+                <option value="">— как выпало (авто)</option>
+                {status.deck.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
-        </p>
+          {!status.event_choice && !status.event.replaced && (
+            <p>
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => void replaceEvent()}
+                disabled={busy}
+              >
+                Другое событие (случайно)
+              </button>
+            </p>
+          )}
+        </div>
       )}
 
       {error && (

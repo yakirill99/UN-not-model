@@ -48,7 +48,7 @@ export default function RoundSummary({
       <div className="rs-head">
         <span className="rs-round">Итоги раунда {round - 1}</span>
         <span className="rs-character" aria-label="Характер раунда">
-          {character.emoji} {character.title}
+          {character.title}
         </span>
         <span className="rs-reason">{character.reason}</span>
       </div>

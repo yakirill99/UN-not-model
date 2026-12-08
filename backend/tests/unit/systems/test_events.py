@@ -102,6 +102,21 @@ def test_replacement_re_draws_from_its_own_stream() -> None:
     )
 
 
+def test_chosen_card_overrides_both_streams() -> None:
+    """Репорт 2026-12-08 (п.6): «Событие вручную» — любая карта из колоды,
+    поверх и базового розыгрыша, и «Другого события»."""
+    base = pick_event_card(V21, 7, 3)
+    chosen = pick_event_card(V21, 7, 3, chosen="pandemic")
+    assert chosen is not None and chosen.id == "pandemic"
+    # the pick would not have landed there by itself for this (seed, round)
+    if base is not None and base.id != "pandemic":
+        assert chosen != base
+    # even a replaced draw loses to the manual choice
+    assert pick_event_card(V21, 7, 3, replaced=True, chosen="pandemic") == chosen
+    with pytest.raises(ValueError, match="not in the deck"):
+        pick_event_card(V21, 7, 3, chosen="no_such_card")
+
+
 def test_rules_without_deck_have_no_card() -> None:
     assert pick_event_card(V20, 1, 1) is None
     state = load_scenario(REPO / "scenarios" / "equal.yaml").initial_state()

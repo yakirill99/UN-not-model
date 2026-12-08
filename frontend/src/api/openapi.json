@@ -1576,6 +1576,24 @@
         "title": "EventCardView",
         "type": "object"
       },
+      "EventChoice": {
+        "description": "The body of «Событие вручную»: a deck id, or null for the automatic draw.",
+        "properties": {
+          "card_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Id"
+          }
+        },
+        "title": "EventChoice",
+        "type": "object"
+      },
       "EventsParams": {
         "additionalProperties": false,
         "description": "The world events deck (GAME_RULES_2.md 8, v2.1 sprint 1). ``None`` in the\nrules: no deck, no card is picked, the systems keep the plain behaviour.",
@@ -2076,9 +2094,45 @@
         "title": "HallOut",
         "type": "object"
       },
+      "HallTeam": {
+        "description": "One joinable team on the picker page: the room reads its own codes.\n\nJoin codes are a room credential, not a secret from the room (SURFACES §7\nalready puts one on the projector) — the hall QR now leads to a page that\nlists them all, so a player scans once and taps their own country.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code"
+        ],
+        "title": "HallTeam",
+        "type": "object"
+      },
       "HostInput": {
         "additionalProperties": false,
         "properties": {
+          "event_choice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "v2.1: the host picked a SPECIFIC card («Событие вручную») — its deck id overrides both streams; None keeps the automatic draw (репорт 2026-12-08)",
+            "title": "Event Choice"
+          },
           "event_replaced": {
             "default": false,
             "description": "v2.1: the host pressed «Другое событие» — the round's card re-draws from its own RNG stream (GAME_RULES_2.md 8)",
@@ -3983,6 +4037,14 @@
       },
       "RoundStatus": {
         "properties": {
+          "deck": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EventCardView"
+            },
+            "title": "Deck",
+            "type": "array"
+          },
           "event": {
             "anyOf": [
               {
@@ -3992,6 +4054,17 @@
                 "type": "null"
               }
             ]
+          },
+          "event_choice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Choice"
           },
           "laugh_winner": {
             "anyOf": [
@@ -4829,6 +4902,52 @@
         ]
       }
     },
+    "/api/games/{game_id}/event/choose": {
+      "post": {
+        "operationId": "choose_event_api_games__game_id__event_choose_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "game_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Game Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put a SPECIFIC event card on the table (host, v2.1; null = back to the draw)",
+        "tags": [
+          "games"
+        ]
+      }
+    },
     "/api/games/{game_id}/event/replace": {
       "post": {
         "operationId": "replace_event_api_games__game_id__event_replace_post",
@@ -5573,7 +5692,53 @@
             "description": "Validation Error"
           }
         },
-        "summary": "The entrance QR as SVG (the site, never the token)",
+        "summary": "The entrance QR as SVG (the picker page of this hall)",
+        "tags": [
+          "hall"
+        ]
+      }
+    },
+    "/api/hall/{token}/teams": {
+      "get": {
+        "operationId": "teams_api_hall__token__teams_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HallTeam"
+                  },
+                  "title": "Response Teams Api Hall  Token  Teams Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Joinable teams for the picker",
         "tags": [
           "hall"
         ]

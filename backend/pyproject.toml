@@ -64,6 +64,9 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 # The crash-recovery test narrates the same story: Russian prose around
 # Latin API paths and status codes.
 "tests/api/test_recovery.py" = ["RUF001", "RUF002", "RUF003"]
+# …same for the per-team QR cards test (репорт 2026-12-03, п.8): Russian
+# prose around join codes and QR routes.
+"tests/api/test_team_qr_api.py" = ["RUF001", "RUF002", "RUF003"]
 
 # --- mypy --------------------------------------------------------------------
 [tool.mypy]

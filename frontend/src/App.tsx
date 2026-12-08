@@ -3,7 +3,9 @@ import { BuildVersion } from './BuildVersion'
 import HostPage from './pages/HostPage'
 import JoinPage from './pages/JoinPage'
 import NewGamePage from './pages/NewGamePage'
+import PickPage from './pages/PickPage'
 import PlayPage from './pages/PlayPage'
+import ReplayPage from './replay/ReplayPage'
 import RequireRole from './pages/RequireRole'
 import TeamPage from './pages/TeamPage'
 import HallPage from './pages/HallPage'
@@ -24,6 +26,11 @@ export default function App() {
         {/* The projector screen: public route, the hall TOKEN in ?t= is the
             credential (design D7) — no session, no login redirect. */}
         <Route path="/hall/:gameId" element={<HallPage />} />
+        {/* The hall QR lands here (репорт 2026-12-08, п.3): tap your country. */}
+        <Route path="/pick/:token" element={<PickPage />} />
+        {/* The journal file replays here (репорт 2026-12-08, п.8): the file is
+            the credential, no session needed. */}
+        <Route path="/replay" element={<ReplayPage />} />
         <Route element={<RequireRole role="host" />}>
           <Route path="/host/:gameId" element={<HostPage />} />
           <Route path="/host/:gameId/team/:countryId" element={<TeamPage />} />

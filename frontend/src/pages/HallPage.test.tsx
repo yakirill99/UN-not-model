@@ -31,7 +31,7 @@ const hallView = {
 
 function mockGet(payload: unknown, status = 200) {
   vi.mocked(api.GET).mockResolvedValue({
-    data: payload,
+    data: payload as never,
     error: undefined,
     response: { status } as never,
   })
@@ -64,7 +64,7 @@ describe('HallPage', () => {
     ).toBeTruthy()
   })
 
-  it('renders the board: round, phase, five columns, QR and the join code', async () => {
+  it('renders the board: round, phase, five columns, QR as the only entrance', async () => {
     mockGet(hallView)
     setup('/hall/g1?t=HALL-OK')
     // The main question: which round is the room in.
@@ -76,10 +76,10 @@ describe('HallPage', () => {
     expect(screen.getByText('Франция')).toBeTruthy()
     expect(screen.getByText('Россия')).toBeTruthy()
     expect(screen.getByText('КНДР')).toBeTruthy()
-    // The live entrance: the QR image URL carries the token; the SHORT CODE is shown.
+    // Репорт 2026-12-08 (п.3): вход ТОЛЬКО по QR — текстовый код убран.
     const qr = screen.getByAltText('QR-код для входа в игру') as HTMLImageElement
     expect(qr.src).toContain('/api/hall/HALL-OK/qr.svg')
-    expect(screen.getByText('RUS-Y5RTT2')).toBeTruthy()
+    expect(screen.queryByText('RUS-Y5RTT2')).toBeNull()
   })
 
   it('forces the dark theme and the hall surface on mount, restores both on unmount', async () => {

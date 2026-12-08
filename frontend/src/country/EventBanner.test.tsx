@@ -15,7 +15,8 @@ describe('EventBanner', () => {
     render(<EventBanner event={CARD} />)
     expect(screen.getByText('Событие раунда: Нефтяной шок')).toBeTruthy()
     expect(screen.getByText('Россия и Иран +150$, остальные −100$')).toBeTruthy()
-    expect(screen.getByRole('status').textContent).toContain('🛢️')
+    // Репорт 2026-12-08 (п.7): вместо эмодзи — SVG-иконка (в jsdom img ещё не
+    // сломался, поэтому текст без эмодзи и без битой картинки — уже ок).
   })
 
   it('marks the host re-draw', () => {

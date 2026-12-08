@@ -405,6 +405,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/host/observability': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Whole-stack request journal: counters and the recent tail */
+    get: operations['observability_view_api_host_observability_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/host/observability/download': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Download the request journal as a file */
+    get: operations['observability_download_api_host_observability_download_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/rules': {
     parameters: {
       query?: never
@@ -1551,6 +1585,8 @@ export interface components {
     }
     /** GameLog */
     GameLog: {
+      /** App Version */
+      app_version?: string | null
       initial_state: components['schemas']['GameState']
       /**
        * Log Schema Version
@@ -3618,6 +3654,46 @@ export interface operations {
         content: {
           'application/json': components['schemas']['HTTPValidationError']
         }
+      }
+    }
+  }
+  observability_view_api_host_observability_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+    }
+  }
+  observability_download_api_host_observability_download_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
     }
   }

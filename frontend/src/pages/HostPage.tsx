@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { api, errorMessage, type GameInfo, type RoundStatus } from '../api/client'
 import { useAutoRefresh } from '../useAutoRefresh'
 import HostPanel from '../host/HostPanel'
+import ServerLog from '../host/ServerLog'
 import Dashboard from '../watch/Dashboard'
 import { averageLifeHundredths, type GameLog } from '../watch/core'
 import Header from './Header'
@@ -16,6 +17,8 @@ export default function HostPage() {
   const [status, setStatus] = useState<RoundStatus | null>(null)
   const [log, setLog] = useState<GameLog | null>(null)
   const [watching, setWatching] = useState(false)
+  // Лог всего стека (п.5): открытая панель обращений к серверу.
+  const [opsOpen, setOpsOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   // The staged round summary (#5): the host sees the same standings theatre
@@ -132,8 +135,17 @@ export default function HostPage() {
               <button className="ghost" onClick={() => void load(true)} disabled={busy}>
                 {busy ? 'Обновляем…' : 'Обновить'}
               </button>
+              {/* Лог всего стека (репорт 2026-12-08, п.5): обращения к серверу. */}
+              <button
+                className={opsOpen ? 'chip on' : 'chip'}
+                onClick={() => setOpsOpen((v) => !v)}
+              >
+                {opsOpen ? 'Скрыть лог сервера' : 'Лог сервера'}
+              </button>
             </span>
           </div>
+
+          {opsOpen && <ServerLog />}
 
           {/* The projector view: anonymised events and the charts of the whole game. */}
           {watching && log && <Dashboard log={log} />}

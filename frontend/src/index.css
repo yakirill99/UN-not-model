@@ -1908,3 +1908,55 @@ a.ghost {
 .replay-drop p {
   margin: 0.2rem 0;
 }
+
+/* Диагностика журнала (репорт 2026-12-08, п.4): что воспроизвелось, а что нет. */
+.replay-diag {
+  border-color: var(--rule);
+}
+.replay-diag h2 {
+  margin: 0 0 0.3rem;
+  font-size: var(--t-lg);
+}
+.replay-diag ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+  font-size: var(--t-sm);
+}
+.warn {
+  color: #b45309;
+}
+:root[data-theme='dark'] .warn {
+  color: #fbbf24;
+}
+
+/* Лог сервера (репорт 2026-12-08, п.5): таблица обращений, ужимается в узкий
+   экран горизонтальным скроллом внутри своего контейнера. */
+.server-log h3 {
+  margin: 0;
+  font-size: var(--t-lg);
+}
+.server-log-table {
+  overflow-x: auto;
+}
+.server-log table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+.server-log th,
+.server-log td {
+  text-align: left;
+  padding: 0.15rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+.server-log-routes {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+  columns: 2;
+  column-gap: 1.4rem;
+  font-size: var(--t-sm);
+}

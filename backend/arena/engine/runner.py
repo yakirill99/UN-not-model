@@ -58,6 +58,12 @@ class RoundRecord(ArenaModel):
 
 class GameLog(ArenaModel):
     log_schema_version: int = 1
+    # Which build wrote this log (репорт 2026-12-08: журнал партии должен
+    # нести версию сборки, чтобы реплей понимал совместимость). Stamped at
+    # export time
+    # from build_version(); old logs carry None — log_schema_version stays the
+    # structural compatibility gate, app_version is the provenance marker.
+    app_version: str | None = None
     rules_version: str
     rules_snapshot: RuleSet = Field(description="Full rules after extends, for reproducibility")
     scenario_id: str

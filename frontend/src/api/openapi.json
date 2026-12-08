@@ -1914,6 +1914,17 @@
       "GameLog": {
         "additionalProperties": false,
         "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
           "initial_state": {
             "$ref": "#/components/schemas/GameState"
           },
@@ -5741,6 +5752,43 @@
         "summary": "Joinable teams for the picker",
         "tags": [
           "hall"
+        ]
+      }
+    },
+    "/api/host/observability": {
+      "get": {
+        "operationId": "observability_view_api_host_observability_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Observability View Api Host Observability Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Whole-stack request journal: counters and the recent tail",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/host/observability/download": {
+      "get": {
+        "operationId": "observability_download_api_host_observability_download_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Download the request journal as a file",
+        "tags": [
+          "ops"
         ]
       }
     },

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { feed } from '../watch/feed'
 import type { GameLog } from '../watch/core'
+import { KNOWN_LOG_SCHEMAS, type Problem } from './core'
 import {
   countryAt,
   finalStandings,
@@ -18,10 +19,15 @@ import {
  * раундам (старт → каждый раунд → конец), переключение между командами, приказы
  * и клики ведущего текстом, лента событий внизу, итог каждой команды в конце.
  * Всё на клиенте: файл журнала сам себе учётные данные, бэкенд не нужен.
+ *
+ * Совместимость (репорт 2026-12-08, п.4): структура журнала меняется между
+ * сборками, поэтому панель «Диагностика» всегда показывает, что воспроизвелось,
+ * а что нет: версия схемы/сборки, пропуски раундов, неизвестные типы событий,
+ * отсутствующие состояния. Ничего не падает и не исчезает молча.
  */
 export default function ReplayPage() {
   const [log, setLog] = useState<GameLog | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [problems, setProblems] = useState<Problem[]>([])
   const [fileName, setFileName] = useState<string>('')
   // 0 = начальное состояние; N = раунд N сыгран (состояние после него).
   const [rIdx, setRIdx] = useState(0)
@@ -38,20 +44,49 @@ export default function ReplayPage() {
   const final = useMemo(() => (log ? finalStandings(log) : []), [log])
   const isLast = log != null && rIdx === states.length - 1 && states.length > 1
   const v2 = String(log?.rules_version ?? '').startsWith('2')
+  // Сверка воспроизведения: раундов в журнале против раундов с состоянием.
+  const totalRounds = Array.isArray(log?.rounds) ? log.rounds.length : 0
+  const played = states.length - 1
+  const incomplete = totalRounds > 0 && played < totalRounds
 
   async function onFile(file: File | undefined) {
-    setError(null)
+    setProblems([])
     if (!file) return
     setFileName(file.name)
     const parsed = parseLog(await file.text())
-    if (!parsed.ok) {
-      setLog(null)
-      setError(parsed.error)
-      return
-    }
-    setLog(parsed.log)
+    setProblems(parsed.problems)
+    setLog(parsed.log) // даже частично прочитанный журнал отдаём панели
     setRIdx(0)
     setWho(null)
+  }
+
+  function Diagnostics() {
+    if (!problems.length) return null
+    return (
+      <section className="card replay-diag" role="status" aria-label="Диагностика журнала">
+        <h2>Диагностика журнала{fileName ? ` — ${fileName}` : ''}</h2>
+        {!log && <p className="bad">Журнал не читается этой сборкой — показаны причины.</p>}
+        {log && (
+          <p className="muted">
+            Схема {log.log_schema_version ?? '—'} (известны: {KNOWN_LOG_SCHEMAS.join(', ')}) ·
+            правила {log.rules_version ?? '—'} · сборка {log.app_version ?? '—'} · воспроизведено{' '}
+            {played} из {totalRounds} раундов
+            {incomplete ? ' — НЕ ПОЛНОСТЬЮ' : ''}.
+          </p>
+        )}
+        <ul>
+          {problems.map((p, i) => (
+            <li
+              key={i}
+              className={p.level === 'error' ? 'bad' : p.level === 'warn' ? 'warn' : 'muted'}
+            >
+              {p.round != null && <strong>раунд {p.round}: </strong>}
+              {p.what}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
   }
 
   if (!log) {
@@ -81,11 +116,7 @@ export default function ReplayPage() {
           hidden
           onChange={(e) => void onFile(e.target.files?.[0])}
         />
-        {error && (
-          <p className="bad" role="alert">
-            {error}
-          </p>
-        )}
+        <Diagnostics />
       </main>
     )
   }
@@ -95,6 +126,7 @@ export default function ReplayPage() {
   const myLines = mine ? ordersText(mine, names) : []
   const info = id ? countryAt(state!, id, v2) : null
   const me = teams.find((t) => t.id === id)
+  const hard = problems.some((p) => p.level === 'error')
 
   return (
     <main className="app replay-page" data-surface="player">
@@ -109,6 +141,14 @@ export default function ReplayPage() {
           Загрузить другой файл
         </Link>
       </header>
+
+      {/* Совместимость: что воспроизвелось, а что нет (п.4). */}
+      <Diagnostics />
+      {hard && (
+        <p className="bad" role="alert">
+          В журнале есть ошибки — показанное может отличаться от живой партии.
+        </p>
+      )}
 
       {/* Переключение между командами: чипсы для 5 стран, выпадающий список
           для «Большого мира» — 40 имён в ряд не помещаются. */}

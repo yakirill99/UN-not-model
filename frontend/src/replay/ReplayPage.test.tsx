@@ -29,12 +29,31 @@ describe('ReplayPage', () => {
     expect(screen.getByText(/Перетащите файл сюда/)).toBeTruthy()
   })
 
-  it('a wrong file is a human error message', async () => {
+  it('a wrong file is a diagnostics panel, not a crash (п.4)', async () => {
     renderPage()
     const input = document.querySelector('input[type="file"]') as HTMLInputElement
     await userEvent.upload(input, new File(['<xml/>'], 'game.xml'))
-    expect(await screen.findByRole('alert')).toBeTruthy()
-    expect(screen.getByText(/не файл журнала/)).toBeTruthy()
+    expect(await screen.findByText('Диагностика журнала — game.xml')).toBeTruthy()
+    expect(screen.getByText(/не читается как JSON/)).toBeTruthy()
+    expect(screen.getByText(/Журнал не читается этой сборкой/)).toBeTruthy()
+  })
+
+  it('the diagnostics panel names what did not reproduce', async () => {
+    renderPage()
+    const log = playedLog()
+    log.app_version = 'v0.6.0-test'
+    const broken = log.rounds![1]!
+    broken.state_after = undefined as unknown as typeof broken.state_after
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    await userEvent.upload(
+      input,
+      new File([JSON.stringify(log)], 'broken.json', { type: 'application/json' }),
+    )
+    // The panel: schema/rules/build chips + the named problem, and the honest alert.
+    expect(await screen.findByText(/Диагностика журнала — broken\.json/)).toBeTruthy()
+    expect(screen.getByText(/воспроизведено 1 из 2 раундов/)).toBeTruthy()
+    expect(screen.getByText(/Раунд 2: состояние после раунда отсутствует/)).toBeTruthy()
+    expect(screen.getByText(/Партия записана сборкой v0\.6\.0-test/)).toBeTruthy()
   })
 
   it('plays the party: start state, round clicks, events log, final standings', async () => {

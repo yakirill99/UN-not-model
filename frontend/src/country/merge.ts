@@ -16,6 +16,43 @@ import type { AnyEvent } from './news'
 export type Group = { key: string; events: AnyEvent[] }
 
 /**
+ * Every event type this build knows how to tell (репорт 2026-12-08, п.4):
+ * the union of the wording switches (news.ts, feed.ts) and the SILENT
+ * bookkeeping set. The replay's diagnostics diff a journal's types against
+ * this list — a NEWER engine's events must never vanish silently, they are
+ * named in the problems panel instead.
+ */
+export const KNOWN_EVENT_TYPES: ReadonlySet<string> = new Set([
+  'order_rejected',
+  'budget_spent',
+  'income_credited',
+  'life_level_computed',
+  'round_ended',
+  'private_investments_credited',
+  'city_invested',
+  'ecology_changed',
+  'aid_transferred',
+  'tech_developed',
+  'shield_built',
+  'bombs_produced',
+  'nuclear_strike',
+  'city_destroyed',
+  'sanction_applied',
+  'laugh_awarded',
+  'charisma_awarded',
+  'stability_changed',
+  'power_changed',
+  'rating_updated',
+  'climate_threshold',
+  'resolution_moved',
+  'resolution_decided',
+  'resolution_broken',
+  'resolution_effects',
+  'event_card_revealed',
+  'event_card_effect',
+])
+
+/**
  * The story a type belongs to. `null` — never merge (a city destroyed or a
  * laugh awarded is news on its own; bookkeeping lines stay one per fact).
  */

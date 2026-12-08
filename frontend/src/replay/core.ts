@@ -12,11 +12,29 @@
 import type { GameLog, GameState } from '../watch/core'
 import type { CountryOrders } from '../api/client'
 import { money, percent } from '../country/format'
+import { KNOWN_EVENT_TYPES } from '../country/merge'
 import { CARD_WORDS } from '../country/news'
 
-export type Parsed = { ok: true; log: GameLog } | { ok: false; error: string }
+/**
+ * Совместимость журнала (репорт 2026-12-08, п.4): структура журнала меняется
+ * со сборками, и старые (или будущие) партии могут воспроизводиться не
+ * полностью. Всё, что не спарсилось или не воспроизвелось, честно попадает в
+ * problems — уровень, где (раунд), и что случилось. `KNOWN_LOG_SCHEMAS` —
+ * версии структуры, которые ЭТА сборка умеет читать целиком.
+ */
+export const KNOWN_LOG_SCHEMAS = [1]
+export type ProblemLevel = 'error' | 'warn' | 'info'
+export type Problem = { level: ProblemLevel; round?: number; what: string }
 
-/** Parse the uploaded file: JSON only, but any extension the user drags in. */
+export type Parsed = {
+  /** false — показать пользователям проблемы; журнал при этом может быть частично прочитан */
+  ok: boolean
+  log: GameLog | null
+  problems: Problem[]
+}
+
+/** Parse the uploaded file: JSON only, but any extension the user drags in.
+    Never throws — a wrong file is a diagnostics panel, not a crash. */
 export function parseLog(text: string): Parsed {
   let data: unknown
   try {
@@ -24,16 +42,141 @@ export function parseLog(text: string): Parsed {
   } catch {
     return {
       ok: false,
-      error:
-        'Это не файл журнала. Журнал скачивается с панели ведущего («Скачать лог партии») — это JSON-файл вида game-…-log.json.',
+      log: null,
+      problems: [
+        {
+          level: 'error',
+          what: 'Файл не читается как JSON. Журнал скачивается с панели ведущего («Скачать лог партии») — это файл вида game-…-log.json.',
+        },
+      ],
     }
   }
   const log = data as GameLog
+  const problems = diagnose(log)
   const states = statesOf(log)
-  if (!states.length || !log.rounds || !Array.isArray(log.rounds)) {
-    return { ok: false, error: 'В файле нет начального состояния или раундов — журнал неполный.' }
+  const ok = states.length > 0 && Array.isArray(log.rounds)
+  return { ok, log, problems }
+}
+
+/** The full compatibility pass over a journal: what this build can and cannot
+    reproduce. Every miss is a named problem, nothing vanishes silently. */
+export function diagnose(log: GameLog): Problem[] {
+  const problems: Problem[] = []
+  if (!log || typeof log !== 'object') {
+    problems.push({ level: 'error', what: 'В файле нет объекта журнала.' })
+    return problems
   }
-  return { ok: true, log }
+  const schema = log.log_schema_version
+  if (schema == null) {
+    problems.push({
+      level: 'error',
+      what: 'В журнале нет версии структуры (log_schema_version) — файл старее, чем механизм совместимости.',
+    })
+  } else if (!KNOWN_LOG_SCHEMAS.includes(schema)) {
+    problems.push({
+      level: 'warn',
+      what: `Схема журнала ${schema} не известна этой сборке (известны: ${KNOWN_LOG_SCHEMAS.join(', ')}). Часть полей может не читаться.`,
+    })
+  }
+  if (log.app_version) {
+    problems.push({ level: 'info', what: `Партия записана сборкой ${log.app_version}.` })
+  } else {
+    problems.push({
+      level: 'info',
+      what: 'Версия сборки в журнале не записана (выгрузка старее 2026-12-08) — совместимость проверяется по схеме.',
+    })
+  }
+  if (!log.rules_version) {
+    problems.push({
+      level: 'error',
+      what: 'В журнале нет версии правил — правила для реплея неизвестны.',
+    })
+  }
+  const rounds = Array.isArray(log.rounds) ? log.rounds : null
+  if (!rounds) {
+    problems.push({ level: 'error', what: 'В журнале нет списка раундов (rounds).' })
+    return problems
+  }
+  // Пропуски номеров раундов: журнал с дыркой — воспроизведение врёт.
+  let expected = 1
+  for (const r of rounds) {
+    const n = r?.round
+    if (n != null && n !== expected) {
+      problems.push({
+        level: 'warn',
+        round: n,
+        what: `В журнале нет раунда ${expected} — воспроизводятся раунды с пропусками (${expected} → ${n}).`,
+      })
+    }
+    if (n != null) expected = n + 1
+  }
+  rounds.forEach((r, i) => {
+    const n = r?.round ?? i + 1
+    if (!r?.state_after?.countries) {
+      problems.push({
+        level: 'error',
+        round: n,
+        what: `Раунд ${n}: состояние после раунда отсутствует — воспроизведение остановится на раунде ${n - 1}.`,
+      })
+    }
+    if (!r?.orders) {
+      problems.push({
+        level: 'warn',
+        round: n,
+        what: `Раунд ${n}: приказы (orders) отсутствуют — клики этого раунда не показываются.`,
+      })
+    } else if (!r.orders.host) {
+      problems.push({
+        level: 'warn',
+        round: n,
+        what: `Раунд ${n}: клики ведущего (orders.host) не записаны.`,
+      })
+    }
+    if (!Array.isArray(r?.events)) {
+      problems.push({
+        level: 'warn',
+        round: n,
+        what: `Раунд ${n}: события отсутствуют — текстовый лог этого раунда пуст.`,
+      })
+    }
+  })
+  // Дрейф состава стран между раундами: сценарий другой сборки — имена и
+  // карточки съедут, нужно об этом сказать.
+  const initialIds = (log.initial_state?.countries ?? []).map((c) => c.id).sort()
+  if (!initialIds.length) {
+    problems.push({
+      level: 'error',
+      what: 'В журнале нет начального состояния (initial_state) — команды и имена не восстановить.',
+    })
+  }
+  for (const r of rounds) {
+    const ids = (r?.state_after?.countries ?? []).map((c) => c.id).sort()
+    if (!ids.length || !initialIds.length) continue
+    const lost = initialIds.filter((id) => !ids.includes(id))
+    const extra = ids.filter((id) => !initialIds.includes(id))
+    if (lost.length || extra.length) {
+      problems.push({
+        level: 'warn',
+        round: r.round,
+        what: `Раунд ${r.round}: состав стран отличается от начального${lost.length ? ` (исчезли: ${lost.join(', ')})` : ''}${extra.length ? ` (появились: ${extra.join(', ')})` : ''}.`,
+      })
+    }
+  }
+  // Неизвестные этой сборке типы событий — они НЕ исчезают молча.
+  const unknown = new Map<string, number>()
+  for (const r of rounds) {
+    for (const e of Array.isArray(r?.events) ? r.events : []) {
+      const t = e?.type
+      if (t && !KNOWN_EVENT_TYPES.has(t)) unknown.set(t, (unknown.get(t) ?? 0) + 1)
+    }
+  }
+  for (const [t, n] of unknown) {
+    problems.push({
+      level: 'warn',
+      what: `Тип события «${t}» (${n} шт.) не известен этой сборке — такие строки в логе пропускаются.`,
+    })
+  }
+  return problems
 }
 
 /** The states the game walked through: the start plus every round's after. */

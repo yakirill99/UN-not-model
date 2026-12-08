@@ -12,6 +12,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from arena.build_info import build_version
 from arena.db.models import Order, Round, StateSnapshot
 from arena.engine.orders import CountryOrders, HostInput, OrderBook
 from arena.engine.runner import Divergence, GameLog, RoundRecord
@@ -47,6 +48,9 @@ async def export_log(session: AsyncSession, game_id: uuid.UUID) -> GameLog:
         rules_snapshot=rules_of(game),
         scenario_id=game.scenario_id,
         seed=game.seed,
+        # The file itself carries the build that wrote it (репорт 2026-12-08:
+        # журнал партии несёт версию сборки — gate for the replay's checks).
+        app_version=build_version(),
         initial_state=snaps[0],
     )
     for n in sorted(k for k in snaps if k > 0):
